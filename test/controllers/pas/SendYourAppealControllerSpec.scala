@@ -26,12 +26,16 @@ import org.scalatest.BeforeAndAfterEach
 import org.scalatestplus.mockito.MockitoSugar.mock
 import pages.pas.*
 import play.api.inject.bind
+import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import play.twirl.api.TwirlHelperImports.twirlJavaCollectionToScala
+import repositories.SessionRepository
 import services.CisPayePasService
 import uk.gov.hmrc.http.HeaderCarrier
 import viewmodels.govuk.SummaryListFluency
+import views.html.helper.form
+import views.html.pas.SendYourAppealView
 
 import java.time.LocalDate
 import scala.concurrent.Future
@@ -47,13 +51,16 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
     penaltyAmount = BigDecimal(100.00)
   )
 
+  private lazy val sendYourAppealRoute = controllers.pas.routes.SendYourAppealController.onPageLoad().url
+
   override def beforeEach(): Unit = {
     super.beforeEach()
     reset(mockService)
   }
 
-
   "Send your appeal Controller" - {
+
+    ".onPageLoad" - {
 
     "must return OK and the correct view for a GET" in {
 
@@ -162,6 +169,44 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual routes.JourneyRecoveryController.onPageLoad().url
+      }
+    }
+  }
+
+    ".onSubmit" - {
+
+      "must redirect to appeal received page when valid data is submitted" in {
+        val mockSessionRepository = mock[SessionRepository]
+
+        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+
+        val application =
+          applicationBuilder(userAnswers = Some(emptyUserAnswers))
+            .overrides(
+              bind[SessionRepository].toInstance(mockSessionRepository)
+            )
+            .build()
+
+        running(application) {
+          val request = FakeRequest(POST, sendYourAppealRoute)
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.pas.routes.AppealConfirmationController.onPageLoad().url // TODO: DTR-9789 - update to Appeal received page
+        }
+      }
+
+      "must redirect to Journey Recovery for a POST if no existing data is found" in {
+        val application = applicationBuilder(userAnswers = None).build()
+
+        running(application) {
+          val request =
+            FakeRequest(POST, sendYourAppealRoute)
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+        }
       }
     }
   }
