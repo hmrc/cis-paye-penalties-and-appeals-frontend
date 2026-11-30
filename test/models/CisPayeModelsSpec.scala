@@ -1049,4 +1049,44 @@ class CisPayeModelsSpec extends AnyWordSpec with Matchers {
       json.validate[InitiateClientListDownloadResponse].isError mustBe true
     }
   }
+
+  "AppealSubmissionReceipt" should {
+
+    "serialize to JSON correctly" in {
+      val receipt = AppealSubmissionReceipt(
+        acknowledgementReference = "58S41GNKDMEQDUZ",
+        submittedAt = "2021-03-12T09:52:32.765Z"
+      )
+
+      val json = Json.toJson(receipt)
+
+      (json \ "acknowledgementReference").as[String] mustBe "58S41GNKDMEQDUZ"
+      (json \ "submittedAt").as[String] mustBe "2021-03-12T09:52:32.765Z"
+    }
+
+    "deserialize from JSON correctly" in {
+      val json = Json.obj(
+        "acknowledgementReference" -> "58S41GNKDMEQDUZ",
+        "submittedAt" -> "2021-03-12T09:52:32.765Z"
+      )
+
+      val result = json.validate[AppealSubmissionReceipt]
+
+      result mustBe a[JsSuccess[_]]
+      val request = result.get
+
+      request.acknowledgementReference mustBe "58S41GNKDMEQDUZ"
+      request.submittedAt mustBe "2021-03-12T09:52:32.765Z"
+    }
+
+    "fail to deserialize when data is missing" in {
+      val json = Json.obj(
+        "acknowledgementReference" -> "58S41GNKDMEQDUZ"
+      )
+
+      val result = json.validate[AppealSubmissionReceipt]
+
+      result.isError mustBe true
+    }
+  }
 }
