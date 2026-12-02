@@ -19,12 +19,13 @@ package controllers.pas
 import com.google.inject.Inject
 import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction}
 import controllers.routes
-import models.AppealSubmissionReceipt
+import models.{AppealSubmissionReceipt, GetAppealablePenaltyRequest, GetPenaltyAllowedRequest}
 import pages.pas.SendYourAppealPage
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
+import services.{CisAppealAPenaltyServiceGuard, CisPayePasService}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.AppealSummaryBuilder
 import views.html.pas.SendYourAppealView
@@ -32,15 +33,17 @@ import views.html.pas.SendYourAppealView
 import scala.concurrent.{ExecutionContext, Future}
 
 class SendYourAppealController @Inject()(
-                                            override val messagesApi: MessagesApi,
-                                            sessionRepository: SessionRepository,
-                                            identify: IdentifierAction,
-                                            getData: DataRetrievalAction,
-                                            requireData: DataRequiredAction,
-                                            val controllerComponents: MessagesControllerComponents,
-                                            appealSummaryBuilder: AppealSummaryBuilder,
-                                            view: SendYourAppealView
-                                          )(implicit ec: ExecutionContext) extends FrontendBaseController with I18nSupport with Logging {
+                                          override val messagesApi: MessagesApi,
+                                          sessionRepository: SessionRepository,
+                                          identify: IdentifierAction,
+                                          getData: DataRetrievalAction,
+                                          requireData: DataRequiredAction,
+                                          val controllerComponents: MessagesControllerComponents,
+                                          cisPayePasService: CisPayePasService,
+                                          appealSummaryBuilder: AppealSummaryBuilder,
+                                          cisAppealAPenaltyServiceGuard: CisAppealAPenaltyServiceGuard,
+                                          view: SendYourAppealView
+                                        )(implicit ec: ExecutionContext) extends FrontendBaseController with I18nSupport with Logging {
 
   // TODO: DTR-8978 - populate this information with iForms response
   private val timestamp = "2021-03-12T09:52:32.765Z"
@@ -51,11 +54,11 @@ class SendYourAppealController @Inject()(
       appealSummaryBuilder.build(submitted = false).map {
         case Left(redirect) => redirect
         case Right(summaries) => Ok(view(summaries.penaltyDetailsSummaryList, summaries.answersSummaryList))
-        } recover {
-          case ex =>
-            logger.error(s"[SendYourAppealController][onPageLoad] Unexpected failure: ${ex.getMessage}")
-            Redirect(routes.JourneyRecoveryController.onPageLoad())
-        }
+      } recover {
+        case ex =>
+          logger.error(s"[SendYourAppealController][onPageLoad] Unexpected failure: ${ex.getMessage}")
+          Redirect(routes.JourneyRecoveryController.onPageLoad())
+      }
   }
 
   def onSubmit(): Action[AnyContent] = (identify andThen getData andThen requireData).async {
@@ -64,10 +67,53 @@ class SendYourAppealController @Inject()(
         acknowledgementReference = acknowledgementReference,
         submittedAt = timestamp
       )
+      request.userAnswers.penaltyId.map { penaltyId =>
+        request.employerReference.hmrcOfficeNumber.toLongOption.map { hmrcOfficeNumberLong =>
+          val getAppealablePenaltyRequest = GetAppealablePenaltyRequest(
+            penaltyId = penaltyId,
+            hmrcOfficeNumber = request.employerReference.hmrcOfficeNumber,
+            schemeReferenceNumber = request.employerReference.schemeReferenceNumber
+          )
 
-      for {
-        updatedAnswers <- Future.fromTry(request.userAnswers.set(SendYourAppealPage, receipt))
-        _              <- sessionRepository.set(updatedAnswers)
-      } yield Redirect(controllers.pas.routes.AppealConfirmationController.onPageLoad()) // TODO: DTR-9789 - update to Appeal received page
+          val getCisPenaltyAccessAllowedRequest = GetPenaltyAllowedRequest(
+            hmrcOfficeNumber = hmrcOfficeNumberLong,
+            schemeReferenceNumber = request.employerReference.schemeReferenceNumber,
+            penaltyId = penaltyId
+          )
+
+          (for {
+            isCisPenaltyAccessAllowedResp <- cisPayePasService.getCisPenaltyAllowed(getCisPenaltyAccessAllowedRequest)
+            getCisAppealablePenaltyResp <- cisPayePasService.getCisAppealablePenalty(getAppealablePenaltyRequest)
+            submissionResult = cisAppealAPenaltyServiceGuard.buildSubmissionRequest(penaltyId, getCisAppealablePenaltyResp, request.userAnswers)
+            result <- (submissionResult, isCisPenaltyAccessAllowedResp) match {
+              case (Right(submitRequest), allowedResp) if allowedResp.allowed =>
+                for {
+                  // TODO: DTR-8978 call IForms
+                  updatedAnswers <- Future.fromTry(request.userAnswers.set(SendYourAppealPage, receipt))
+                  _ <- sessionRepository.set(updatedAnswers)
+                } yield {
+                  Redirect(controllers.pas.routes.AppealConfirmationController.onPageLoad()) // TODO: DTR-9789 - update to Appeal received page
+                }
+              case (Left(error), _) =>
+                logger.error(s"[SendYourAppealController][onSubmit] Validation failed: ${error.message}")
+                Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
+              case _ =>
+                logger.error(s"[SendYourAppealController][onSubmit] CIS penalty access not allowed")
+                Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
+            }
+          } yield result
+          ) recover {
+            case ex =>
+              logger.error(s"[SendYourAppealController][onSubmit] Unexpected failure: ${ex.getMessage}")
+              Redirect(routes.JourneyRecoveryController.onPageLoad())
+          }
+        }.getOrElse {
+          logger.error(s"[SendYourAppealController][onSubmit] hmrcOfficeNumber could not be converted to Long")
+          Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
+        }
+      }.getOrElse {
+        logger.error(s"[SendYourAppealController][onSubmit] penaltyId not found")
+        Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
+      }
   }
 }

@@ -40,6 +40,14 @@ object WhyYouAreAppealing extends Enumerable.Implicits {
     Unavailable, Contractor, NoLongerCis, FiledReturnOnTime, SeriousIllness, IssuesWithComputer,
     Victim, SomeoneDied, FireFlood, Divider, NoneOfThese
   )
+  
+  val excuseGroup1: Seq[WhyYouAreAppealing] = Seq(
+    Unavailable, SeriousIllness, IssuesWithComputer, Victim, SomeoneDied, FireFlood
+  )
+  val excuseGroup3: Seq[WhyYouAreAppealing] = Seq(NoneOfThese)
+  val excuseGroup5: Seq[WhyYouAreAppealing] = Seq(NoLongerCis)
+  val excuseGroup6: Seq[WhyYouAreAppealing] = Seq(FiledReturnOnTime)
+  val excuseGroup7: Seq[WhyYouAreAppealing] = Seq(Contractor)
 
   def options(implicit messages: Messages): Seq[RadioItem] = values.zipWithIndex.map {
     case (Divider, index) =>

@@ -18,7 +18,7 @@ package controllers.pas
 
 import base.SpecBase
 import controllers.routes
-import models.{CheckMode, GetAppealablePenaltyResponse, WhyYouAreAppealing}
+import models.{CheckMode, EmployerReference, GetAppealablePenaltyResponse, GetPenaltyAllowedResponse, SubmitAppealRequest, WhyYouAreAppealing}
 import org.jsoup.Jsoup
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{reset, times, verify, when}
@@ -26,16 +26,13 @@ import org.scalatest.BeforeAndAfterEach
 import org.scalatestplus.mockito.MockitoSugar.mock
 import pages.pas.*
 import play.api.inject.bind
-import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import play.twirl.api.TwirlHelperImports.twirlJavaCollectionToScala
 import repositories.SessionRepository
-import services.CisPayePasService
+import services.{CisAppealAPenaltyServiceGuard, CisPayePasService, SubmissionRequestError}
 import uk.gov.hmrc.http.HeaderCarrier
 import viewmodels.govuk.SummaryListFluency
-import views.html.helper.form
-import views.html.pas.SendYourAppealView
 
 import java.time.LocalDate
 import scala.concurrent.Future
@@ -43,6 +40,7 @@ import scala.concurrent.Future
 class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with BeforeAndAfterEach {
 
   private val mockService: CisPayePasService = mock[CisPayePasService]
+  private val mockCisAppealAPenaltyServiceGuard: CisAppealAPenaltyServiceGuard = mock[CisAppealAPenaltyServiceGuard]
 
   private val getAppealablePenaltyResponse = GetAppealablePenaltyResponse(
     issueDate = LocalDate.of(2026, 1, 1),
@@ -51,11 +49,21 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
     penaltyAmount = BigDecimal(100.00)
   )
 
+  private val submitAppealRequest = SubmitAppealRequest(
+    penaltyType = "CIS3",
+    penaltyId = 1,
+    additionalInformation = Some("Some details"),
+    reasonCode = "20",
+    excuseEndDate = Some(LocalDate.of(2023, 1, 1)),
+    appellantType = "contractor"
+  )
+
   private lazy val sendYourAppealRoute = controllers.pas.routes.SendYourAppealController.onPageLoad().url
 
   override def beforeEach(): Unit = {
     super.beforeEach()
     reset(mockService)
+    reset(mockCisAppealAPenaltyServiceGuard)
   }
 
   "Send your appeal Controller" - {
@@ -179,11 +187,19 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
         val mockSessionRepository = mock[SessionRepository]
 
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        when(mockService.getCisAppealablePenalty(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(getAppealablePenaltyResponse))
+        when(mockCisAppealAPenaltyServiceGuard.buildSubmissionRequest(any(), any(), any()))
+          .thenReturn(Right(submitAppealRequest))
+        when(mockService.getCisPenaltyAllowed(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(GetPenaltyAllowedResponse(true)))
 
         val application =
-          applicationBuilder(userAnswers = Some(emptyUserAnswers))
+          applicationBuilder(userAnswers = Some(emptyUserAnswers.copy(penaltyId = Some(1L))))
             .overrides(
-              bind[SessionRepository].toInstance(mockSessionRepository)
+              bind[SessionRepository].toInstance(mockSessionRepository),
+              bind[CisPayePasService].toInstance(mockService),
+              bind[CisAppealAPenaltyServiceGuard].toInstance(mockCisAppealAPenaltyServiceGuard)
             )
             .build()
 
@@ -193,6 +209,147 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual controllers.pas.routes.AppealConfirmationController.onPageLoad().url // TODO: DTR-9789 - update to Appeal received page
+        }
+      }
+
+      "must redirect to Journey Recovery when submit request fails to build" in {
+        val mockSessionRepository = mock[SessionRepository]
+
+        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        when(mockService.getCisAppealablePenalty(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(getAppealablePenaltyResponse))
+        when(mockCisAppealAPenaltyServiceGuard.buildSubmissionRequest(any(), any(), any()))
+          .thenReturn(Left(SubmissionRequestError("Invalid data")))
+        when(mockService.getCisPenaltyAllowed(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(GetPenaltyAllowedResponse(true)))
+
+
+        val application =
+          applicationBuilder(userAnswers = Some(emptyUserAnswers.copy(penaltyId = Some(1L))))
+            .overrides(
+              bind[SessionRepository].toInstance(mockSessionRepository),
+              bind[CisPayePasService].toInstance(mockService),
+              bind[CisAppealAPenaltyServiceGuard].toInstance(mockCisAppealAPenaltyServiceGuard)
+            )
+            .build()
+
+        running(application) {
+          val request = FakeRequest(POST, sendYourAppealRoute)
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+        }
+      }
+
+      "must redirect to Journey Recovery when CIS penalty access is not allowed" in {
+        val mockSessionRepository = mock[SessionRepository]
+
+        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        when(mockService.getCisAppealablePenalty(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(getAppealablePenaltyResponse))
+        when(mockCisAppealAPenaltyServiceGuard.buildSubmissionRequest(any(), any(), any()))
+          .thenReturn(Right(submitAppealRequest))
+        when(mockService.getCisPenaltyAllowed(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(GetPenaltyAllowedResponse(false)))
+
+
+        val application =
+          applicationBuilder(userAnswers = Some(emptyUserAnswers.copy(penaltyId = Some(1L))))
+            .overrides(
+              bind[SessionRepository].toInstance(mockSessionRepository),
+              bind[CisPayePasService].toInstance(mockService),
+              bind[CisAppealAPenaltyServiceGuard].toInstance(mockCisAppealAPenaltyServiceGuard)
+            )
+            .build()
+
+        running(application) {
+          val request = FakeRequest(POST, sendYourAppealRoute)
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+        }
+      }
+
+      "must redirect to Journey Recovery when penaltyId is missing" in {
+        val mockSessionRepository = mock[SessionRepository]
+
+        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        when(mockService.getCisAppealablePenalty(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(getAppealablePenaltyResponse))
+        when(mockCisAppealAPenaltyServiceGuard.buildSubmissionRequest(any(), any(), any()))
+          .thenReturn(Right(submitAppealRequest))
+
+        val application =
+          applicationBuilder(userAnswers = Some(emptyUserAnswers.copy(penaltyId = None)))
+            .overrides(
+              bind[SessionRepository].toInstance(mockSessionRepository),
+              bind[CisPayePasService].toInstance(mockService),
+              bind[CisAppealAPenaltyServiceGuard].toInstance(mockCisAppealAPenaltyServiceGuard)
+            )
+            .build()
+
+        running(application) {
+          val request = FakeRequest(POST, sendYourAppealRoute)
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+        }
+      }
+
+      "must redirect to Journey Recovery when CIS penalty allowed call fails" in {
+        val mockSessionRepository = mock[SessionRepository]
+
+        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        when(mockService.getCisAppealablePenalty(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(getAppealablePenaltyResponse))
+        when(mockCisAppealAPenaltyServiceGuard.buildSubmissionRequest(any(), any(), any()))
+          .thenReturn(Right(submitAppealRequest))
+        when(mockService.getCisPenaltyAllowed(any())(any[HeaderCarrier]))
+          .thenReturn(Future.failed(new RuntimeException("Something went wrong")))
+
+        val application =
+          applicationBuilder(userAnswers = Some(emptyUserAnswers.copy(penaltyId = Some(1L))))
+            .overrides(
+              bind[SessionRepository].toInstance(mockSessionRepository),
+              bind[CisPayePasService].toInstance(mockService),
+              bind[CisAppealAPenaltyServiceGuard].toInstance(mockCisAppealAPenaltyServiceGuard)
+            )
+            .build()
+
+        running(application) {
+          val request = FakeRequest(POST, sendYourAppealRoute)
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+        }
+      }
+
+      "must redirect to Journey Recovery when hmrcOfficeNumber is not numeric" in {
+        val mockSessionRepository = mock[SessionRepository]
+
+        val application =
+          applicationBuilder(
+            userAnswers = Some(emptyUserAnswers.copy(penaltyId = Some(1L))),
+            employerReference = EmployerReference("ABC", "AB123")
+          )
+            .overrides(
+              bind[SessionRepository].toInstance(mockSessionRepository),
+              bind[CisPayePasService].toInstance(mockService),
+              bind[CisAppealAPenaltyServiceGuard].toInstance(mockCisAppealAPenaltyServiceGuard)
+            )
+            .build()
+
+        running(application) {
+          val request = FakeRequest(POST, sendYourAppealRoute)
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+          verify(mockService, times(0)).getCisPenaltyAllowed(any())(any[HeaderCarrier])
         }
       }
 

@@ -18,16 +18,16 @@ package controllers.actions
 
 import models.EmployerReference
 
-import javax.inject.Inject
 import models.requests.IdentifierRequest
 import play.api.mvc.*
 
 import scala.concurrent.{ExecutionContext, Future}
 
-class FakeIdentifierAction @Inject()(bodyParsers: PlayBodyParsers) extends IdentifierAction {
+class FakeIdentifierAction(bodyParsers: PlayBodyParsers,
+                           employerReference: EmployerReference = EmployerReference("100", "AB123")) extends IdentifierAction {
 
   override def invokeBlock[A](request: Request[A], block: IdentifierRequest[A] => Future[Result]): Future[Result] =
-    block(IdentifierRequest(request, "id", EmployerReference("100", "AB123")))
+    block(IdentifierRequest(request, "id", employerReference))
 
   override def parser: BodyParser[AnyContent] =
     bodyParsers.default

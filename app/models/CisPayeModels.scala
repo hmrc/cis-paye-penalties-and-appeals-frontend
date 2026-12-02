@@ -234,3 +234,16 @@ case class AppealSubmissionReceipt(
 object AppealSubmissionReceipt {
   implicit val format: OFormat[AppealSubmissionReceipt] = Json.format[AppealSubmissionReceipt]
 }
+
+case class SubmitAppealRequest(
+                                penaltyType: String,
+                                penaltyId: Long,
+                                additionalInformation: Option[String],
+                                reasonCode: String,
+                                excuseEndDate: Option[LocalDate],
+                                appellantType: String
+                              )
+
+object SubmitAppealRequest {
+  implicit val format: OFormat[SubmitAppealRequest] = Json.format[SubmitAppealRequest]
+}
