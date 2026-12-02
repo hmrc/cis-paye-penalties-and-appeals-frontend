@@ -33,12 +33,12 @@ class CisAppealAPenaltyServiceGuard {
                               userAnswers: UserAnswers
                             ): Either[SubmissionRequestError, SubmitAppealRequest] = {
     for {
-      penaltyId <- validatePenaltyId(penaltyId)
-      penaltyType <- validatePenaltyType(penaltyDetails.penaltyType)
+      penaltyIdRes <- validatePenaltyId(penaltyId)
+      penaltyTypeRes <- validatePenaltyType(penaltyDetails.penaltyType)
       appealDetails <- validateAppealDetails(userAnswers)
     } yield SubmitAppealRequest(
-      penaltyType = penaltyType,
-      penaltyId = penaltyId,
+      penaltyType = penaltyTypeRes,
+      penaltyId = penaltyIdRes,
       additionalInformation = appealDetails.additionalInformation,
       reasonCode = appealDetails.reasonCode,
       excuseEndDate = appealDetails.excuseEndDate,
@@ -70,10 +70,10 @@ class CisAppealAPenaltyServiceGuard {
   private def validateMandatoryAppealDetails(reasonCode: String, userAnswers: UserAnswers, excuseDatePage: QuestionPage[LocalDate],
                                              additionalDetailsRequired: Boolean, excuseEndDateRequired: Boolean): Either[SubmissionRequestError, AppealDetails] =
     for {
-      excuseDatePage <- if excuseEndDateRequired then userAnswers.get(excuseDatePage).map(Some(_)).toRight(SubmissionRequestError("Excuse end date missing")) else Right(None)
+      excuseEndDate <- if excuseEndDateRequired then userAnswers.get(excuseDatePage).map(Some(_)).toRight(SubmissionRequestError("Excuse end date missing")) else Right(None)
       additionalDetails <- if additionalDetailsRequired then userAnswers.get(AdditionalDetailsPage).map(Some(_)).toRight(SubmissionRequestError("Additional details missing")) else Right(None)
     } yield AppealDetails(
-      reasonCode = reasonCode, additionalInformation = additionalDetails, excuseEndDate = excuseDatePage
+      reasonCode = reasonCode, additionalInformation = additionalDetails, excuseEndDate = excuseEndDate
     )
 
   private def validateExcuseGroup3AppealDetails(reasonCode: String, userAnswers: UserAnswers): Either[SubmissionRequestError, AppealDetails] =

@@ -81,7 +81,7 @@ class SendYourAppealController @Inject()(
             penaltyId = penaltyId
           )
 
-          for {
+          (for {
             isCisPenaltyAccessAllowedResp <- cisPayePasService.getCisPenaltyAllowed(getCisPenaltyAccessAllowedRequest)
             getCisAppealablePenaltyResp <- cisPayePasService.getCisAppealablePenalty(getAppealablePenaltyRequest)
             submissionResult = cisAppealAPenaltyServiceGuard.buildSubmissionRequest(penaltyId, getCisAppealablePenaltyResp, request.userAnswers)
@@ -95,13 +95,18 @@ class SendYourAppealController @Inject()(
                   Redirect(controllers.pas.routes.AppealConfirmationController.onPageLoad()) // TODO: DTR-9789 - update to Appeal received page
                 }
               case (Left(error), _) =>
-                logger.error(s"[SendYourAppealController][onSubmit] Unexpected failure: ${error.message}")
+                logger.error(s"[SendYourAppealController][onSubmit] Validation failed: ${error.message}")
                 Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
               case _ =>
                 logger.error(s"[SendYourAppealController][onSubmit] CIS penalty access not allowed")
                 Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
             }
           } yield result
+          ) recover {
+            case ex =>
+              logger.error(s"[SendYourAppealController][onSubmit] Unexpected failure: ${ex.getMessage}")
+              Redirect(routes.JourneyRecoveryController.onPageLoad())
+          }
         }.getOrElse {
           logger.error(s"[SendYourAppealController][onSubmit] hmrcOfficeNumber could not be converted to Long")
           Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))

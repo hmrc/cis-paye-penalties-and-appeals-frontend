@@ -299,6 +299,35 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
         }
       }
 
+      "must redirect to Journey Recovery when CIS penalty allowed call fails" in {
+        val mockSessionRepository = mock[SessionRepository]
+
+        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        when(mockService.getCisAppealablePenalty(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(getAppealablePenaltyResponse))
+        when(mockCisAppealAPenaltyServiceGuard.buildSubmissionRequest(any(), any(), any()))
+          .thenReturn(Right(submitAppealRequest))
+        when(mockService.getCisPenaltyAllowed(any())(any[HeaderCarrier]))
+          .thenReturn(Future.failed(new RuntimeException("Something went wrong")))
+
+        val application =
+          applicationBuilder(userAnswers = Some(emptyUserAnswers.copy(penaltyId = Some(1L))))
+            .overrides(
+              bind[SessionRepository].toInstance(mockSessionRepository),
+              bind[CisPayePasService].toInstance(mockService),
+              bind[CisAppealAPenaltyServiceGuard].toInstance(mockCisAppealAPenaltyServiceGuard)
+            )
+            .build()
+
+        running(application) {
+          val request = FakeRequest(POST, sendYourAppealRoute)
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+        }
+      }
+
       "must redirect to Journey Recovery for a POST if no existing data is found" in {
         val application = applicationBuilder(userAnswers = None).build()
 
