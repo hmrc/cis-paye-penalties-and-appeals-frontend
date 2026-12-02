@@ -1089,4 +1089,64 @@ class CisPayeModelsSpec extends AnyWordSpec with Matchers {
       result.isError mustBe true
     }
   }
+
+  "SubmitAppealRequest" should {
+
+    "serialize to JSON correctly" in {
+      val request = SubmitAppealRequest(
+        penaltyType = "CIS3",
+        penaltyId = 1,
+        additionalInformation = Some("Some details"),
+        reasonCode = "20",
+        excuseEndDate = Some(LocalDate.of(2023, 1, 1)),
+        appellantType = "contractor"
+      )
+
+      val json = Json.toJson(request)
+
+      (json \ "penaltyType").as[String] mustBe "CIS3"
+      (json \ "penaltyId").as[Long] mustBe 1
+      (json \ "additionalInformation").as[String] mustBe "Some details"
+      (json \ "reasonCode").as[String] mustBe "20"
+      (json \ "excuseEndDate").as[LocalDate] mustBe LocalDate.of(2023, 1, 1)
+      (json \ "appellantType").as[String] mustBe "contractor"
+    }
+
+    "deserialize from JSON correctly" in {
+      val json = Json.obj(
+        "penaltyType" -> "CIS3",
+        "penaltyId" -> 1,
+        "additionalInformation" -> "Some details",
+        "reasonCode" -> "20",
+        "excuseEndDate" -> "2023-01-01",
+        "appellantType" -> "contractor"
+      )
+
+      val result = json.validate[SubmitAppealRequest]
+
+      result mustBe a[JsSuccess[_]]
+      val request = result.get
+
+      request.penaltyType mustBe "CIS3"
+      request.penaltyId mustBe 1
+      request.additionalInformation mustBe Some("Some details")
+      request.reasonCode mustBe "20"
+      request.excuseEndDate mustBe Some(LocalDate.of(2023, 1, 1))
+      request.appellantType mustBe "contractor"
+    }
+
+    "fail to deserialize when penaltyType is missing" in {
+      val json = Json.obj(
+        "penaltyId" -> 1,
+        "additionalInformation" -> "Some details",
+        "reasonCode" -> "20",
+        "excuseEndDate" -> "2023-01-01",
+        "appellantType" -> "contractor"
+      )
+
+      val result = json.validate[SubmitAppealRequest]
+
+      result.isError mustBe true
+    }
+  }
 }

@@ -31,5 +31,6 @@ object PenaltyType extends Enumerable.Implicits {
       case CIS4.toString => Some(CIS4)
       case CIS5.toString => Some(CIS5)
       case CIS6.toString => Some(CIS6)
+      case _ => None
     }
 }

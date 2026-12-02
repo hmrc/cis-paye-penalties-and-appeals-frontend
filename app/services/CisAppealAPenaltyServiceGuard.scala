@@ -71,7 +71,7 @@ class CisAppealAPenaltyServiceGuard {
                                              additionalDetailsRequired: Boolean, excuseEndDateRequired: Boolean): Either[SubmissionRequestError, AppealDetails] =
     for {
       excuseDatePage <- if excuseEndDateRequired then userAnswers.get(excuseDatePage).map(Some(_)).toRight(SubmissionRequestError("Excuse end date missing")) else Right(None)
-      additionalDetails <- if additionalDetailsRequired then userAnswers.get(AdditionalDetailsPage).map(Some(_)).toRight(SubmissionRequestError("Additional details missing")) else Right(Option.empty)
+      additionalDetails <- if additionalDetailsRequired then userAnswers.get(AdditionalDetailsPage).map(Some(_)).toRight(SubmissionRequestError("Additional details missing")) else Right(None)
     } yield AppealDetails(
       reasonCode = reasonCode, additionalInformation = additionalDetails, excuseEndDate = excuseDatePage
     )
