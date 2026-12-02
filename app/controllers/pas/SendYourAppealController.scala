@@ -68,6 +68,6 @@ class SendYourAppealController @Inject()(
       for {
         updatedAnswers <- Future.fromTry(request.userAnswers.set(SendYourAppealPage, receipt))
         _              <- sessionRepository.set(updatedAnswers)
-      } yield Redirect(controllers.pas.routes.AppealConfirmationController.onPageLoad()) // TODO: DTR-9789 - update to Appeal received page
+      } yield Redirect(controllers.pas.routes.CisAppealReceivedController.onPageLoad())
   }
 }

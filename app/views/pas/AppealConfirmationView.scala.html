@@ -14,7 +14,8 @@
  * limitations under the License.
  *@
 
-@import views.html.components.{h1, h2, Paragraph, Caption, Link}
+@import views.html.components.*
+@import views.html.helper.CSPNonce
 
 @this(
   layout: templates.Layout,
@@ -50,17 +51,15 @@
   @govukInsetText(InsetText(
     content = HtmlContent(insetContent)
   ))
-
-  @link(
-    linkTextKey   = "appealConfirmation.link1.text",
-    linkUrl       = "#",
-    extraClasses = "govuk-!-margin-bottom-1"
-  )
-
-  @link(
-    linkTextKey   = "appealConfirmation.link2.text",
-    linkUrl       = "#"
-  )
+    <div class="govuk-body">
+    <a href="#" id="printLink" class="govuk-link print-page">
+    @messages("appealConfirmation.link1.text")
+    </a>
+        @link(
+            linkTextKey   = "appealConfirmation.link2.text",
+            linkUrl       = "#"
+        )
+    </div>
 
   @h2("appealConfirmation.penaltyDetails.heading")
   @govukSummaryList(penaltyDetailsSummary)
@@ -75,4 +74,10 @@
     fullStop      = true
   )
 
+    <script nonce="@CSPNonce.get">
+            document.getElementById("printLink").addEventListener("click", function(e) {
+                e.preventDefault();
+                window.print();
+            });
+    </script>
 }
