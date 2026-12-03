@@ -47,34 +47,6 @@ class CisPayePasServiceSpec extends SpecBase with MockitoSugar with BeforeAndAft
   "CisPayePasService" - {
 
     // CIS
-    "createCisAppeal" - {
-
-      val createCisAppealRequest = CreateAppealRequest(1L)
-      val createCisAppealResponse = CreateAppealResponse(true)
-
-      "must return CreateAppealResponse when penaltyId provided" in {
-        when(mockBackendConnector.createCisAppeal(eqTo(createCisAppealRequest))(any()))
-          .thenReturn(Future.successful(createCisAppealResponse))
-
-        val result = service.createCisAppeal(createCisAppealRequest.penaltyId).futureValue
-
-        result mustBe createCisAppealResponse
-        result.created mustBe true
-        verify(mockBackendConnector, times(1)).createCisAppeal(eqTo(createCisAppealRequest))(any())
-      }
-
-      "must propagate connector failure" in {
-        when(mockBackendConnector.createCisAppeal(eqTo(createCisAppealRequest))(any()))
-          .thenReturn(Future.failed(new RuntimeException("Connector failed")))
-
-        whenReady(service.createCisAppeal(createCisAppealRequest.penaltyId).failed) { exception =>
-          exception mustBe a[RuntimeException]
-          exception.getMessage mustBe "Connector failed"
-        }
-        verify(mockBackendConnector, times(1)).createCisAppeal(eqTo(createCisAppealRequest))(any())
-      }
-    }
-
     "getCisAppealablePenalties" - {
 
       val testRequest = GetAppealablePenaltiesRequest(
@@ -270,221 +242,231 @@ class CisPayePasServiceSpec extends SpecBase with MockitoSugar with BeforeAndAft
         verify(mockBackendConnector, times(1)).getCisPenaltyAllowed(eqTo(testRequest))(any[HeaderCarrier])
       }
     }
-  }
+
+    "submitCisAppeal" - {
+
+      val testRequest = SubmitAppealRequest(
+        penaltyType = "C",
+        penaltyId = 10000001L,
+        additionalInformation = Some("Dog ate homework"),
+        reasonCode = "18",
+        excuseEndDate = Some(LocalDate.of(2025, 1, 1)),
+        appellantType = "Contractor"
+      )
+
+      val expectedResponse = SubmitAppealResponse(
+        acknowledgementReference = "58S41GNKDMEQDUZ",
+        submissionTimestamp = "2011-05-13T15:53:36.496"
+      )
+
+      "must return SubmitAppealResponse when successful" in {
+        when(mockBackendConnector.submitCisAppeal(eqTo(testRequest))(any[HeaderCarrier]))
+          .thenReturn(Future.successful(expectedResponse))
+
+        val result = service.submitCisAppeal(testRequest).futureValue
+
+        result mustBe expectedResponse
+        verify(mockBackendConnector, times(1)).submitCisAppeal(eqTo(testRequest))(any[HeaderCarrier])
+      }
+
+      "must propagate connector failure" in {
+        when(mockBackendConnector.submitCisAppeal(eqTo(testRequest))(any[HeaderCarrier]))
+          .thenReturn(Future.failed(new RuntimeException("Connector failed")))
+
+        whenReady(service.submitCisAppeal(testRequest).failed) { exception =>
+          exception mustBe a[RuntimeException]
+          exception.getMessage mustBe "Connector failed"
+        }
+        verify(mockBackendConnector, times(1)).submitCisAppeal(eqTo(testRequest))(any[HeaderCarrier])
+      }
+    }
 
   // PAYE
-  "createPayeAppeal" - {
+    "getPayeAppealablePenalties" - {
 
-    val createPayeAppealRequest = CreateAppealRequest(1L)
-    val createPayeAppealResponse = CreateAppealResponse(true)
+      val testRequest = GetAppealablePenaltiesRequest(
+        hmrcOfficeNumber = "123",
+        schemeReferenceNumber = "AB456",
+        startRow = 1L,
+        endRow = 10L
+      )
 
-    "must return CreateAppealResponse when penaltyId provided" in {
-      when(mockBackendConnector.createPayeAppeal(eqTo(createPayeAppealRequest))(any()))
-        .thenReturn(Future.successful(createPayeAppealResponse))
-
-      val result = service.createPayeAppeal(createPayeAppealRequest.penaltyId).futureValue
-
-      result mustBe createPayeAppealResponse
-      result.created mustBe true
-      verify(mockBackendConnector, times(1)).createPayeAppeal(eqTo(createPayeAppealRequest))(any())
-    }
-
-    "must propagate connector failure" in {
-      when(mockBackendConnector.createPayeAppeal(eqTo(createPayeAppealRequest))(any()))
-        .thenReturn(Future.failed(new RuntimeException("Connector failed")))
-
-      whenReady(service.createPayeAppeal(createPayeAppealRequest.penaltyId).failed) { exception =>
-        exception mustBe a[RuntimeException]
-        exception.getMessage mustBe "Connector failed"
-      }
-      verify(mockBackendConnector, times(1)).createPayeAppeal(eqTo(createPayeAppealRequest))(any())
-    }
-  }
-
-  "getPayeAppealablePenalties" - {
-
-    val testRequest = GetAppealablePenaltiesRequest(
-      hmrcOfficeNumber = "123",
-      schemeReferenceNumber = "AB456",
-      startRow = 1L,
-      endRow = 10L
-    )
-
-    val testResponse = GetAppealablePenaltiesResponse(
-      total = 2,
-      appealablePenalties = List(
-        GetAppealablePenaltyItem(
-          penaltyId = 10001,
-          issueDate = LocalDate.of(2023, 1, 1),
-          taxPeriodEndDate = LocalDate.of(2023, 4, 1),
-          penaltyType = "CIS03",
-          penaltyAmount = BigDecimal(999.23)
+      val testResponse = GetAppealablePenaltiesResponse(
+        total = 2,
+        appealablePenalties = List(
+          GetAppealablePenaltyItem(
+            penaltyId = 10001,
+            issueDate = LocalDate.of(2023, 1, 1),
+            taxPeriodEndDate = LocalDate.of(2023, 4, 1),
+            penaltyType = "CIS03",
+            penaltyAmount = BigDecimal(999.23)
+          )
         )
       )
-    )
 
-    "must return GetAppealablePenaltiesResponse when successful" in {
-      when(mockBackendConnector.getPayeAppealablePenalties(eqTo(testRequest))(any[HeaderCarrier]))
-        .thenReturn(Future.successful(testResponse))
+      "must return GetAppealablePenaltiesResponse when successful" in {
+        when(mockBackendConnector.getPayeAppealablePenalties(eqTo(testRequest))(any[HeaderCarrier]))
+          .thenReturn(Future.successful(testResponse))
 
-      val result = service.getPayeAppealablePenalties(testRequest).futureValue
+        val result = service.getPayeAppealablePenalties(testRequest).futureValue
 
-      result mustBe testResponse
-      verify(mockBackendConnector, times(1)).getPayeAppealablePenalties(eqTo(testRequest))(any[HeaderCarrier])
-    }
-
-    "must propagate connector failure" in {
-      when(mockBackendConnector.getPayeAppealablePenalties(eqTo(testRequest))(any[HeaderCarrier]))
-        .thenReturn(Future.failed(new RuntimeException("Connector failed")))
-
-      whenReady(service.getPayeAppealablePenalties(testRequest).failed) { exception =>
-        exception mustBe a[RuntimeException]
-        exception.getMessage mustBe "Connector failed"
+        result mustBe testResponse
+        verify(mockBackendConnector, times(1)).getPayeAppealablePenalties(eqTo(testRequest))(any[HeaderCarrier])
       }
-      verify(mockBackendConnector, times(1)).getPayeAppealablePenalties(eqTo(testRequest))(any[HeaderCarrier])
-    }
-  }
 
-  "getPayeAppealablePenalty" - {
+      "must propagate connector failure" in {
+        when(mockBackendConnector.getPayeAppealablePenalties(eqTo(testRequest))(any[HeaderCarrier]))
+          .thenReturn(Future.failed(new RuntimeException("Connector failed")))
 
-    val getPayeAppealablePenaltyRequest = GetAppealablePenaltyRequest(
-      penaltyId = 1L,
-      hmrcOfficeNumber = "840123",
-      schemeReferenceNumber = "098345"
-    )
-
-    val getPayeAppealablePenaltyResponse = GetAppealablePenaltyResponse(
-      issueDate = LocalDate.of(2023, 1, 1),
-      taxPeriodEndDate = LocalDate.of(2023, 4, 1),
-      penaltyType = "CIS003",
-      penaltyAmount = BigDecimal("999.23")
-    )
-
-    "must return GetPayeAppealablePenaltyResponse when request provided" in {
-      when(mockBackendConnector.getPayeAppealablePenalty(eqTo(getPayeAppealablePenaltyRequest))(any()))
-        .thenReturn(Future.successful(getPayeAppealablePenaltyResponse))
-
-      val result = service.getPayeAppealablePenalty(getPayeAppealablePenaltyRequest).futureValue
-
-      result mustBe getPayeAppealablePenaltyResponse
-      result.issueDate mustBe LocalDate.of(2023, 1, 1)
-      verify(mockBackendConnector, times(1)).getPayeAppealablePenalty(eqTo(getPayeAppealablePenaltyRequest))(any())
-    }
-
-    "must propagate connector failure" in {
-      when(mockBackendConnector.getPayeAppealablePenalty(eqTo(getPayeAppealablePenaltyRequest))(any()))
-        .thenReturn(Future.failed(new RuntimeException("Connector failed")))
-
-      whenReady(service.getPayeAppealablePenalty(getPayeAppealablePenaltyRequest).failed) { exception =>
-        exception mustBe a[RuntimeException]
-        exception.getMessage mustBe "Connector failed"
+        whenReady(service.getPayeAppealablePenalties(testRequest).failed) { exception =>
+          exception mustBe a[RuntimeException]
+          exception.getMessage mustBe "Connector failed"
+        }
+        verify(mockBackendConnector, times(1)).getPayeAppealablePenalties(eqTo(testRequest))(any[HeaderCarrier])
       }
-      verify(mockBackendConnector, times(1)).getPayeAppealablePenalty(eqTo(getPayeAppealablePenaltyRequest))(any())
     }
-  }
 
-  "getPayeTaxpayer" - {
+    "getPayeAppealablePenalty" - {
 
-    val getTaxpayerRequest = GetTaxpayerRequest(
-      hmrcOfficeNumber = "123",
-      schemeReferenceNumber = "AB456"
-    )
-
-    def taxpayerResponse(penaltyId: Long, employerRef: String): GetPayeTaxpayerResponse =
-      GetPayeTaxpayerResponse(
-        penaltyId = penaltyId,
-        instanceId = 2000123L,
-        hmrcOfficeNumber = "123",
-        schemeReferenceNumber = employerRef,
-        employerName1 = Some("ABC"),
-        employerName2 = None,
-        agentOwnRef = None
+      val getPayeAppealablePenaltyRequest = GetAppealablePenaltyRequest(
+        penaltyId = 1L,
+        hmrcOfficeNumber = "840123",
+        schemeReferenceNumber = "098345"
       )
 
-    val getPayeTaxpayerResponse = taxpayerResponse(1000123L, "AB456")
+      val getPayeAppealablePenaltyResponse = GetAppealablePenaltyResponse(
+        issueDate = LocalDate.of(2023, 1, 1),
+        taxPeriodEndDate = LocalDate.of(2023, 4, 1),
+        penaltyType = "CIS003",
+        penaltyAmount = BigDecimal("999.23")
+      )
 
-    "must return GetPayeTaxpayerResponse when request provided" in {
-      when(mockBackendConnector.getPayeTaxpayer(eqTo(getTaxpayerRequest))(any()))
-        .thenReturn(Future.successful(getPayeTaxpayerResponse))
+      "must return GetPayeAppealablePenaltyResponse when request provided" in {
+        when(mockBackendConnector.getPayeAppealablePenalty(eqTo(getPayeAppealablePenaltyRequest))(any()))
+          .thenReturn(Future.successful(getPayeAppealablePenaltyResponse))
 
-      val result = service.getPayeTaxpayer(getTaxpayerRequest).futureValue
+        val result = service.getPayeAppealablePenalty(getPayeAppealablePenaltyRequest).futureValue
 
-      result mustBe getPayeTaxpayerResponse
-      result.employerName1 mustBe Some("ABC")
-      verify(mockBackendConnector, times(1)).getPayeTaxpayer(eqTo(getTaxpayerRequest))(any())
-    }
-
-    "must propagate a 404 UpstreamErrorResponse unchanged" in {
-      val notFound = UpstreamErrorResponse("PAYE taxpayer not found", 404)
-      when(mockBackendConnector.getPayeTaxpayer(eqTo(getTaxpayerRequest))(any()))
-        .thenReturn(Future.failed(notFound))
-
-      whenReady(service.getPayeTaxpayer(getTaxpayerRequest).failed) { exception =>
-        exception mustBe notFound
-        exception.asInstanceOf[UpstreamErrorResponse].statusCode mustBe 404
+        result mustBe getPayeAppealablePenaltyResponse
+        result.issueDate mustBe LocalDate.of(2023, 1, 1)
+        verify(mockBackendConnector, times(1)).getPayeAppealablePenalty(eqTo(getPayeAppealablePenaltyRequest))(any())
       }
-      verify(mockBackendConnector, times(1)).getPayeTaxpayer(eqTo(getTaxpayerRequest))(any())
-    }
 
-    "must propagate connector failure" in {
-      when(mockBackendConnector.getPayeTaxpayer(eqTo(getTaxpayerRequest))(any()))
-        .thenReturn(Future.failed(new RuntimeException("Connector failed")))
+      "must propagate connector failure" in {
+        when(mockBackendConnector.getPayeAppealablePenalty(eqTo(getPayeAppealablePenaltyRequest))(any()))
+          .thenReturn(Future.failed(new RuntimeException("Connector failed")))
 
-      whenReady(service.getPayeTaxpayer(getTaxpayerRequest).failed) { exception =>
-        exception mustBe a[RuntimeException]
-        exception.getMessage mustBe "Connector failed"
+        whenReady(service.getPayeAppealablePenalty(getPayeAppealablePenaltyRequest).failed) { exception =>
+          exception mustBe a[RuntimeException]
+          exception.getMessage mustBe "Connector failed"
+        }
+        verify(mockBackendConnector, times(1)).getPayeAppealablePenalty(eqTo(getPayeAppealablePenaltyRequest))(any())
       }
-      verify(mockBackendConnector, times(1)).getPayeTaxpayer(eqTo(getTaxpayerRequest))(any())
     }
 
-    "must handle consecutive requests independently" in {
-      val secondRequest = GetTaxpayerRequest(hmrcOfficeNumber = "456", schemeReferenceNumber = "CD789")
-      val secondResponse = taxpayerResponse(2000456L, "CD789")
+    "getPayeTaxpayer" - {
 
-      when(mockBackendConnector.getPayeTaxpayer(eqTo(getTaxpayerRequest))(any()))
-        .thenReturn(Future.successful(getPayeTaxpayerResponse))
-      when(mockBackendConnector.getPayeTaxpayer(eqTo(secondRequest))(any()))
-        .thenReturn(Future.successful(secondResponse))
+      val getTaxpayerRequest = GetTaxpayerRequest(
+        hmrcOfficeNumber = "123",
+        schemeReferenceNumber = "AB456"
+      )
 
-      service.getPayeTaxpayer(getTaxpayerRequest).futureValue mustBe getPayeTaxpayerResponse
-      service.getPayeTaxpayer(secondRequest).futureValue mustBe secondResponse
+      def taxpayerResponse(penaltyId: Long, employerRef: String): GetPayeTaxpayerResponse =
+        GetPayeTaxpayerResponse(
+          penaltyId = penaltyId,
+          instanceId = 2000123L,
+          hmrcOfficeNumber = "123",
+          schemeReferenceNumber = employerRef,
+          employerName1 = Some("ABC"),
+          employerName2 = None,
+          agentOwnRef = None
+        )
 
-      verify(mockBackendConnector, times(1)).getPayeTaxpayer(eqTo(getTaxpayerRequest))(any())
-      verify(mockBackendConnector, times(1)).getPayeTaxpayer(eqTo(secondRequest))(any())
-    }
-  }
+      val getPayeTaxpayerResponse = taxpayerResponse(1000123L, "AB456")
 
-  "getPayePenaltyAllowed" - {
+      "must return GetPayeTaxpayerResponse when request provided" in {
+        when(mockBackendConnector.getPayeTaxpayer(eqTo(getTaxpayerRequest))(any()))
+          .thenReturn(Future.successful(getPayeTaxpayerResponse))
 
-    val testRequest = GetPenaltyAllowedRequest(
-      hmrcOfficeNumber = 1L,
-      schemeReferenceNumber = "HDZ",
-      penaltyId = 1L
-    )
+        val result = service.getPayeTaxpayer(getTaxpayerRequest).futureValue
 
-    val testResponse = GetPenaltyAllowedResponse(
-      allowed = true
-    )
-
-    "must return GetPenaltyAllowedResponse when successful" in {
-      when(mockBackendConnector.getPayePenaltyAllowed(eqTo(testRequest))(any[HeaderCarrier]))
-        .thenReturn(Future.successful(testResponse))
-
-      val result = service.getPayePenaltyAllowed(testRequest).futureValue
-
-      result mustBe testResponse
-      verify(mockBackendConnector, times(1)).getPayePenaltyAllowed(eqTo(testRequest))(any[HeaderCarrier])
-    }
-
-    "must propagate connector failure" in {
-      when(mockBackendConnector.getPayePenaltyAllowed(eqTo(testRequest))(any[HeaderCarrier]))
-        .thenReturn(Future.failed(new RuntimeException("Connector failed")))
-
-      whenReady(service.getPayePenaltyAllowed(testRequest).failed) { exception =>
-        exception mustBe a[RuntimeException]
-        exception.getMessage mustBe "Connector failed"
+        result mustBe getPayeTaxpayerResponse
+        result.employerName1 mustBe Some("ABC")
+        verify(mockBackendConnector, times(1)).getPayeTaxpayer(eqTo(getTaxpayerRequest))(any())
       }
-      verify(mockBackendConnector, times(1)).getPayePenaltyAllowed(eqTo(testRequest))(any[HeaderCarrier])
+
+      "must propagate a 404 UpstreamErrorResponse unchanged" in {
+        val notFound = UpstreamErrorResponse("PAYE taxpayer not found", 404)
+        when(mockBackendConnector.getPayeTaxpayer(eqTo(getTaxpayerRequest))(any()))
+          .thenReturn(Future.failed(notFound))
+
+        whenReady(service.getPayeTaxpayer(getTaxpayerRequest).failed) { exception =>
+          exception mustBe notFound
+          exception.asInstanceOf[UpstreamErrorResponse].statusCode mustBe 404
+        }
+        verify(mockBackendConnector, times(1)).getPayeTaxpayer(eqTo(getTaxpayerRequest))(any())
+      }
+
+      "must propagate connector failure" in {
+        when(mockBackendConnector.getPayeTaxpayer(eqTo(getTaxpayerRequest))(any()))
+          .thenReturn(Future.failed(new RuntimeException("Connector failed")))
+
+        whenReady(service.getPayeTaxpayer(getTaxpayerRequest).failed) { exception =>
+          exception mustBe a[RuntimeException]
+          exception.getMessage mustBe "Connector failed"
+        }
+        verify(mockBackendConnector, times(1)).getPayeTaxpayer(eqTo(getTaxpayerRequest))(any())
+      }
+
+      "must handle consecutive requests independently" in {
+        val secondRequest = GetTaxpayerRequest(hmrcOfficeNumber = "456", schemeReferenceNumber = "CD789")
+        val secondResponse = taxpayerResponse(2000456L, "CD789")
+
+        when(mockBackendConnector.getPayeTaxpayer(eqTo(getTaxpayerRequest))(any()))
+          .thenReturn(Future.successful(getPayeTaxpayerResponse))
+        when(mockBackendConnector.getPayeTaxpayer(eqTo(secondRequest))(any()))
+          .thenReturn(Future.successful(secondResponse))
+
+        service.getPayeTaxpayer(getTaxpayerRequest).futureValue mustBe getPayeTaxpayerResponse
+        service.getPayeTaxpayer(secondRequest).futureValue mustBe secondResponse
+
+        verify(mockBackendConnector, times(1)).getPayeTaxpayer(eqTo(getTaxpayerRequest))(any())
+        verify(mockBackendConnector, times(1)).getPayeTaxpayer(eqTo(secondRequest))(any())
+      }
+    }
+
+    "getPayePenaltyAllowed" - {
+
+      val testRequest = GetPenaltyAllowedRequest(
+        hmrcOfficeNumber = 1L,
+        schemeReferenceNumber = "HDZ",
+        penaltyId = 1L
+      )
+
+      val testResponse = GetPenaltyAllowedResponse(
+        allowed = true
+      )
+
+      "must return GetPenaltyAllowedResponse when successful" in {
+        when(mockBackendConnector.getPayePenaltyAllowed(eqTo(testRequest))(any[HeaderCarrier]))
+          .thenReturn(Future.successful(testResponse))
+
+        val result = service.getPayePenaltyAllowed(testRequest).futureValue
+
+        result mustBe testResponse
+        verify(mockBackendConnector, times(1)).getPayePenaltyAllowed(eqTo(testRequest))(any[HeaderCarrier])
+      }
+
+      "must propagate connector failure" in {
+        when(mockBackendConnector.getPayePenaltyAllowed(eqTo(testRequest))(any[HeaderCarrier]))
+          .thenReturn(Future.failed(new RuntimeException("Connector failed")))
+
+        whenReady(service.getPayePenaltyAllowed(testRequest).failed) { exception =>
+          exception mustBe a[RuntimeException]
+          exception.getMessage mustBe "Connector failed"
+        }
+        verify(mockBackendConnector, times(1)).getPayePenaltyAllowed(eqTo(testRequest))(any[HeaderCarrier])
+      }
     }
   }
 }

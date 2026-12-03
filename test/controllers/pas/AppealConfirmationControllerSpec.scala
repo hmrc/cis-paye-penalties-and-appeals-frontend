@@ -18,7 +18,7 @@ package controllers.pas
 
 import base.SpecBase
 import config.FrontendAppConfig
-import models.{AppealSubmissionReceipt, UserAnswers}
+import models.{SubmitAppealResponse, UserAnswers}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{never, times, verify, when}
 import org.scalatestplus.mockito.MockitoSugar.mock
@@ -129,10 +129,10 @@ class AppealConfirmationControllerSpec extends SpecBase {
 
   trait Fixture {
     val acknowledgementRef = "58S41GNKDMEQDUZ"
-    val expectedTimeAndDate: Seq[String] = Seq("9:52am", "12 March 2021")
-    val validAnswer: AppealSubmissionReceipt = AppealSubmissionReceipt(
+    val expectedTimeAndDate: Seq[String] = Seq("3:53pm", "13 May 2011")
+    val validAnswer: SubmitAppealResponse = SubmitAppealResponse(
       acknowledgementReference = acknowledgementRef,
-      submittedAt = "2021-03-12T09:52:32.765Z"
+      submissionTimestamp = "2011-05-13T15:53:36.496"
     )
     val validUserAnswers: UserAnswers = emptyUserAnswers
       .set(SendYourAppealPage, validAnswer).success.value

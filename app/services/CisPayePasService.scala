@@ -28,13 +28,6 @@ import scala.concurrent.Future
 class CisPayePasService @Inject()(backendConnector: CisPayePasConnector) extends Logging {
 
   // CIS
-  def createCisAppeal(penaltyId: Long)
-                     (implicit hc: HeaderCarrier): Future[CreateAppealResponse] = {
-    logger.debug("[CisPayePasService][createCisAppeal] Creating Cis Appeal")
-    val createCisAppealRequest = CreateAppealRequest(penaltyId)
-    backendConnector.createCisAppeal(createCisAppealRequest)
-  }
-
   def getCisAppealablePenalties(getCisAppealablePenaltiesRequest: GetAppealablePenaltiesRequest)
                                (implicit hc: HeaderCarrier): Future[GetAppealablePenaltiesResponse] = {
     logger.debug("[CisPayePasService][getCisAppealablePenalties] Getting appealable penalties")
@@ -59,14 +52,13 @@ class CisPayePasService @Inject()(backendConnector: CisPayePasConnector) extends
     backendConnector.getCisPenaltyAllowed(getPenaltyAllowedRequest)
   }
 
-  // PAYE
-  def createPayeAppeal(penaltyId: Long)
-                     (implicit hc: HeaderCarrier): Future[CreateAppealResponse] = {
-    logger.debug("[CisPayePasService][createPayeAppeal] Creating Paye Appeal")
-    val createPayeAppealRequest = CreateAppealRequest(penaltyId)
-    backendConnector.createPayeAppeal(createPayeAppealRequest)
+  def submitCisAppeal(submitAppealRequest: SubmitAppealRequest)
+                          (implicit hc: HeaderCarrier): Future[SubmitAppealResponse] = {
+    logger.debug("[CisPayePasService][submitCisAppeal] Submitting Cis Penalty")
+    backendConnector.submitCisAppeal(submitAppealRequest)
   }
 
+  // PAYE
   def getPayeAppealablePenalties(request: GetAppealablePenaltiesRequest)
                                (implicit hc: HeaderCarrier): Future[GetAppealablePenaltiesResponse] = {
     logger.debug("[CisPayePasService][getPayeAppealablePenalties] Getting appealable penalties")

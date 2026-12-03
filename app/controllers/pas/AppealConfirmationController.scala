@@ -48,7 +48,7 @@ class AppealConfirmationController @Inject()(
     implicit request =>
       request.userAnswers.get(SendYourAppealPage) match {
         case Some(receipt) =>
-          val formattedTimestamp = formatTimestamp(receipt.submittedAt)
+          val formattedTimestamp = formatTimestamp(receipt.submissionTimestamp)
 
           appealSummaryBuilder.build(submitted = true).map {
             case Left(redirect) => redirect

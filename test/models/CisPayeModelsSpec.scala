@@ -23,84 +23,6 @@ import play.api.libs.json.{JsNull, JsSuccess, Json}
 import java.time.LocalDate
 
 class CisPayeModelsSpec extends AnyWordSpec with Matchers {
-  "CreateAppealRequest" should {
-
-    "serialize to JSON correctly" in {
-      val request = CreateAppealRequest(
-        penaltyId = 1
-      )
-
-      val json = Json.toJson(request)
-
-      (json \ "penaltyId").as[Long] mustBe 1
-    }
-
-    "deserialize from JSON correctly" in {
-      val json = Json.obj(
-        "penaltyId" -> 1
-      )
-
-      val result = json.validate[CreateAppealRequest]
-
-      result mustBe a[JsSuccess[_]]
-      val request = result.get
-
-      request.penaltyId mustBe 1
-    }
-
-    "fail to deserialize when penaltyId is missing" in {
-      val json = Json.obj(
-      )
-
-      val result = json.validate[CreateAppealRequest]
-
-      result.isError mustBe true
-    }
-  }
-  "CreateAppealResponse" should {
-
-    "serialize to JSON correctly when created is true" in {
-      val response = CreateAppealResponse(created = true)
-
-      val json = Json.toJson(response)
-
-      (json \ "created").as[Boolean] mustBe true
-    }
-
-    "serialize to JSON correctly when created is false" in {
-      val response = CreateAppealResponse(created = false)
-
-      val json = Json.toJson(response)
-
-      (json \ "created").as[Boolean] mustBe false
-    }
-
-    "deserialize from JSON correctly when created is true" in {
-      val json = Json.obj("created" -> true)
-
-      val result = json.validate[CreateAppealResponse]
-
-      result mustBe a[JsSuccess[_]]
-      result.get.created mustBe true
-    }
-
-    "deserialize from JSON correctly when created is false" in {
-      val json = Json.obj("created" -> false)
-
-      val result = json.validate[CreateAppealResponse]
-
-      result mustBe a[JsSuccess[_]]
-      result.get.created mustBe false
-    }
-
-    "fail to deserialize when created field is missing" in {
-      val json = Json.obj()
-
-      val result = json.validate[CreateAppealResponse]
-
-      result.isError mustBe true
-    }
-  }
 
   "GetAppealablePenaltiesRequest" should {
 
@@ -1050,46 +972,6 @@ class CisPayeModelsSpec extends AnyWordSpec with Matchers {
     }
   }
 
-  "AppealSubmissionReceipt" should {
-
-    "serialize to JSON correctly" in {
-      val receipt = AppealSubmissionReceipt(
-        acknowledgementReference = "58S41GNKDMEQDUZ",
-        submittedAt = "2021-03-12T09:52:32.765Z"
-      )
-
-      val json = Json.toJson(receipt)
-
-      (json \ "acknowledgementReference").as[String] mustBe "58S41GNKDMEQDUZ"
-      (json \ "submittedAt").as[String] mustBe "2021-03-12T09:52:32.765Z"
-    }
-
-    "deserialize from JSON correctly" in {
-      val json = Json.obj(
-        "acknowledgementReference" -> "58S41GNKDMEQDUZ",
-        "submittedAt" -> "2021-03-12T09:52:32.765Z"
-      )
-
-      val result = json.validate[AppealSubmissionReceipt]
-
-      result mustBe a[JsSuccess[_]]
-      val request = result.get
-
-      request.acknowledgementReference mustBe "58S41GNKDMEQDUZ"
-      request.submittedAt mustBe "2021-03-12T09:52:32.765Z"
-    }
-
-    "fail to deserialize when data is missing" in {
-      val json = Json.obj(
-        "acknowledgementReference" -> "58S41GNKDMEQDUZ"
-      )
-
-      val result = json.validate[AppealSubmissionReceipt]
-
-      result.isError mustBe true
-    }
-  }
-
   "SubmitAppealRequest" should {
 
     "serialize to JSON correctly" in {
@@ -1145,6 +1027,46 @@ class CisPayeModelsSpec extends AnyWordSpec with Matchers {
       )
 
       val result = json.validate[SubmitAppealRequest]
+
+      result.isError mustBe true
+    }
+  }
+
+  "SubmitAppealResponse" should {
+
+    "serialize to JSON correctly" in {
+      val receipt = SubmitAppealResponse(
+        acknowledgementReference = "58S41GNKDMEQDUZ",
+        submissionTimestamp = "2011-05-13T15:53:36.496"
+      )
+
+      val json = Json.toJson(receipt)
+
+      (json \ "acknowledgementReference").as[String] mustBe "58S41GNKDMEQDUZ"
+      (json \ "submissionTimestamp").as[String] mustBe "2011-05-13T15:53:36.496"
+    }
+
+    "deserialize from JSON correctly" in {
+      val json = Json.obj(
+        "acknowledgementReference" -> "58S41GNKDMEQDUZ",
+        "submissionTimestamp" -> "2011-05-13T15:53:36.496"
+      )
+
+      val result = json.validate[SubmitAppealResponse]
+
+      result mustBe a[JsSuccess[_]]
+      val request = result.get
+
+      request.acknowledgementReference mustBe "58S41GNKDMEQDUZ"
+      request.submissionTimestamp mustBe "2011-05-13T15:53:36.496"
+    }
+
+    "fail to deserialize when data is missing" in {
+      val json = Json.obj(
+        "acknowledgementReference" -> "58S41GNKDMEQDUZ"
+      )
+
+      val result = json.validate[SubmitAppealResponse]
 
       result.isError mustBe true
     }

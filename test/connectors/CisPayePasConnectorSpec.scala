@@ -40,91 +40,6 @@ class CisPayePasConnectorSpec extends SpecBase with MockitoSugar {
   "CisPayePasConnector" - {
 
     // CIS
-    "createCisAppeal" - {
-
-      "must return CreateAppealResponse when request is successful" in {
-        val mockHttpClient = mock[HttpClientV2]
-        val mockConfig = mock[ServicesConfig]
-        val mockRequestBuilder = mock[RequestBuilder]
-        val testRequest = CreateAppealRequest(penaltyId = 1)
-        val expectedResult = CreateAppealResponse(true)
-
-        when(mockConfig.baseUrl("cis-paye-penalties-and-appeals")).thenReturn(testBackendUrl)
-        when(mockHttpClient.post(any())(any())).thenReturn(mockRequestBuilder)
-        when(mockRequestBuilder.withBody(any())(any(), any(), any())).thenReturn(mockRequestBuilder)
-        when(mockRequestBuilder.execute[Either[uk.gov.hmrc.http.UpstreamErrorResponse, CreateAppealResponse]](any(), any()))
-          .thenReturn(Future.successful(Right(expectedResult)))
-
-        val connector = new CisPayePasConnector(mockHttpClient, mockConfig)
-        val result = connector.createCisAppeal(testRequest).futureValue
-
-        result mustBe expectedResult
-        result.created mustBe true
-      }
-
-      "must handle Left response with UpstreamErrorResponse" in {
-        val mockHttpClient = mock[HttpClientV2]
-        val mockConfig = mock[ServicesConfig]
-        val mockRequestBuilder = mock[RequestBuilder]
-        val testRequest = CreateAppealRequest(penaltyId = 1)
-
-        val upstreamError = uk.gov.hmrc.http.UpstreamErrorResponse("Bad Request", 400)
-
-        when(mockConfig.baseUrl("cis-paye-penalties-and-appeals")).thenReturn(testBackendUrl)
-        when(mockHttpClient.post(any())(any())).thenReturn(mockRequestBuilder)
-        when(mockRequestBuilder.withBody(any())(any(), any(), any())).thenReturn(mockRequestBuilder)
-        when(mockRequestBuilder.execute[Either[uk.gov.hmrc.http.UpstreamErrorResponse, CreateAppealResponse]](any(), any()))
-          .thenReturn(Future.successful(Left(upstreamError)))
-
-        val connector = new CisPayePasConnector(mockHttpClient, mockConfig)
-
-        whenReady(connector.createCisAppeal(testRequest).failed) { exception =>
-          exception mustBe upstreamError
-        }
-      }
-
-      "must handle general exceptions" in {
-        val mockHttpClient = mock[HttpClientV2]
-        val mockConfig = mock[ServicesConfig]
-        val mockRequestBuilder = mock[RequestBuilder]
-        val testRequest = CreateAppealRequest(penaltyId = 1)
-        val runtimeException = new RuntimeException("Connection failed")
-
-        when(mockConfig.baseUrl("cis-paye-penalties-and-appeals")).thenReturn(testBackendUrl)
-        when(mockHttpClient.post(any())(any())).thenReturn(mockRequestBuilder)
-        when(mockRequestBuilder.withBody(any())(any(), any(), any())).thenReturn(mockRequestBuilder)
-        when(mockRequestBuilder.execute[Either[uk.gov.hmrc.http.UpstreamErrorResponse, CreateAppealResponse]](any(), any()))
-          .thenReturn(Future.failed(runtimeException))
-
-        val connector = new CisPayePasConnector(mockHttpClient, mockConfig)
-
-        whenReady(connector.createCisAppeal(testRequest).failed) { exception =>
-          exception mustBe a[RuntimeException]
-          exception.getMessage mustBe "Connection failed"
-        }
-      }
-
-      "must pass implicit HeaderCarrier to http client" in {
-        val mockHttpClient = mock[HttpClientV2]
-        val mockConfig = mock[ServicesConfig]
-        val mockRequestBuilder = mock[RequestBuilder]
-        val customHc = HeaderCarrier(sessionId = Some(uk.gov.hmrc.http.SessionId("test-session")))
-        val testRequest = CreateAppealRequest(penaltyId = 1)
-        val expectedResult = CreateAppealResponse(created = true)
-
-        when(mockConfig.baseUrl("cis-paye-penalties-and-appeals")).thenReturn(testBackendUrl)
-        when(mockHttpClient.post(any())(any())).thenReturn(mockRequestBuilder)
-        when(mockRequestBuilder.withBody(any())(any(), any(), any())).thenReturn(mockRequestBuilder)
-        when(mockRequestBuilder.execute[Either[uk.gov.hmrc.http.UpstreamErrorResponse, CreateAppealResponse]](any(), any()))
-          .thenReturn(Future.successful(Right(expectedResult)))
-
-        val connector = new CisPayePasConnector(mockHttpClient, mockConfig)
-        connector.createCisAppeal(testRequest)(customHc).futureValue
-
-        verify(mockHttpClient, times(1)).post(any())(any())
-      }
-    }
-
     "getCisAppealablePenalties" - {
 
       val testRequest = GetAppealablePenaltiesRequest(
@@ -631,46 +546,56 @@ class CisPayePasConnectorSpec extends SpecBase with MockitoSugar {
       }
     }
 
-    // PAYE
-    "createPayeAppeal" - {
+    "submitCisAppeal" - {
 
-      "must return CreateAppealResponse when request is successful" in {
+      val testRequest = SubmitAppealRequest(
+        penaltyType = "C",
+        penaltyId = 10000001L,
+        additionalInformation = Some("Dog ate homework"),
+        reasonCode = "18",
+        excuseEndDate = Some(LocalDate.of(2025, 1, 1)),
+        appellantType = "Contractor"
+      )
+
+      val expectedResponse = SubmitAppealResponse(
+        acknowledgementReference = "58S41GNKDMEQDUZ",
+        submissionTimestamp = "2011-05-13T15:53:36.496"
+      )
+
+      "must return SubmitAppealResponse when request is successful" in {
         val mockHttpClient = mock[HttpClientV2]
         val mockConfig = mock[ServicesConfig]
         val mockRequestBuilder = mock[RequestBuilder]
-        val testRequest = CreateAppealRequest(penaltyId = 1)
-        val expectedResult = CreateAppealResponse(true)
 
         when(mockConfig.baseUrl("cis-paye-penalties-and-appeals")).thenReturn(testBackendUrl)
         when(mockHttpClient.post(any())(any())).thenReturn(mockRequestBuilder)
         when(mockRequestBuilder.withBody(any())(any(), any(), any())).thenReturn(mockRequestBuilder)
-        when(mockRequestBuilder.execute[Either[uk.gov.hmrc.http.UpstreamErrorResponse, CreateAppealResponse]](any(), any()))
-          .thenReturn(Future.successful(Right(expectedResult)))
+        when(mockRequestBuilder.execute[Either[uk.gov.hmrc.http.UpstreamErrorResponse, SubmitAppealResponse]](any(), any()))
+          .thenReturn(Future.successful(Right(expectedResponse)))
 
         val connector = new CisPayePasConnector(mockHttpClient, mockConfig)
-        val result = connector.createPayeAppeal(testRequest).futureValue
+        val result = connector.submitCisAppeal(testRequest).futureValue
 
-        result mustBe expectedResult
-        result.created mustBe true
+        result mustBe expectedResponse
+        result mustBe a[SubmitAppealResponse]
       }
 
       "must handle Left response with UpstreamErrorResponse" in {
         val mockHttpClient = mock[HttpClientV2]
         val mockConfig = mock[ServicesConfig]
         val mockRequestBuilder = mock[RequestBuilder]
-        val testRequest = CreateAppealRequest(penaltyId = 1)
 
         val upstreamError = uk.gov.hmrc.http.UpstreamErrorResponse("Bad Request", 400)
 
         when(mockConfig.baseUrl("cis-paye-penalties-and-appeals")).thenReturn(testBackendUrl)
         when(mockHttpClient.post(any())(any())).thenReturn(mockRequestBuilder)
         when(mockRequestBuilder.withBody(any())(any(), any(), any())).thenReturn(mockRequestBuilder)
-        when(mockRequestBuilder.execute[Either[uk.gov.hmrc.http.UpstreamErrorResponse, CreateAppealResponse]](any(), any()))
+        when(mockRequestBuilder.execute[Either[uk.gov.hmrc.http.UpstreamErrorResponse, SubmitAppealResponse]](any(), any()))
           .thenReturn(Future.successful(Left(upstreamError)))
 
         val connector = new CisPayePasConnector(mockHttpClient, mockConfig)
 
-        whenReady(connector.createPayeAppeal(testRequest).failed) { exception =>
+        whenReady(connector.submitCisAppeal(testRequest).failed) { exception =>
           exception mustBe upstreamError
         }
       }
@@ -679,18 +604,17 @@ class CisPayePasConnectorSpec extends SpecBase with MockitoSugar {
         val mockHttpClient = mock[HttpClientV2]
         val mockConfig = mock[ServicesConfig]
         val mockRequestBuilder = mock[RequestBuilder]
-        val testRequest = CreateAppealRequest(penaltyId = 1)
         val runtimeException = new RuntimeException("Connection failed")
 
         when(mockConfig.baseUrl("cis-paye-penalties-and-appeals")).thenReturn(testBackendUrl)
         when(mockHttpClient.post(any())(any())).thenReturn(mockRequestBuilder)
         when(mockRequestBuilder.withBody(any())(any(), any(), any())).thenReturn(mockRequestBuilder)
-        when(mockRequestBuilder.execute[Either[uk.gov.hmrc.http.UpstreamErrorResponse, CreateAppealResponse]](any(), any()))
+        when(mockRequestBuilder.execute[Either[uk.gov.hmrc.http.UpstreamErrorResponse, SubmitAppealResponse]](any(), any()))
           .thenReturn(Future.failed(runtimeException))
 
         val connector = new CisPayePasConnector(mockHttpClient, mockConfig)
 
-        whenReady(connector.createPayeAppeal(testRequest).failed) { exception =>
+        whenReady(connector.submitCisAppeal(testRequest).failed) { exception =>
           exception mustBe a[RuntimeException]
           exception.getMessage mustBe "Connection failed"
         }
@@ -701,22 +625,21 @@ class CisPayePasConnectorSpec extends SpecBase with MockitoSugar {
         val mockConfig = mock[ServicesConfig]
         val mockRequestBuilder = mock[RequestBuilder]
         val customHc = HeaderCarrier(sessionId = Some(uk.gov.hmrc.http.SessionId("test-session")))
-        val testRequest = CreateAppealRequest(penaltyId = 1)
-        val expectedResult = CreateAppealResponse(created = true)
 
         when(mockConfig.baseUrl("cis-paye-penalties-and-appeals")).thenReturn(testBackendUrl)
         when(mockHttpClient.post(any())(any())).thenReturn(mockRequestBuilder)
         when(mockRequestBuilder.withBody(any())(any(), any(), any())).thenReturn(mockRequestBuilder)
-        when(mockRequestBuilder.execute[Either[uk.gov.hmrc.http.UpstreamErrorResponse, CreateAppealResponse]](any(), any()))
-          .thenReturn(Future.successful(Right(expectedResult)))
+        when(mockRequestBuilder.execute[Either[uk.gov.hmrc.http.UpstreamErrorResponse, SubmitAppealResponse]](any(), any()))
+          .thenReturn(Future.successful(Right(expectedResponse)))
 
         val connector = new CisPayePasConnector(mockHttpClient, mockConfig)
-        connector.createPayeAppeal(testRequest)(customHc).futureValue
+        connector.submitCisAppeal(testRequest)(customHc).futureValue
 
         verify(mockHttpClient, times(1)).post(any())(any())
       }
     }
 
+    // PAYE
     "getPayeAppealablePenalties" - {
 
       val testRequest = GetAppealablePenaltiesRequest(
