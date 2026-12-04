@@ -18,9 +18,10 @@ package controllers.pas
 
 import controllers.actions.*
 import forms.pas.ExcuseEndDateFormProvider
-import models.Mode
+import models.WhyYouAreAppealing.{excuseGroup1, excuseGroup3}
+import models.{Mode, WhyYouAreAppealing}
 import navigation.Navigator
-import pages.pas.ExcuseEndDatePage
+import pages.pas.{ExcuseEndDatePage, WhyYouAreAppealingPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -50,14 +51,17 @@ class ExcuseEndDateController @Inject()(
 
       val form: Form[LocalDate] = formProvider()
 
-      // TODO: DTR-10097 - add hint toggle and pass to view once cis-3 is built
+      getExcuseGroupKey(request.userAnswers.get(WhyYouAreAppealingPage)).map { excuseGroupKey =>
 
-      val preparedForm = request.userAnswers.get(ExcuseEndDatePage) match {
-        case None        => form
-        case Some(value) => form.fill(value)
-      }
+        val preparedForm = request.userAnswers.get(ExcuseEndDatePage) match {
+          case None => form
+          case Some(value) => form.fill(value)
+        }
 
-      Ok(view(preparedForm, mode))
+        Ok(view(preparedForm, excuseGroupKey, mode))
+      }.getOrElse(
+        Redirect(controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(mode))
+      )
   }
 
   def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async {
@@ -65,15 +69,27 @@ class ExcuseEndDateController @Inject()(
 
       val form = formProvider()
 
-      form.bindFromRequest().fold(
-        formWithErrors =>
-          Future.successful(BadRequest(view(formWithErrors, mode))),
+      getExcuseGroupKey(request.userAnswers.get(WhyYouAreAppealingPage)).map { excuseGroupKey =>
+        form.bindFromRequest().fold(
+          formWithErrors =>
+            Future.successful(BadRequest(view(formWithErrors, excuseGroupKey, mode))),
 
-        value =>
-          for {
-            updatedAnswers <- Future.fromTry(request.userAnswers.set(ExcuseEndDatePage, value))
-            _              <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(navigator.nextPage(ExcuseEndDatePage, mode, updatedAnswers))
+          value =>
+            for {
+              updatedAnswers <- Future.fromTry(request.userAnswers.set(ExcuseEndDatePage, value))
+              _ <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(navigator.nextPage(ExcuseEndDatePage, mode, updatedAnswers))
+        )
+      }.getOrElse(
+        Future.successful(Redirect(controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(mode)))
       )
   }
+
+  private def getExcuseGroupKey(reasonAnswer: Option[WhyYouAreAppealing]): Option[String] =
+    val validReason: Option[WhyYouAreAppealing] = reasonAnswer
+      .filter(reason => excuseGroup1.contains(reason) || excuseGroup3.contains(reason))
+    validReason.flatMap { reasonForAppeal =>
+      if excuseGroup1.contains(reasonForAppeal) then Some("group1")
+      else Some("group3")
+    }
 }
