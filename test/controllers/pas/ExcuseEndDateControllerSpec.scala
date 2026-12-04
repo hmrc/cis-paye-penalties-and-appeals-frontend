@@ -18,12 +18,13 @@ package controllers.pas
 
 import base.SpecBase
 import forms.pas.ExcuseEndDateFormProvider
+import models.WhyYouAreAppealing.{excuseGroup1, excuseGroup3, excuseGroup5}
 import models.{CheckMode, NormalMode}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
-import pages.pas.ExcuseEndDatePage
+import pages.pas.{ExcuseEndDatePage, WhyYouAreAppealingPage}
 import play.api.Application
 import play.api.data.Form
 import play.api.i18n.Messages
@@ -51,6 +52,10 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
   lazy private val excuseEndDateRouteCheckMode = routes.ExcuseEndDateController.onPageLoad(CheckMode).url
 
   private val validAnswer = timeMachine.today
+  private val userAnswersGroup1Reason = emptyUserAnswers.set(WhyYouAreAppealingPage, excuseGroup1.head).success.value
+  private val userAnswersGroup3Reason = emptyUserAnswers.set(WhyYouAreAppealingPage, excuseGroup3.head).success.value
+  private val group1Key = "group1"
+  private val group3Key = "group3"
 
   def postRequest(route: String): FakeRequest[AnyContentAsFormUrlEncoded] =
     FakeRequest(POST, route)
@@ -64,8 +69,8 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
 
     ".onPageLoad" - {
 
-      "must return OK and the correct view for a GET" in {
-        val application: Application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+      "must return OK and the correct view for a GET when reason for appeal is group 1" in {
+        val application: Application = applicationBuilder(userAnswers = Some(userAnswersGroup1Reason)).build()
 
         running(application) {
           val request = FakeRequest(GET, excuseEndDateRoute)
@@ -75,12 +80,27 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
           val view = application.injector.instanceOf[ExcuseEndDateView]
 
           status(result) mustEqual OK
-          contentAsString(result) mustEqual view(form, NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustEqual view(form, group1Key, NormalMode)(request, messages(application)).toString
+        }
+      }
+
+      "must return OK and the correct view for a GET when reason for appeal is group 3" in {
+        val application: Application = applicationBuilder(userAnswers = Some(userAnswersGroup3Reason)).build()
+
+        running(application) {
+          val request = FakeRequest(GET, excuseEndDateRoute)
+
+          val result = route(application, request).value
+
+          val view = application.injector.instanceOf[ExcuseEndDateView]
+
+          status(result) mustEqual OK
+          contentAsString(result) mustEqual view(form, group3Key, NormalMode)(request, messages(application)).toString
         }
       }
 
       "must populate the view correctly on a GET when the question has previously been answered" in {
-        val userAnswers = emptyUserAnswers.set(ExcuseEndDatePage, validAnswer).success.value
+        val userAnswers = userAnswersGroup1Reason.set(ExcuseEndDatePage, validAnswer).success.value
 
         val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
@@ -92,7 +112,23 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
           val result = route(application, request).value
 
           status(result) mustEqual OK
-          contentAsString(result) mustEqual view(form.fill(validAnswer), NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustEqual view(form.fill(validAnswer), group1Key, NormalMode)(request, messages(application)).toString
+        }
+      }
+
+      "must redirect to why are you appealing page when reason for appeal is not group 1 or 3" in {
+        val userAnswers = emptyUserAnswers.set(WhyYouAreAppealingPage, excuseGroup5.head).success.value
+        val application: Application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+        running(application) {
+          val request = FakeRequest(GET, excuseEndDateRoute)
+
+          val result = route(application, request).value
+
+          val view = application.injector.instanceOf[ExcuseEndDateView]
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(NormalMode).url
         }
       }
 
@@ -118,7 +154,7 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
         val application =
-          applicationBuilder(userAnswers = Some(emptyUserAnswers))
+          applicationBuilder(userAnswers = Some(userAnswersGroup1Reason))
             .overrides(
               bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
               bind[SessionRepository].toInstance(mockSessionRepository)
@@ -140,7 +176,7 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
         val application =
-          applicationBuilder(userAnswers = Some(emptyUserAnswers))
+          applicationBuilder(userAnswers = Some(userAnswersGroup1Reason))
             .overrides(
               bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
               bind[SessionRepository].toInstance(mockSessionRepository)
@@ -152,12 +188,36 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
           val result = route(application, postRequest(excuseEndDateRouteCheckMode)).value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual onwardRoute.url // TODO: DTR-9786 - update to correct URL
+          redirectLocation(result).value mustEqual onwardRoute.url
+        }
+      }
+
+      "must redirect to why are you appealing page when reason for appeal is not group 1 or 3" in {
+        val mockSessionRepository = mock[SessionRepository]
+
+        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+
+        val userAnswers = emptyUserAnswers.set(WhyYouAreAppealingPage, excuseGroup5.head).success.value
+
+        val application =
+          applicationBuilder(userAnswers = Some(userAnswers))
+            .overrides(
+              bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
+              bind[SessionRepository].toInstance(mockSessionRepository)
+            )
+            .build()
+
+        running(application) {
+
+          val result = route(application, postRequest(excuseEndDateRoute)).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(NormalMode).url
         }
       }
 
       "must return a Bad Request and errors when invalid data is submitted" in {
-        val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+        val application = applicationBuilder(userAnswers = Some(userAnswersGroup1Reason)).build()
 
         val request =
           FakeRequest(POST, excuseEndDateRoute)
@@ -171,7 +231,7 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
           val result = route(application, request).value
 
           status(result) mustEqual BAD_REQUEST
-          contentAsString(result) mustEqual view(boundForm, NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustEqual view(boundForm, group1Key, NormalMode)(request, messages(application)).toString
         }
       }
 
