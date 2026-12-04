@@ -19,11 +19,12 @@ package controllers.pas
 import com.google.inject.Inject
 import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction}
 import controllers.routes
-import models.{AppealSubmissionReceipt, GetAppealablePenaltyRequest, GetPenaltyAllowedRequest}
+import models.requests.DataRequest
+import models.{GetAppealablePenaltyRequest, GetAppealablePenaltyResponse, GetPenaltyAllowedRequest, SubmitAppealResponse}
 import pages.pas.SendYourAppealPage
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
-import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
+import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Result}
 import repositories.SessionRepository
 import services.{CisAppealAPenaltyServiceGuard, CisPayePasService}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
@@ -45,10 +46,6 @@ class SendYourAppealController @Inject()(
                                           view: SendYourAppealView
                                         )(implicit ec: ExecutionContext) extends FrontendBaseController with I18nSupport with Logging {
 
-  // TODO: DTR-8978 - populate this information with iForms response
-  private val timestamp = "2021-03-12T09:52:32.765Z"
-  private val acknowledgementReference = "58S41GNKDMEQDUZ"
-
   def onPageLoad(): Action[AnyContent] = (identify andThen getData andThen requireData).async {
     implicit request =>
       appealSummaryBuilder.build(submitted = false).map {
@@ -63,12 +60,17 @@ class SendYourAppealController @Inject()(
 
   def onSubmit(): Action[AnyContent] = (identify andThen getData andThen requireData).async {
     implicit request =>
-      val receipt = AppealSubmissionReceipt(
-        acknowledgementReference = acknowledgementReference,
-        submittedAt = timestamp
-      )
-      request.userAnswers.penaltyId.map { penaltyId =>
-        request.employerReference.hmrcOfficeNumber.toLongOption.map { hmrcOfficeNumberLong =>
+
+      val validatedInputs = for {
+        penaltyId <- request.userAnswers.penaltyId.toRight("penaltyId not found")
+        hmrcOfficeNumberLong <- request.employerReference.hmrcOfficeNumber.toLongOption.toRight("hmrcOfficeNumber could not be converted to Long")
+      } yield (penaltyId, hmrcOfficeNumberLong)
+
+      validatedInputs match {
+        case Left(error) =>
+          logger.error(s"[SendYourAppealController][onSubmit] validation failed: $error")
+          Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
+        case Right((penaltyId, hmrcOfficeNumberLong)) =>
           val getAppealablePenaltyRequest = GetAppealablePenaltyRequest(
             penaltyId = penaltyId,
             hmrcOfficeNumber = request.employerReference.hmrcOfficeNumber,
@@ -84,36 +86,40 @@ class SendYourAppealController @Inject()(
           (for {
             isCisPenaltyAccessAllowedResp <- cisPayePasService.getCisPenaltyAllowed(getCisPenaltyAccessAllowedRequest)
             getCisAppealablePenaltyResp <- cisPayePasService.getCisAppealablePenalty(getAppealablePenaltyRequest)
-            submissionResult = cisAppealAPenaltyServiceGuard.buildSubmissionRequest(penaltyId, getCisAppealablePenaltyResp, request.userAnswers)
-            result <- (submissionResult, isCisPenaltyAccessAllowedResp) match {
-              case (Right(submitRequest), allowedResp) if allowedResp.allowed =>
-                for {
-                  // TODO: DTR-8978 call IForms
-                  updatedAnswers <- Future.fromTry(request.userAnswers.set(SendYourAppealPage, receipt))
-                  _ <- sessionRepository.set(updatedAnswers)
-                } yield {
-                  Redirect(controllers.pas.routes.AppealConfirmationController.onPageLoad()) // TODO: DTR-9789 - update to Appeal received page
-                }
-              case (Left(error), _) =>
-                logger.error(s"[SendYourAppealController][onSubmit] Validation failed: ${error.message}")
-                Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
-              case _ =>
-                logger.error(s"[SendYourAppealController][onSubmit] CIS penalty access not allowed")
-                Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
-            }
+            result <- processSubmission(penaltyId, isCisPenaltyAccessAllowedResp.allowed, getCisAppealablePenaltyResp)
           } yield result
           ) recover {
             case ex =>
               logger.error(s"[SendYourAppealController][onSubmit] Unexpected failure: ${ex.getMessage}")
               Redirect(routes.JourneyRecoveryController.onPageLoad())
-          }
-        }.getOrElse {
-          logger.error(s"[SendYourAppealController][onSubmit] hmrcOfficeNumber could not be converted to Long")
-          Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
-        }
-      }.getOrElse {
-        logger.error(s"[SendYourAppealController][onSubmit] penaltyId not found")
-        Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
+            }
       }
   }
+
+  private def processSubmission(
+                               penaltyId: Long,
+                               accessAllowed: Boolean,
+                               penaltyDetails: GetAppealablePenaltyResponse
+                               )(implicit request: DataRequest[AnyContent]): Future[Result] =
+    if(!accessAllowed){
+      logger.error(s"[SendYourAppealController][processSubmission] penalty access denied")
+      Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
+    } else {
+      cisAppealAPenaltyServiceGuard.buildSubmissionRequest(penaltyId, penaltyDetails, request.userAnswers) match {
+        case Left(error) =>
+          logger.error(s"[SendYourAppealController][processSubmission] validation failed when building request: ${error.message}")
+          Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
+        case Right(submitRequest) =>
+          for {
+            submissionResponse <- cisPayePasService.submitCisAppeal(submitRequest)
+            updatedAnswers <- Future.fromTry(request.userAnswers.set(
+              SendYourAppealPage,
+              SubmitAppealResponse(submissionResponse.acknowledgementReference, submissionResponse.submissionTimestamp))
+            )
+            _ <- sessionRepository.set(updatedAnswers)
+          } yield {
+            Redirect(controllers.pas.routes.AppealConfirmationController.onPageLoad()) // TODO: DTR-9789 - update to Appeal received page
+          }
+      }
+    }
 }

@@ -56,56 +56,6 @@ class CisPayePasConnectorISpec
   "CisPayePasConnector Integration Tests" - {
 
     //CIS
-    "createCisAppeal()" - {
-
-      val createCisAppealRequestJson = Json.obj(
-        "penaltyId" -> 1
-      )
-      val createCisAppealResponseJson: JsValue = Json.obj(
-        "created" -> true
-      )
-
-      val createCisAppealPath = "/cis-paye-penalties-and-appeals/cis/appeal"
-
-      "must return CreateAppealResponse when the stub returns 200 OK" in {
-        server.stubFor(post(urlPathEqualTo(createCisAppealPath)).willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody(createCisAppealResponseJson.toString())))
-        val request = createCisAppealRequestJson.as[CreateAppealRequest]
-        val result = connector.createCisAppeal(request).futureValue
-        result.created mustBe true
-        server.verify(postRequestedFor(urlPathEqualTo(createCisAppealPath)))
-      }
-
-      "must throw UpstreamErrorResponse when stub returns 400 Bad Request" in {
-        server.stubFor(post(urlPathEqualTo(createCisAppealPath)).willReturn(aResponse().withStatus(400).withBody("Bad Request")))
-        val request = createCisAppealRequestJson.as[CreateAppealRequest]
-        val result = connector.createCisAppeal(request).failed.futureValue
-        result mustBe an[UpstreamErrorResponse]
-        result.asInstanceOf[UpstreamErrorResponse].statusCode mustBe 400
-      }
-
-      "must throw UpstreamErrorResponse when stub returns 500 Internal Server Error" in {
-        server.stubFor(post(urlPathEqualTo(createCisAppealPath)).willReturn(aResponse().withStatus(500).withBody("Internal Server Error")))
-        val request = createCisAppealRequestJson.as[CreateAppealRequest]
-        val result = connector.createCisAppeal(request).failed.futureValue
-        result mustBe an[UpstreamErrorResponse]
-        result.asInstanceOf[UpstreamErrorResponse].statusCode mustBe 500
-      }
-
-      "must make POST request to correct endpoint" in {
-        server.stubFor(post(urlPathEqualTo(createCisAppealPath)).willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody(createCisAppealResponseJson.toString())))
-        val request = createCisAppealRequestJson.as[CreateAppealRequest]
-        connector.createCisAppeal(request).futureValue
-        server.verify(1, postRequestedFor(urlPathEqualTo(createCisAppealPath)))
-      }
-
-      "must include correct headers in the request" in {
-        server.stubFor(post(urlPathEqualTo(createCisAppealPath)).willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody(createCisAppealResponseJson.toString())))
-        val request = createCisAppealRequestJson.as[CreateAppealRequest]
-        connector.createCisAppeal(request).futureValue
-        server.verify(postRequestedFor(urlPathEqualTo(createCisAppealPath)).withHeader("Content-Type", containing("application/json")))
-      }
-    }
-
     "getCisAppealablePenalties" - {
 
       val penaltiesRequestJson = Json.obj(
@@ -321,57 +271,6 @@ class CisPayePasConnectorISpec
       }
     }
 
-    //PAYE
-    "createPayeAppeal()" - {
-
-      val createPayeAppealRequestJson = Json.obj(
-        "penaltyId" -> 1
-      )
-      val createPayeAppealResponseJson: JsValue = Json.obj(
-        "created" -> true
-      )
-
-      val createPayeAppealPath = "/cis-paye-penalties-and-appeals/paye/appeal"
-
-      "must return CreateAppealResponse when the stub returns 200 OK" in {
-        server.stubFor(post(urlPathEqualTo(createPayeAppealPath)).willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody(createPayeAppealResponseJson.toString())))
-        val request = createPayeAppealRequestJson.as[CreateAppealRequest]
-        val result = connector.createPayeAppeal(request).futureValue
-        result.created mustBe true
-        server.verify(postRequestedFor(urlPathEqualTo(createPayeAppealPath)))
-      }
-
-      "must throw UpstreamErrorResponse when stub returns 400 Bad Request" in {
-        server.stubFor(post(urlPathEqualTo(createPayeAppealPath)).willReturn(aResponse().withStatus(400).withBody("Bad Request")))
-        val request = createPayeAppealRequestJson.as[CreateAppealRequest]
-        val result = connector.createPayeAppeal(request).failed.futureValue
-        result mustBe an[UpstreamErrorResponse]
-        result.asInstanceOf[UpstreamErrorResponse].statusCode mustBe 400
-      }
-
-      "must throw UpstreamErrorResponse when stub returns 500 Internal Server Error" in {
-        server.stubFor(post(urlPathEqualTo(createPayeAppealPath)).willReturn(aResponse().withStatus(500).withBody("Internal Server Error")))
-        val request = createPayeAppealRequestJson.as[CreateAppealRequest]
-        val result = connector.createPayeAppeal(request).failed.futureValue
-        result mustBe an[UpstreamErrorResponse]
-        result.asInstanceOf[UpstreamErrorResponse].statusCode mustBe 500
-      }
-
-      "must make POST request to correct endpoint" in {
-        server.stubFor(post(urlPathEqualTo(createPayeAppealPath)).willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody(createPayeAppealResponseJson.toString())))
-        val request = createPayeAppealRequestJson.as[CreateAppealRequest]
-        connector.createPayeAppeal(request).futureValue
-        server.verify(1, postRequestedFor(urlPathEqualTo(createPayeAppealPath)))
-      }
-
-      "must include correct headers in the request" in {
-        server.stubFor(post(urlPathEqualTo(createPayeAppealPath)).willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody(createPayeAppealResponseJson.toString())))
-        val request = createPayeAppealRequestJson.as[CreateAppealRequest]
-        connector.createPayeAppeal(request).futureValue
-        server.verify(postRequestedFor(urlPathEqualTo(createPayeAppealPath)).withHeader("Content-Type", containing("application/json")))
-      }
-    }
-
     "getCisPenaltyAllowed()" - {
 
       val getCisPenaltyAllowedRequestJson = Json.obj(
@@ -511,6 +410,77 @@ class CisPayePasConnectorISpec
         val request = hasCisClientRequestJson.as[HasCisClientRequest]
         connector.hasCisClient(request).futureValue
         server.verify(postRequestedFor(urlPathEqualTo(hasCisClientPath)).withHeader("Content-Type", containing("application/json")))
+      }
+    }
+
+    "submitCisAppeal()" - {
+
+      val submitAppealRequestJson = Json.obj(
+        "penaltyType" -> "C",
+        "penaltyId" -> 100000001L,
+        "additionalInformation" -> "Dog ate homework",
+        "reasonCode" -> "18",
+        "excuseEndDate" -> LocalDate.of(2025, 1, 1),
+        "appellantType" -> "Contractor"
+      )
+
+      val submitAppealResponseJson: JsValue = Json.obj(
+        "acknowledgementReference" -> "58S41GNKDMEQDUZ",
+        "submissionTimestamp" -> "2011-05-13T15:53:36.496"
+      )
+
+      val submitCisAppealPath = "/cis-paye-penalties-and-appeals/cis/appeal/submit"
+
+      "must return SubmitAppealResponse when the stub returns 200 OK" in {
+        server.stubFor(post(urlPathEqualTo(submitCisAppealPath))
+          .withRequestBody(equalToJson(submitAppealRequestJson.toString()))
+          .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody(submitAppealResponseJson.toString())))
+        val request = submitAppealRequestJson.as[SubmitAppealRequest]
+        val result = connector.submitCisAppeal(request).futureValue
+        result.acknowledgementReference mustBe "58S41GNKDMEQDUZ"
+        result.submissionTimestamp mustBe "2011-05-13T15:53:36.496"
+        server.verify(postRequestedFor(urlPathEqualTo(submitCisAppealPath)).withRequestBody(equalToJson(submitAppealRequestJson.toString())))
+      }
+
+      "must throw UpstreamErrorResponse when stub returns 400 Bad Request" in {
+        server.stubFor(post(urlPathEqualTo(submitCisAppealPath))
+          .willReturn(aResponse().withStatus(400).withHeader("Content-Type", "application/json").withBody("""{"message":"Invalid payload","errors":{}}""")))
+        val request = submitAppealRequestJson.as[SubmitAppealRequest]
+        val result = connector.submitCisAppeal(request).failed.futureValue
+        result mustBe an[UpstreamErrorResponse]
+        result.asInstanceOf[UpstreamErrorResponse].statusCode mustBe 400
+      }
+
+      "must throw UpstreamErrorResponse when stub returns 500 Internal Server Error" in {
+        server.stubFor(post(urlPathEqualTo(submitCisAppealPath))
+          .willReturn(aResponse().withStatus(500).withHeader("Content-Type", "application/json").withBody("""{"message":"Unexpected error"}""")))
+        val request = submitAppealRequestJson.as[SubmitAppealRequest]
+        val result = connector.submitCisAppeal(request).failed.futureValue
+        result mustBe an[UpstreamErrorResponse]
+        result.asInstanceOf[UpstreamErrorResponse].statusCode mustBe 500
+      }
+
+      "must fail when stub returns 200 OK with invalid JSON" in {
+        server.stubFor(post(urlPathEqualTo(submitCisAppealPath))
+          .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody("""{"unexpected":"shape"}""")))
+        val request = submitAppealRequestJson.as[SubmitAppealRequest]
+        val result = connector.submitCisAppeal(request).failed.futureValue
+        result mustBe a[JsValidationException]
+      }
+
+      "must make POST request to correct endpoint" in {
+        server.stubFor(post(urlPathEqualTo(submitCisAppealPath)).willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody(submitAppealResponseJson.toString())))
+        val request = submitAppealRequestJson.as[SubmitAppealRequest]
+        connector.submitCisAppeal(request).futureValue
+        server.verify(1, postRequestedFor(urlPathEqualTo(submitCisAppealPath)))
+      }
+
+      "must include correct headers in the request" in {
+        server.stubFor(post(urlPathEqualTo(submitCisAppealPath))
+          .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody(submitAppealResponseJson.toString())))
+        val request = submitAppealRequestJson.as[SubmitAppealRequest]
+        connector.submitCisAppeal(request).futureValue
+        server.verify(postRequestedFor(urlPathEqualTo(submitCisAppealPath)).withHeader("Content-Type", containing("application/json")))
       }
     }
 

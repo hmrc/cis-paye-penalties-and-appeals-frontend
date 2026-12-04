@@ -58,7 +58,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
             additionalInformation = Some(additionalDetails),
             reasonCode = reasonForAppeal.toString,
             excuseEndDate = Some(excuseEndDate),
-            appellantType = "contractor"
+            appellantType = "Contractor"
           )
 
           result mustBe Right(expectedSubmitAppealRequest)
@@ -101,7 +101,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
             additionalInformation = Some(additionalDetails),
             reasonCode = reasonForAppeal.toString,
             excuseEndDate = Some(excuseEndDate),
-            appellantType = "contractor"
+            appellantType = "Contractor"
           )
 
           result mustBe Right(expectedSubmitAppealRequest)
@@ -144,7 +144,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
             additionalInformation = Some(additionalDetails),
             reasonCode = reasonForAppeal.toString,
             excuseEndDate = Some(excuseEndDate),
-            appellantType = "contractor"
+            appellantType = "Contractor"
           )
 
           result mustBe Right(expectedSubmitAppealRequest)
@@ -188,7 +188,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
             additionalInformation = Some(additionalDetails),
             reasonCode = reasonForAppeal.toString,
             excuseEndDate = Some(excuseEndDate),
-            appellantType = "contractor"
+            appellantType = "Contractor"
           )
 
           result mustBe Right(expectedSubmitAppealRequest)
@@ -208,7 +208,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
             additionalInformation = Some(additionalDetails),
             reasonCode = reasonForAppeal.toString,
             excuseEndDate = None,
-            appellantType = "contractor"
+            appellantType = "Contractor"
           )
 
           result mustBe Right(expectedSubmitAppealRequest)
@@ -262,7 +262,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
             additionalInformation = None,
             reasonCode = reasonForAppeal.toString,
             excuseEndDate = None,
-            appellantType = "contractor"
+            appellantType = "Contractor"
           )
 
           result mustBe Right(expectedSubmitAppealRequest)

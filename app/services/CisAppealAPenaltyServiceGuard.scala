@@ -42,7 +42,7 @@ class CisAppealAPenaltyServiceGuard {
       additionalInformation = appealDetails.additionalInformation,
       reasonCode = appealDetails.reasonCode,
       excuseEndDate = appealDetails.excuseEndDate,
-      appellantType = "contractor" // TODO retrieve from auth
+      appellantType = "Contractor" // TODO retrieve from auth
     )
   }
 

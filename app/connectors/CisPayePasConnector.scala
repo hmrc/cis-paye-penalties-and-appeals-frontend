@@ -36,24 +36,6 @@ class CisPayePasConnector @Inject()(http: HttpClientV2,
   private val base = config.baseUrl("cis-paye-penalties-and-appeals") + "/cis-paye-penalties-and-appeals"
 
   // CIS
-  def createCisAppeal(createCisAppealRequest: CreateAppealRequest)(implicit hc: HeaderCarrier): Future[CreateAppealResponse] = {
-    http.post(url"$base/cis/appeal")
-      .withBody(Json.toJson(createCisAppealRequest))
-      .execute[Either[UpstreamErrorResponse, CreateAppealResponse]]
-      .flatMap {
-        case Right(resp) =>
-          logger.debug(s"[CisPayePasConnector][createCisAppeal] Penalty Id: ${createCisAppealRequest.penaltyId}, response: $resp")
-          logger.info(s"[CisPayePasConnector][createCisAppeal] Create success with penalty Id: ${createCisAppealRequest.penaltyId}")
-          Future.successful(
-            resp)
-        case Left(error) =>
-          logResponse(error, "[CisPayePasConnector][createCisAppeal]")
-          Future.failed(error)
-      }
-      .recover {
-        case e => throw logResponse(e, "[CisPayePasConnector][createCisAppeal]")
-      }
-  }
 
   def getCisAppealablePenalties(request: GetAppealablePenaltiesRequest)(implicit hc: HeaderCarrier): Future[GetAppealablePenaltiesResponse] = {
     http.post(url"$base/cis/penalties")
@@ -152,26 +134,26 @@ class CisPayePasConnector @Inject()(http: HttpClientV2,
       }
   }
 
-  // PAYE
-  def createPayeAppeal(createPayeAppealRequest: CreateAppealRequest)(implicit hc: HeaderCarrier): Future[CreateAppealResponse] = {
-    http.post(url"$base/paye/appeal")
-      .withBody(Json.toJson(createPayeAppealRequest))
-      .execute[Either[UpstreamErrorResponse, CreateAppealResponse]]
+  def submitCisAppeal(submitAppealRequest: SubmitAppealRequest)
+                     (implicit hc: HeaderCarrier): Future[SubmitAppealResponse] = {
+    http.post(url"$base/cis/appeal/submit")
+      .withBody(Json.toJson(submitAppealRequest))
+      .execute[Either[UpstreamErrorResponse, SubmitAppealResponse]]
       .flatMap {
         case Right(resp) =>
-          logger.debug(s"[CisPayePasConnector][createPayeAppeal] Penalty Id: ${createPayeAppealRequest.penaltyId}, response: $resp")
-          logger.info(s"[CisPayePasConnector][createPayeAppeal] Create success with penalty Id: ${createPayeAppealRequest.penaltyId}")
-          Future.successful(
-            resp)
+          logger.debug(s"[CisPayePasConnector][submitCisAppeal] request: $submitAppealRequest, response: $resp")
+          logger.info(s"[CisPayePasConnector][submitCisAppeal] Get success with request: $submitAppealRequest")
+          Future.successful(resp)
         case Left(error) =>
-          logResponse(error, "[CisPayePasConnector][createPayeAppeal]")
+          logResponse(error, "[CisPayePasConnector][submitCisAppeal]")
           Future.failed(error)
       }
       .recover {
-        case e => throw logResponse(e, "[CisPayePasConnector][createPayeAppeal]")
+        case e => throw logResponse(e, "[CisPayePasConnector][submitCisAppeal]")
       }
   }
 
+  // PAYE
   def getPayeAppealablePenalties(request: GetAppealablePenaltiesRequest)(implicit hc: HeaderCarrier): Future[GetAppealablePenaltiesResponse] = {
     http.post(url"$base/paye/penalties")
       .withBody(Json.toJson(request))
