@@ -969,5 +969,54 @@ class CisPayePasConnectorISpec
       connector.hasPayeClient(request).futureValue
       server.verify(postRequestedFor(urlPathEqualTo(hasPayeClientPath)).withHeader("Content-Type", containing("application/json")))
     }
+
+    "authoriseCisAgent()" - {
+
+      val authoriseRequestJson = Json.obj(
+        "hmrcOfficeNumber" -> "754",
+        "schemeReferenceNumber" -> "EZ00100"
+      )
+      val authorisePath = "/cis-paye-penalties-and-appeals/cis/agent/authorise"
+
+      "must return authorised true when the stub returns 200 OK" in {
+        server.stubFor(post(urlPathEqualTo(authorisePath)).withRequestBody(equalToJson(authoriseRequestJson.toString())).willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody("""{"authorised":true}""")))
+        val result = connector.authoriseCisAgent(authoriseRequestJson.as[AgentAuthoriseRequest]).futureValue
+        result mustBe AgentAuthoriseResponse(authorised = true)
+        server.verify(postRequestedFor(urlPathEqualTo(authorisePath)).withRequestBody(equalToJson(authoriseRequestJson.toString())))
+      }
+
+      "must return authorised false with the reason when the stub returns 200 OK" in {
+        server.stubFor(post(urlPathEqualTo(authorisePath)).willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody("""{"authorised":false,"reason":"NoClientRelationship"}""")))
+        val result = connector.authoriseCisAgent(authoriseRequestJson.as[AgentAuthoriseRequest]).futureValue
+        result mustBe AgentAuthoriseResponse(authorised = false, reason = Some("NoClientRelationship"))
+      }
+
+      "must throw UpstreamErrorResponse when stub returns 400 Bad Request" in {
+        server.stubFor(post(urlPathEqualTo(authorisePath)).willReturn(aResponse().withStatus(400).withHeader("Content-Type", "application/json").withBody("""{"message":"Invalid payload","errors":{}}""")))
+        val result = connector.authoriseCisAgent(authoriseRequestJson.as[AgentAuthoriseRequest]).failed.futureValue
+        result mustBe an[UpstreamErrorResponse]
+        result.asInstanceOf[UpstreamErrorResponse].statusCode mustBe 400
+      }
+
+      "must throw UpstreamErrorResponse when stub returns 403 Forbidden" in {
+        server.stubFor(post(urlPathEqualTo(authorisePath)).willReturn(aResponse().withStatus(403)))
+        val result = connector.authoriseCisAgent(authoriseRequestJson.as[AgentAuthoriseRequest]).failed.futureValue
+        result mustBe an[UpstreamErrorResponse]
+        result.asInstanceOf[UpstreamErrorResponse].statusCode mustBe 403
+      }
+
+      "must throw UpstreamErrorResponse when stub returns 500 Internal Server Error" in {
+        server.stubFor(post(urlPathEqualTo(authorisePath)).willReturn(aResponse().withStatus(500).withHeader("Content-Type", "application/json").withBody("""{"message":"Unexpected error"}""")))
+        val result = connector.authoriseCisAgent(authoriseRequestJson.as[AgentAuthoriseRequest]).failed.futureValue
+        result mustBe an[UpstreamErrorResponse]
+        result.asInstanceOf[UpstreamErrorResponse].statusCode mustBe 500
+      }
+
+      "must fail when stub returns 200 OK with invalid JSON" in {
+        server.stubFor(post(urlPathEqualTo(authorisePath)).willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody("""{"unexpected":"shape"}""")))
+        val result = connector.authoriseCisAgent(authoriseRequestJson.as[AgentAuthoriseRequest]).failed.futureValue
+        result mustBe a[JsValidationException]
+      }
+    }
   }
 }
