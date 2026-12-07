@@ -87,4 +87,28 @@ class AuthUtilsSpec extends SpecBase {
       AuthUtils.payeEmployerReference(Set(cisOrg())) mustBe None
     }
   }
+
+  private def agent(reference: String = "ABC123", state: String = "Activated") =
+    Enrolment("IR-PAYE-AGENT", Seq(EnrolmentIdentifier("IRAgentReference", reference)), state)
+
+  "agentReference" - {
+
+    "must return the IRAgentReference from an activated IR-PAYE-AGENT enrolment" in {
+      AuthUtils.agentReference(Set(agent())) mustBe Some("ABC123")
+    }
+
+    "must return None when there is no IR-PAYE-AGENT enrolment" in {
+      AuthUtils.agentReference(Set(cisOrg())) mustBe None
+    }
+
+    "must return None when the enrolment is not activated" in {
+      AuthUtils.agentReference(Set(agent(state = "Inactive"))) mustBe None
+    }
+
+    "must return None when the reference is not 6 alphanumeric characters" in {
+      AuthUtils.agentReference(Set(agent(reference = "ABC12"))) mustBe None
+      AuthUtils.agentReference(Set(agent(reference = "ABC1234"))) mustBe None
+      AuthUtils.agentReference(Set(agent(reference = "ABC-12"))) mustBe None
+    }
+  }
 }

@@ -1149,4 +1149,22 @@ class CisPayeModelsSpec extends AnyWordSpec with Matchers {
       result.isError mustBe true
     }
   }
+
+  "AgentAuthoriseRequest" should {
+
+    val request = AgentAuthoriseRequest(hmrcOfficeNumber = "754", schemeReferenceNumber = "EZ00100")
+    val json = Json.obj("hmrcOfficeNumber" -> "754", "schemeReferenceNumber" -> "EZ00100")
+
+    "serialize to JSON correctly" in {
+      Json.toJson(request) mustBe json
+    }
+
+    "deserialize from JSON correctly" in {
+      json.validate[AgentAuthoriseRequest].get mustBe request
+    }
+
+    "fail to deserialize when a field is missing" in {
+      (json - "schemeReferenceNumber").validate[AgentAuthoriseRequest].isError mustBe true
+    }
+  }
 }
