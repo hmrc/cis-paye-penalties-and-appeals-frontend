@@ -20,18 +20,6 @@ import play.api.libs.json.{Json, OFormat}
 
 import java.time.LocalDate
 
-case class CreateAppealRequest(penaltyId: Long)
-
-object CreateAppealRequest {
-  implicit val format: OFormat[CreateAppealRequest] = Json.format[CreateAppealRequest]
-}
-
-case class CreateAppealResponse(created: Boolean)
-
-object CreateAppealResponse {
-  implicit val format: OFormat[CreateAppealResponse] = Json.format[CreateAppealResponse]
-}
-
 case class GetAppealablePenaltiesRequest(
                                              hmrcOfficeNumber     : String,
                                              schemeReferenceNumber: String,
@@ -226,15 +214,6 @@ object InitiateClientListDownloadResponse {
   implicit val format: OFormat[InitiateClientListDownloadResponse] = Json.format[InitiateClientListDownloadResponse]
 }
 
-case class AppealSubmissionReceipt(
-                                    acknowledgementReference: String,
-                                    submittedAt: String
-                                  )
-
-object AppealSubmissionReceipt {
-  implicit val format: OFormat[AppealSubmissionReceipt] = Json.format[AppealSubmissionReceipt]
-}
-
 case class SubmitAppealRequest(
                                 penaltyType: String,
                                 penaltyId: Long,
@@ -246,6 +225,15 @@ case class SubmitAppealRequest(
 
 object SubmitAppealRequest {
   implicit val format: OFormat[SubmitAppealRequest] = Json.format[SubmitAppealRequest]
+}
+
+case class SubmitAppealResponse(
+                                acknowledgementReference: String,
+                                submissionTimestamp: String
+                              )
+
+object SubmitAppealResponse {
+  implicit val format: OFormat[SubmitAppealResponse] = Json.format[SubmitAppealResponse]
 }
 
 case class AgentAuthoriseRequest(hmrcOfficeNumber: String, schemeReferenceNumber: String)

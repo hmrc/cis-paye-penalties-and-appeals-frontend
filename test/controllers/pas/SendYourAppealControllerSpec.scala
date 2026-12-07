@@ -18,7 +18,7 @@ package controllers.pas
 
 import base.SpecBase
 import controllers.routes
-import models.{CheckMode, EmployerReference, GetAppealablePenaltyResponse, GetPenaltyAllowedResponse, SubmitAppealRequest, WhyYouAreAppealing}
+import models.{CheckMode, EmployerReference, GetAppealablePenaltyResponse, GetPenaltyAllowedResponse, SubmitAppealRequest, SubmitAppealResponse, WhyYouAreAppealing}
 import org.jsoup.Jsoup
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{reset, times, verify, when}
@@ -56,6 +56,11 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
     reasonCode = "20",
     excuseEndDate = Some(LocalDate.of(2023, 1, 1)),
     appellantType = "contractor"
+  )
+
+  private val submitCisAppealResponse = SubmitAppealResponse(
+    acknowledgementReference = "58S41GNKDMEQDUZ",
+    submissionTimestamp = "2011-05-13T15:53:36.496"
   )
 
   private lazy val sendYourAppealRoute = controllers.pas.routes.SendYourAppealController.onPageLoad().url
@@ -193,6 +198,8 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
           .thenReturn(Right(submitAppealRequest))
         when(mockService.getCisPenaltyAllowed(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(GetPenaltyAllowedResponse(true)))
+        when(mockService.submitCisAppeal(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(submitCisAppealResponse))
 
         val application =
           applicationBuilder(userAnswers = Some(emptyUserAnswers.copy(penaltyId = Some(1L))))

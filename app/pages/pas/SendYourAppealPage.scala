@@ -16,11 +16,11 @@
 
 package pages.pas
 
-import models.AppealSubmissionReceipt
+import models.SubmitAppealResponse
 import pages.QuestionPage
 import play.api.libs.json.JsPath
 
-case object SendYourAppealPage extends QuestionPage[AppealSubmissionReceipt] {
+case object SendYourAppealPage extends QuestionPage[SubmitAppealResponse] {
 
   override def path: JsPath = JsPath \ toString
 
