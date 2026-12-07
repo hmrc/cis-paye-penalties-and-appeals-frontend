@@ -168,3 +168,18 @@ appealConfirmation.link1.text = Print or save a copy of this page
 appealConfirmation.link2.text = View a PDF of this page
 appealConfirmation.penaltyDetails.heading = Penalty details
 appealConfirmation.appealDetails.heading = Appeal details
+
+cisAppealReceived.title = Appeal received
+cisAppealReceived.heading = Appeal received
+cisAppealReceived.ref = Acknowledgement reference
+cisAppealReceived.timestamp = Sent at {0} GMT on {1}.
+cisAppealReceived.print = View or print your appeal confirmation
+cisAppealReceived.printOrSave = Print or save a copy of this page
+cisAppealReceived.h2 = What happens next
+cisAppealReceived.p1 = HMRC is considering your appeal. When a decision has been made, you’ll be notified about the outcome. You can check the progress in <a href="{0}" class="govuk-link" rel="noopener noreferrer">{1}</a>.
+cisAppealReceived.p1.link = https://www.gov.uk/guidance/pay-stamp-duty-land-tax
+cisAppealReceived.p1.linkText = Notices and statements
+cisAppealReceived.p2 = You will need your acknowledgement reference if you are contacting HMRC about this appeal. HMRC may contact you if extra information or evidence is required.
+cisAppealReceived.appealAnother = Appeal another penalty
+cisAppealReceived.p4 = Back to <a href="{0}" class="govuk-link" rel="noopener noreferrer"></a>
+cisAppealReceived.p4.linkText = Manage Construction Industry Scheme account

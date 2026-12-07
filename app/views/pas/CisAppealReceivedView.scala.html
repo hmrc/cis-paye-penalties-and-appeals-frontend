@@ -1,0 +1,86 @@
+@*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *@
+
+@import uk.gov.hmrc.govukfrontend.views.html.components._
+@import views.html.components._
+@import views.html.helper.CSPNonce
+
+@this(
+        layout: templates.Layout,
+        govukButton: GovukButton,
+        govukPanel: GovukPanel,
+        link: Link,
+        p: Paragraph,
+        paragraphWithLink: ParagraphWithLink,
+        h2: h2
+)
+
+@(
+        timestamp: Seq[String],
+        acknowledgementReference: String,
+        onwardUrl: String
+)(implicit request: Request[_], messages: Messages)
+
+@panelContent = {
+@messages("cisAppealReceived.ref") <br>
+    <strong>@acknowledgementReference</strong>
+}
+@layout(pageTitle = titleNoForm(messages("cisAppealReceived.title")), showBackLink = false) {
+    @govukPanel(
+        Panel(
+            title = Text(messages("cisAppealReceived.heading")),
+            content = HtmlContent(panelContent)
+        )
+    )
+    @p("appealConfirmation.p1", args = timestamp)
+
+    <div class="govuk-body">
+        <a href="@controllers.pas.routes.AppealConfirmationController.onPageLoad().url" class="govuk-link">@{
+            messages("cisAppealReceived.print")
+        }</a>
+        <br><a href="#" id="printLink" class="govuk-link print-page">
+    @messages("cisAppealReceived.printOrSave")
+    </a>
+    </div>
+
+
+    @h2("cisAppealReceived.h2")
+    @paragraphWithLink(
+        messageKey = "cisAppealReceived.p1",
+        linkKey = "cisAppealReceived.p1.link",
+        textKey = "cisAppealReceived.p1.linkText"
+    )
+    @p("cisAppealReceived.p2")
+
+    <div class="govuk-body">
+        <a href="@controllers.pas.routes.AppealablePenaltiesController.onPageLoad(Some(1)).url" class="govuk-link">@{
+            messages("cisAppealReceived.appealAnother")
+        }</a>
+        @link(
+            linkTextKey = "cisAppealReceived.p4.linkText",
+            linkUrl = onwardUrl,
+            prefixTextKey = "cisAppealReceived.p4",
+            fullStop = true
+        )
+    </div>
+
+    <script nonce="@CSPNonce.get">
+            document.getElementById("printLink").addEventListener("click", function (e) {
+                e.preventDefault();
+                window.print();
+            });
+    </script>
+}

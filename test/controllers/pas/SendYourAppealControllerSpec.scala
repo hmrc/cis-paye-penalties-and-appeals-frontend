@@ -215,7 +215,7 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
           val result = route(application, request).value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual controllers.pas.routes.AppealConfirmationController.onPageLoad().url // TODO: DTR-9789 - update to Appeal received page
+          redirectLocation(result).value mustEqual controllers.pas.routes.CisAppealReceivedController.onPageLoad().url // TODO: DTR-9789 - update to Appeal received page
         }
       }
 
