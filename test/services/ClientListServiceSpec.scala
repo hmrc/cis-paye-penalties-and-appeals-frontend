@@ -197,5 +197,26 @@ class ClientListServiceSpec extends SpecBase with MockitoSugar with BeforeAndAft
         verify(mockBackendConnector, times(1)).hasPayeClient(eqTo(testRequest))(any[HeaderCarrier])
       }
     }
+
+    "authoriseCisAgent" - {
+
+      val testRequest = AgentAuthoriseRequest(hmrcOfficeNumber = "754", schemeReferenceNumber = "EZ00100")
+
+      "must return the authorise response from the connector" in {
+        val expected = AgentAuthoriseResponse(authorised = false, reason = Some("InProgress"))
+        when(mockBackendConnector.authoriseCisAgent(eqTo(testRequest))(any()))
+          .thenReturn(Future.successful(expected))
+
+        service.authoriseCisAgent(testRequest).futureValue mustBe expected
+        verify(mockBackendConnector, times(1)).authoriseCisAgent(eqTo(testRequest))(any())
+      }
+
+      "must propagate a failure from the connector" in {
+        when(mockBackendConnector.authoriseCisAgent(eqTo(testRequest))(any()))
+          .thenReturn(Future.failed(new RuntimeException("boom")))
+
+        service.authoriseCisAgent(testRequest).failed.futureValue.getMessage mustBe "boom"
+      }
+    }
   }
 }

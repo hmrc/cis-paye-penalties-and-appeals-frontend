@@ -1260,5 +1260,54 @@ class CisPayePasConnectorSpec extends SpecBase with MockitoSugar {
         verify(mockHttpClient, times(1)).post(any())(any())
       }
     }
+
+    "authoriseCisAgent" - {
+
+      val testRequest = AgentAuthoriseRequest(hmrcOfficeNumber = "754", schemeReferenceNumber = "EZ00100")
+
+      def mocks(result: Future[Either[uk.gov.hmrc.http.UpstreamErrorResponse, AgentAuthoriseResponse]]) = {
+        val mockHttpClient = mock[HttpClientV2]
+        val mockConfig = mock[ServicesConfig]
+        val mockRequestBuilder = mock[RequestBuilder]
+
+        when(mockConfig.baseUrl("cis-paye-penalties-and-appeals")).thenReturn(testBackendUrl)
+        when(mockHttpClient.post(any())(any())).thenReturn(mockRequestBuilder)
+        when(mockRequestBuilder.withBody(any())(any(), any(), any())).thenReturn(mockRequestBuilder)
+        when(mockRequestBuilder.execute[Either[uk.gov.hmrc.http.UpstreamErrorResponse, AgentAuthoriseResponse]](any(), any()))
+          .thenReturn(result)
+        new CisPayePasConnector(mockHttpClient, mockConfig)
+      }
+
+      "must return AgentAuthoriseResponse with authorised true when request is successful" in {
+        val connector = mocks(Future.successful(Right(AgentAuthoriseResponse(authorised = true))))
+
+        connector.authoriseCisAgent(testRequest).futureValue mustBe AgentAuthoriseResponse(authorised = true)
+      }
+
+      "must return AgentAuthoriseResponse with authorised false and the reason when request is successful" in {
+        val expected = AgentAuthoriseResponse(authorised = false, reason = Some("NoClientRelationship"))
+        val connector = mocks(Future.successful(Right(expected)))
+
+        connector.authoriseCisAgent(testRequest).futureValue mustBe expected
+      }
+
+      "must handle Left response with UpstreamErrorResponse" in {
+        val upstreamError = uk.gov.hmrc.http.UpstreamErrorResponse("Forbidden", 403)
+        val connector = mocks(Future.successful(Left(upstreamError)))
+
+        whenReady(connector.authoriseCisAgent(testRequest).failed) { exception =>
+          exception mustBe upstreamError
+        }
+      }
+
+      "must handle general exceptions" in {
+        val connector = mocks(Future.failed(new RuntimeException("Connection failed")))
+
+        whenReady(connector.authoriseCisAgent(testRequest).failed) { exception =>
+          exception mustBe a[RuntimeException]
+          exception.getMessage mustBe "Connection failed"
+        }
+      }
+    }
   }
 }

@@ -235,3 +235,15 @@ case class SubmitAppealResponse(
 object SubmitAppealResponse {
   implicit val format: OFormat[SubmitAppealResponse] = Json.format[SubmitAppealResponse]
 }
+
+case class AgentAuthoriseRequest(hmrcOfficeNumber: String, schemeReferenceNumber: String)
+
+object AgentAuthoriseRequest {
+  implicit val format: OFormat[AgentAuthoriseRequest] = Json.format[AgentAuthoriseRequest]
+}
+
+case class AgentAuthoriseResponse(authorised: Boolean, reason: Option[String] = None)
+
+object AgentAuthoriseResponse {
+  implicit val format: OFormat[AgentAuthoriseResponse] = Json.format[AgentAuthoriseResponse]
+}
