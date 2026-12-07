@@ -55,4 +55,10 @@ class ClientListService @Inject()(backendConnector: CisPayePasConnector) extends
     logger.debug("[ClientListService][authoriseCisAgent] Authorising Cis agent")
     backendConnector.authoriseCisAgent(agentAuthoriseRequest)
   }
+
+  def authorisePayeAgent(agentAuthoriseRequest: AgentAuthoriseRequest)
+                        (implicit hc: HeaderCarrier): Future[AgentAuthoriseResponse] = {
+    logger.debug("[ClientListService][authorisePayeAgent] Authorising Paye agent")
+    backendConnector.authorisePayeAgent(agentAuthoriseRequest)
+  }
 }

@@ -327,6 +327,25 @@ class CisPayePasConnector @Inject()(http: HttpClientV2,
       }
   }
 
+  def authorisePayeAgent(agentAuthoriseRequest: AgentAuthoriseRequest)
+                       (implicit hc: HeaderCarrier): Future[AgentAuthoriseResponse] = {
+    http.post(url"$base/paye/agent/authorise")
+      .withBody(Json.toJson(agentAuthoriseRequest))
+      .execute[Either[UpstreamErrorResponse, AgentAuthoriseResponse]]
+      .flatMap {
+        case Right(resp) =>
+          logger.debug(s"[CisPayePasConnector][authorisePayeAgent] request: $agentAuthoriseRequest, response: $resp")
+          logger.info(s"[CisPayePasConnector][authorisePayeAgent] Authorise success, authorised: ${resp.authorised}")
+          Future.successful(resp)
+        case Left(error) =>
+          logResponse(error, "[CisPayePasConnector][authorisePayeAgent]")
+          Future.failed(error)
+      }
+      .recover {
+        case e => throw logResponse(e, "[CisPayePasConnector][authorisePayeAgent]")
+      }
+  }
+
   private def logResponse(e: Throwable, method: String): Throwable = {
     logger.error(s"[$method] Error occurred: ${e.getMessage}", e)
     e

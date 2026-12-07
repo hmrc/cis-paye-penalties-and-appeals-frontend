@@ -41,6 +41,12 @@ class AgentAuthorisationGuardSpec extends SpecBase with MockitoSugar {
     new AgentAuthorisationGuard(service)
   }
 
+  private def payeGuardReturning(result: Future[AgentAuthoriseResponse]): AgentAuthorisationGuard = {
+    val service = mock[ClientListService]
+    when(service.authorisePayeAgent(eqTo(request))(any())).thenReturn(result)
+    new AgentAuthorisationGuard(service)
+  }
+
   private val unauthorisedUrl = routes.UnauthorisedController.onPageLoad().url
   private val problemUrl      = routes.JourneyRecoveryController.onPageLoad().url
 
@@ -94,6 +100,46 @@ class AgentAuthorisationGuardSpec extends SpecBase with MockitoSugar {
 
       val result = guard.checkCisAgent("754", "EZ00100").futureValue
       result.left.toOption.map(r => r.header.headers("Location")) mustBe Some(problemUrl)
+    }
+  }
+
+  "AgentAuthorisationGuard.checkPayeAgent" - {
+
+    def location(result: Either[play.api.mvc.Result, Unit]): Option[String] =
+      result.left.toOption.map(r => r.header.headers("Location"))
+
+    "must return Right when the agent is authorised" in {
+      val guard = payeGuardReturning(Future.successful(AgentAuthoriseResponse(authorised = true)))
+
+      guard.checkPayeAgent("754", "EZ00100").futureValue mustBe Right(())
+    }
+
+    "must redirect to unauthorised when not authorised, whatever the reason" in {
+      Seq(Some("Failed"), Some("InProgress"), Some("InitiateDownload"), Some("NoClientRelationship"), None).foreach { reason =>
+        val guard = payeGuardReturning(Future.successful(AgentAuthoriseResponse(authorised = false, reason = reason)))
+
+        location(guard.checkPayeAgent("754", "EZ00100").futureValue) mustBe Some(unauthorisedUrl)
+      }
+    }
+
+    "must redirect to unauthorised when the backend returns 403" in {
+      val guard = payeGuardReturning(Future.failed(UpstreamErrorResponse("Forbidden", 403)))
+
+      location(guard.checkPayeAgent("754", "EZ00100").futureValue) mustBe Some(unauthorisedUrl)
+    }
+
+    "must redirect to there-is-a-problem when the backend returns 400 or 500" in {
+      Seq(400, 500).foreach { status =>
+        val guard = payeGuardReturning(Future.failed(UpstreamErrorResponse("Error", status)))
+
+        location(guard.checkPayeAgent("754", "EZ00100").futureValue) mustBe Some(problemUrl)
+      }
+    }
+
+    "must redirect to there-is-a-problem on any other failure" in {
+      val guard = payeGuardReturning(Future.failed(new RuntimeException("boom")))
+
+      location(guard.checkPayeAgent("754", "EZ00100").futureValue) mustBe Some(problemUrl)
     }
   }
 }
