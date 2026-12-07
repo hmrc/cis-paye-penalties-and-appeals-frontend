@@ -28,30 +28,39 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 /**
- * Checks, through the backend, that a signed in agent can act for a CIS contractor.
+ * Checks, through the backend, that a signed in agent can act for a CIS contractor or a PAYE employer.
  * Left is the redirect to send the user to, Right means the agent is authorised.
  *
- * All outcome to page mapping is in [[AgentAuthorisationGuard.redirectFor]] so it can be changed in one place.
+ * All outcome to page mapping is in the companion object so it can be changed in one place.
  */
 class AgentAuthorisationGuard @Inject()(clientListService: ClientListService)(implicit ec: ExecutionContext) extends Logging {
 
   def checkCisAgent(hmrcOfficeNumber: String, schemeReferenceNumber: String)
                    (implicit hc: HeaderCarrier): Future[Either[Result, Unit]] =
-    clientListService
-      .authoriseCisAgent(AgentAuthoriseRequest(hmrcOfficeNumber, schemeReferenceNumber))
+    check("checkCisAgent", clientListService.authoriseCisAgent(AgentAuthoriseRequest(hmrcOfficeNumber, schemeReferenceNumber)),
+      AgentAuthorisationGuard.redirectFor)
+
+  // For PAYE every "not authorised" outcome goes to the unauthorised page
+  def checkPayeAgent(hmrcOfficeNumber: String, schemeReferenceNumber: String)
+                    (implicit hc: HeaderCarrier): Future[Either[Result, Unit]] =
+    check("checkPayeAgent", clientListService.authorisePayeAgent(AgentAuthoriseRequest(hmrcOfficeNumber, schemeReferenceNumber)),
+      _ => AgentAuthorisationGuard.unauthorised)
+
+  private def check(method: String, call: => Future[AgentAuthoriseResponse], notAuthorised: Option[String] => Result): Future[Either[Result, Unit]] =
+    call
       .map {
         case AgentAuthoriseResponse(true, _) =>
           Right(())
         case AgentAuthoriseResponse(false, reason) =>
-          logger.warn(s"[AgentAuthorisationGuard][checkCisAgent] Agent not authorised, reason: ${reason.getOrElse("unknown")}")
-          Left(AgentAuthorisationGuard.redirectFor(reason))
+          logger.warn(s"[AgentAuthorisationGuard][$method] Agent not authorised, reason: ${reason.getOrElse("unknown")}")
+          Left(notAuthorised(reason))
       }
       .recover {
         case UpstreamErrorResponse(_, 403, _, _) =>
-          logger.warn("[AgentAuthorisationGuard][checkCisAgent] Backend rejected the agent (403)")
+          logger.warn(s"[AgentAuthorisationGuard][$method] Backend rejected the agent (403)")
           Left(AgentAuthorisationGuard.unauthorised)
         case e =>
-          logger.error(s"[AgentAuthorisationGuard][checkCisAgent] Authorise call failed: ${e.getMessage}", e)
+          logger.error(s"[AgentAuthorisationGuard][$method] Authorise call failed: ${e.getMessage}", e)
           Left(AgentAuthorisationGuard.systemError)
       }
 }
