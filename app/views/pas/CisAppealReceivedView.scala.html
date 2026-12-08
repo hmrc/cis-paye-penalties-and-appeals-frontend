@@ -24,14 +24,14 @@
         govukPanel: GovukPanel,
         link: Link,
         p: Paragraph,
-        paragraphWithLink: ParagraphWithLink,
         h2: h2
 )
 
 @(
         timestamp: Seq[String],
         acknowledgementReference: String,
-        onwardUrl: String
+        onwardUrl: String,
+        noticeLink: String
 )(implicit request: Request[_], messages: Messages)
 
 @panelContent = {
@@ -58,10 +58,11 @@
 
 
     @h2("cisAppealReceived.h2")
-    @paragraphWithLink(
-        messageKey = "cisAppealReceived.p1",
-        linkKey = "cisAppealReceived.p1.link",
-        textKey = "cisAppealReceived.p1.linkText"
+    @link(
+        linkTextKey = "cisAppealReceived.p1.linkText",
+        linkUrl = noticeLink,
+        prefixTextKey = "cisAppealReceived.p1",
+        fullStop = true
     )
     @p("cisAppealReceived.p2")
 

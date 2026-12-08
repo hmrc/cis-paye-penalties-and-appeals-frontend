@@ -29,6 +29,9 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
 
   private val contactHost = configuration.get[String]("contact-frontend.host")
   private val contactFormServiceIdentifier = "cis-paye-penalties-and-appeals-frontend"
+  private lazy val cisOrgGenericNoticesPath: String = configuration.get[String]("urls.cisOrgGenericNotices")
+  private lazy val noticeViewerBaseUrl: String =
+    configuration.get[String]("microservice.services.notice-viewer.baseUrl")
 
   def feedbackUrl(implicit request: RequestHeader): String =
     s"$contactHost/contact/beta-feedback?service=$contactFormServiceIdentifier&backUrl=${host + request.uri}"
@@ -51,6 +54,10 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
     "en" -> Lang("en"),
     "cy" -> Lang("cy")
   )
+
+  def cisOrgGenericNoticesUrl(taxOfficeNumber: String, taxOfficeReference: String): String =
+    s"$noticeViewerBaseUrl${cisOrgGenericNoticesPath.replace("{taxOfficeNumber}", taxOfficeNumber).replace("{taxOfficeReference}", taxOfficeReference)}"
+
 
   val timeout: Int   = configuration.get[Int]("timeout-dialog.timeout")
   val countdown: Int = configuration.get[Int]("timeout-dialog.countdown")

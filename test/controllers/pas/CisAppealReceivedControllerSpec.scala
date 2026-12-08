@@ -2,7 +2,7 @@ package controllers.pas
 
 import base.SpecBase
 import config.FrontendAppConfig
-import models.{AppealSubmissionReceipt, UserAnswers}
+import models.{SubmitAppealResponse, UserAnswers}
 import pages.pas.SendYourAppealPage
 import play.api.Application
 import play.api.test.FakeRequest
@@ -25,9 +25,10 @@ class CisAppealReceivedControllerSpec extends SpecBase {
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual view(
-          formatTimestamp(validAnswer.submittedAt),
+          formatTimestamp(validAnswer.submissionTimestamp),
           acknowledgementRef,
-          appConfig.manageCisAccountOrgUrl
+          appConfig.manageCisAccountOrgUrl,
+          appConfig.cisOrgGenericNoticesUrl("100", "AB123")
         )(request, messages(application)).toString
       }
     }
@@ -59,9 +60,9 @@ class CisAppealReceivedControllerSpec extends SpecBase {
 
   trait Fixture {
     val acknowledgementRef = "58S41GNKDMEQDUZ"
-    val validAnswer: AppealSubmissionReceipt = AppealSubmissionReceipt(
+    val validAnswer: SubmitAppealResponse = SubmitAppealResponse(
       acknowledgementReference = acknowledgementRef,
-      submittedAt = "2021-03-12T09:52:32.765Z"
+      submissionTimestamp = "2011-05-13T15:53:36.496"
     )
     val validUserAnswers: UserAnswers = emptyUserAnswers
       .set(SendYourAppealPage, validAnswer).success.value

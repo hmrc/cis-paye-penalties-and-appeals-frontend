@@ -18,6 +18,7 @@ package controllers.pas
 
 import config.FrontendAppConfig
 import controllers.actions.*
+import models.EmployerReference
 import pages.pas.SendYourAppealPage
 import play.api.i18n.Lang.logger
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -41,13 +42,15 @@ class CisAppealReceivedController @Inject()(
 
   def onPageLoad: Action[AnyContent] = (identify andThen getData andThen requireData) {
     implicit request =>
+      val EmployerReference(hmrcOfficeNumber, schemeReferenceNumber) = request.employerReference
       request.userAnswers.get(SendYourAppealPage) match {
         case Some(receipt) =>
-          val formattedTimestamp = formatTimestamp(receipt.submittedAt)
+          val formattedTimestamp = formatTimestamp(receipt.submissionTimestamp)
               Ok(view(
                 formattedTimestamp,
                 receipt.acknowledgementReference,
-                onwardUrl
+                onwardUrl,
+                appConfig.cisOrgGenericNoticesUrl(hmrcOfficeNumber, schemeReferenceNumber)
               ))
         case None =>
           logger.error(s"[AppealConfirmationController][onPageLoad] Could not retrieve submission details for request: $request")
