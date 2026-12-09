@@ -76,7 +76,9 @@
         }
     }
 
-    @vm.paginationText.map(p(_))
+    @vm.paginationText.map { text =>
+        <p class="govuk-body">@Html(text)</p>
+    }
 
     @if(vm.total > 0) {
         @renderTable()
