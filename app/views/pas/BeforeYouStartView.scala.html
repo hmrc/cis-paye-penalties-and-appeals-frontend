@@ -27,7 +27,7 @@
         appConfig: FrontendAppConfig
 )
 
-@(client: String)(implicit request: Request[_], messages: Messages)
+@(service: Service, client: String)(implicit request: Request[_], messages: Messages)
 
 @layout(pageTitle = titleNoForm(messages("beforeYouStart.title"))) {
 
@@ -51,6 +51,6 @@
 
     @govukButton(
         ButtonViewModel(messages("beforeYouStart.button"))
-        .asLink(controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(NormalMode).url)
+        .asLink(controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(service, NormalMode).url)
     )
 }

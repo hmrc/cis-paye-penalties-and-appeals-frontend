@@ -17,6 +17,7 @@
 package controllers
 
 import base.SpecBase
+import models.Service
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 
@@ -34,7 +35,7 @@ class IndexControllerSpec extends SpecBase {
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual controllers.pas.routes.AppealablePenaltiesController.onPageLoad(Some(1)).url
+        redirectLocation(result).value mustEqual controllers.pas.routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url
       }
     }
   }

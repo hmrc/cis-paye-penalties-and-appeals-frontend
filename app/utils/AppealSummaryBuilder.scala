@@ -18,7 +18,7 @@ package utils
 
 import controllers.routes
 import models.requests.DataRequest
-import models.{GetAppealablePenaltyItem, GetAppealablePenaltyRequest}
+import models.{GetAppealablePenaltyItem, GetAppealablePenaltyRequest, Service}
 import play.api.Logging
 import play.api.i18n.Messages
 import play.api.mvc.*
@@ -44,9 +44,9 @@ case class AppealSummaries(
 @Singleton
 class AppealSummaryBuilder @Inject()(cisPayePasService: CisPayePasService)(implicit ec: ExecutionContext) extends Logging {
 
-  def build(submitted: Boolean)(implicit request: DataRequest[_], messages: Messages, hc: HeaderCarrier): Future[Either[Result, AppealSummaries]] = {
+  def build(service: Service, submitted: Boolean)(implicit request: DataRequest[_], messages: Messages, hc: HeaderCarrier): Future[Either[Result, AppealSummaries]] = {
     request.userAnswers.penaltyId.map { penaltyId =>
-      val rowResults = getRowResults
+      val rowResults = getRowResults(service)
 
       validateRows(submitted, rowResults) match {
         case Left(result) => Future.successful(Left(result))
@@ -99,14 +99,14 @@ class AppealSummaryBuilder @Inject()(cisPayePasService: CisPayePasService)(impli
       PenaltyDetailsSummaryList(PenaltyDetailsViewModel.from(penaltyDetailsItem))
     }
 
-  private def getRowResults(implicit request: DataRequest[_], messages: Messages): Seq[SummaryRowResult] =
+  private def getRowResults(service: Service)(implicit request: DataRequest[_], messages: Messages): Seq[SummaryRowResult] =
     Seq(
-      Some(WhyYouAreAppealingSummary.row(request.userAnswers)),
-      ExcuseEndDateKnownSummary.row(request.userAnswers),
-      ExcuseEndDateSummary.row(request.userAnswers),
-      CisContractorEndDateSummary.row(request.userAnswers),
-      FileReturnDateSummary.row(request.userAnswers),
-      AdditionalDetailsSummary.row(request.userAnswers)
+      Some(WhyYouAreAppealingSummary.row(service, request.userAnswers)),
+      ExcuseEndDateKnownSummary.row(service, request.userAnswers),
+      ExcuseEndDateSummary.row(service, request.userAnswers),
+      CisContractorEndDateSummary.row(service, request.userAnswers),
+      FileReturnDateSummary.row(service, request.userAnswers),
+      AdditionalDetailsSummary.row(service, request.userAnswers)
     ).flatten
 
 }

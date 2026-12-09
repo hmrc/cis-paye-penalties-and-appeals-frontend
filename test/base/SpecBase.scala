@@ -49,6 +49,7 @@ trait SpecBase
       .overrides(
         bind[DataRequiredAction].to[DataRequiredActionImpl],
         bind[IdentifierAction].toInstance(new FakeIdentifierAction(stubControllerComponents().parsers, employerReference)),
+        bind[PayeIdentifierAction].toInstance(new FakePayeIdentifierAction(stubControllerComponents().parsers, employerReference)),
         bind[DataRetrievalAction].toInstance(new FakeDataRetrievalAction(userAnswers))
       )
 }

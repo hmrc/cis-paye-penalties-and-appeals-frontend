@@ -17,6 +17,7 @@
 package viewmodels.checkAnswers
 
 import controllers.pas.routes
+import models.Service
 import models.{CheckMode, UserAnswers}
 import pages.pas.WhyYouAreAppealingPage
 import play.api.i18n.Messages
@@ -29,8 +30,8 @@ import viewmodels.implicits.*
 
 object WhyYouAreAppealingSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): SummaryRowResult = {
-    val changeRoute = routes.WhyYouAreAppealingController.onPageLoad(CheckMode)
+  def row(service: Service, answers: UserAnswers)(implicit messages: Messages): SummaryRowResult = {
+    val changeRoute = routes.WhyYouAreAppealingController.onPageLoad(service, CheckMode)
 
     answers.get(WhyYouAreAppealingPage).map { answer =>
       val value = ValueViewModel(

@@ -17,8 +17,9 @@
 package controllers.pas
 
 import com.google.inject.Inject
+import models.Service
 import config.FrontendAppConfig
-import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction}
+import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierActionProvider}
 import controllers.routes
 import pages.pas.SendYourAppealPage
 import play.api.Logging
@@ -33,7 +34,7 @@ import scala.concurrent.{ExecutionContext, Future}
 
 class AppealConfirmationController @Inject()(
                                           override val messagesApi: MessagesApi,
-                                          identify: IdentifierAction,
+                                          identify: IdentifierActionProvider,
                                           getData: DataRetrievalAction,
                                           requireData: DataRequiredAction,
                                           val controllerComponents: MessagesControllerComponents,
@@ -44,16 +45,16 @@ class AppealConfirmationController @Inject()(
   // TODO: only added CIS org route. Once authentication is set up route will depend on if the user is from CIS/PAYE and if they are a contractor or agent
   private val onwardUrl = appConfig.manageCisAccountOrgUrl
 
-  def onPageLoad(): Action[AnyContent] = (identify andThen getData andThen requireData).async {
+  def onPageLoad(service: Service): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
     implicit request =>
       request.userAnswers.get(SendYourAppealPage) match {
         case Some(receipt) =>
           val formattedTimestamp = formatTimestamp(receipt.submissionTimestamp)
 
-          appealSummaryBuilder.build(submitted = true).map {
+          appealSummaryBuilder.build(service, submitted = true).map {
             case Left(redirect) => redirect
             case Right(summaries) =>
-              Ok(view(
+              Ok(view(service, 
               summaries.penaltyDetailsSummaryList,
               summaries.answersSummaryList,
               formattedTimestamp,

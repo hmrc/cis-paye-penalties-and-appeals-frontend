@@ -25,36 +25,36 @@ import pages.pas.{AdditionalDetailsPage, CisContractorEndDatePage, ExcuseEndDate
 @Singleton
 class Navigator @Inject()() {
 
-  private val normalRoutes: Page => UserAnswers => Call = {
+  private def normalRoutes(service: Service): Page => UserAnswers => Call = {
     case ExcuseEndDateKnownPage =>
-      _ => controllers.pas.routes.ExcuseEndDateController.onPageLoad(NormalMode)
+      _ => controllers.pas.routes.ExcuseEndDateController.onPageLoad(service, NormalMode)
     case ExcuseEndDatePage =>
-      _ => controllers.pas.routes.AdditionalDetailsController.onPageLoad(NormalMode)
+      _ => controllers.pas.routes.AdditionalDetailsController.onPageLoad(service, NormalMode)
     case CisContractorEndDatePage =>
-      _ => controllers.pas.routes.AdditionalDetailsController.onPageLoad(NormalMode)
+      _ => controllers.pas.routes.AdditionalDetailsController.onPageLoad(service, NormalMode)
     case FileReturnDatePage =>
-      _ => controllers.pas.routes.AdditionalDetailsController.onPageLoad(NormalMode)
+      _ => controllers.pas.routes.AdditionalDetailsController.onPageLoad(service, NormalMode)
     case AdditionalDetailsPage =>
-      _ => controllers.pas.routes.SendYourAppealController.onPageLoad()
+      _ => controllers.pas.routes.SendYourAppealController.onPageLoad(service)
     case _ => _ => controllers.routes.IndexController.onPageLoad()
   }
 
-  private val checkRouteMap: Page => UserAnswers => Call = {
+  private def checkRouteMap(service: Service): Page => UserAnswers => Call = {
     case ExcuseEndDatePage =>
-      _ => controllers.pas.routes.SendYourAppealController.onPageLoad()
+      _ => controllers.pas.routes.SendYourAppealController.onPageLoad(service)
     case CisContractorEndDatePage =>
-      _ => controllers.pas.routes.SendYourAppealController.onPageLoad()
+      _ => controllers.pas.routes.SendYourAppealController.onPageLoad(service)
     case FileReturnDatePage =>
-      _ => controllers.pas.routes.SendYourAppealController.onPageLoad()
+      _ => controllers.pas.routes.SendYourAppealController.onPageLoad(service)
     case AdditionalDetailsPage =>
-      _ => controllers.pas.routes.SendYourAppealController.onPageLoad()
-    case _ => _ => controllers.pas.routes.SendYourAppealController.onPageLoad()
+      _ => controllers.pas.routes.SendYourAppealController.onPageLoad(service)
+    case _ => _ => controllers.pas.routes.SendYourAppealController.onPageLoad(service)
   }
 
-  def nextPage(page: Page, mode: Mode, userAnswers: UserAnswers): Call = mode match {
+  def nextPage(service: Service, page: Page, mode: Mode, userAnswers: UserAnswers): Call = mode match {
     case NormalMode =>
-      normalRoutes(page)(userAnswers)
+      normalRoutes(service)(page)(userAnswers)
     case CheckMode =>
-      checkRouteMap(page)(userAnswers)
+      checkRouteMap(service)(page)(userAnswers)
   }
 }

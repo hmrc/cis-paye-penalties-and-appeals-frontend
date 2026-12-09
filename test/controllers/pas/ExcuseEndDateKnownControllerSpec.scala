@@ -17,6 +17,7 @@
 package controllers.pas
 
 import base.SpecBase
+import models.Service
 import forms.pas.ExcuseEndDateKnownFormProvider
 import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
@@ -40,7 +41,7 @@ class ExcuseEndDateKnownControllerSpec extends SpecBase with MockitoSugar {
   private val formProvider = new ExcuseEndDateKnownFormProvider()
   private val form = formProvider()
 
-  private lazy val excuseEndDateKnownRoute = routes.ExcuseEndDateKnownController.onPageLoad(NormalMode).url
+  private lazy val excuseEndDateKnownRoute = routes.ExcuseEndDateKnownController.onPageLoad(Service.Cis, NormalMode).url
 
   "ExcuseEndDateKnown Controller" - {
 
@@ -56,7 +57,7 @@ class ExcuseEndDateKnownControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[ExcuseEndDateKnownView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(Service.Cis, form, NormalMode)(request, messages(application)).toString
       }
     }
 
@@ -74,7 +75,7 @@ class ExcuseEndDateKnownControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form.fill(true), NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(Service.Cis, form.fill(true), NormalMode)(request, messages(application)).toString
       }
     }
 
@@ -126,7 +127,7 @@ class ExcuseEndDateKnownControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.AdditionalDetailsController.onPageLoad(NormalMode).url
+        redirectLocation(result).value mustEqual routes.AdditionalDetailsController.onPageLoad(Service.Cis, NormalMode).url
       }
     }
 
@@ -146,7 +147,7 @@ class ExcuseEndDateKnownControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(Service.Cis, boundForm, NormalMode)(request, messages(application)).toString
       }
     }
 

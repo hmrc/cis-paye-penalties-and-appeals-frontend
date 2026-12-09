@@ -17,6 +17,7 @@
 package controllers.pas
 
 import base.SpecBase
+import models.Service
 import forms.pas.WhyYouAreAppealingFormProvider
 import models.{CheckMode, NormalMode, UserAnswers, WhyYouAreAppealing}
 import org.mockito.ArgumentCaptor
@@ -37,8 +38,8 @@ import scala.concurrent.Future
 
 class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
 
-  private lazy val whyYouAreAppealingRoute = routes.WhyYouAreAppealingController.onPageLoad(NormalMode).url
-  private lazy val whyYouAreAppealingRouteCheckMode = routes.WhyYouAreAppealingController.onPageLoad(CheckMode).url
+  private lazy val whyYouAreAppealingRoute = routes.WhyYouAreAppealingController.onPageLoad(Service.Cis, NormalMode).url
+  private lazy val whyYouAreAppealingRouteCheckMode = routes.WhyYouAreAppealingController.onPageLoad(Service.Cis, CheckMode).url
 
   private val formProvider = new WhyYouAreAppealingFormProvider()
   private val form = formProvider()
@@ -66,7 +67,7 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[WhyYouAreAppealingView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(Service.Cis, form, NormalMode)(request, messages(application)).toString
       }
     }
 
@@ -84,7 +85,7 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form.fill(WhyYouAreAppealing.values.head), NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(Service.Cis, form.fill(WhyYouAreAppealing.values.head), NormalMode)(request, messages(application)).toString
       }
     }
 
@@ -100,7 +101,7 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, postRequest(whyYouAreAppealingRoute, "3")).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.ExcuseEndDateController.onPageLoad(NormalMode).url
+        redirectLocation(result).value mustEqual routes.ExcuseEndDateController.onPageLoad(Service.Cis, NormalMode).url
       }
     }
 
@@ -116,7 +117,7 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, postRequest(whyYouAreAppealingRouteCheckMode, "3")).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.ExcuseEndDateController.onPageLoad(CheckMode).url
+        redirectLocation(result).value mustEqual routes.ExcuseEndDateController.onPageLoad(Service.Cis, CheckMode).url
       }
     }
 
@@ -132,7 +133,7 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, postRequest(whyYouAreAppealingRoute, "17")).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.ExcuseEndDateKnownController.onPageLoad(NormalMode).url
+        redirectLocation(result).value mustEqual routes.ExcuseEndDateKnownController.onPageLoad(Service.Cis, NormalMode).url
       }
     }
 
@@ -148,7 +149,7 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, postRequest(whyYouAreAppealingRoute, "20")).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.CisContractorEndDateController.onPageLoad(NormalMode).url
+        redirectLocation(result).value mustEqual routes.CisContractorEndDateController.onPageLoad(Service.Cis, NormalMode).url
       }
     }
 
@@ -164,7 +165,7 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, postRequest(whyYouAreAppealingRoute, "5")).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.FileReturnDateController.onPageLoad(NormalMode).url
+        redirectLocation(result).value mustEqual routes.FileReturnDateController.onPageLoad(Service.Cis, NormalMode).url
       }
     }
 
@@ -180,7 +181,7 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, postRequest(whyYouAreAppealingRoute, "18")).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.SendYourAppealController.onPageLoad().url
+        redirectLocation(result).value mustEqual routes.SendYourAppealController.onPageLoad(Service.Cis).url
       }
     }
 
@@ -206,7 +207,7 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, postRequest(whyYouAreAppealingRoute, WhyYouAreAppealing.SeriousIllness.toString)).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.ExcuseEndDateController.onPageLoad(NormalMode).url
+        redirectLocation(result).value mustEqual routes.ExcuseEndDateController.onPageLoad(Service.Cis, NormalMode).url
         val uaCaptor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
         verify(mockSessionRepository).set(uaCaptor.capture())
         uaCaptor.getValue.get(ExcuseEndDateKnownPage).isDefined mustBe false
@@ -239,7 +240,7 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, postRequest(whyYouAreAppealingRoute, WhyYouAreAppealing.Victim.toString)).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.ExcuseEndDateController.onPageLoad(NormalMode).url
+        redirectLocation(result).value mustEqual routes.ExcuseEndDateController.onPageLoad(Service.Cis, NormalMode).url
         val uaCaptor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
         verify(mockSessionRepository).set(uaCaptor.capture())
         uaCaptor.getValue.get(ExcuseEndDateKnownPage).isDefined mustBe true
@@ -266,7 +267,7 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(Service.Cis, boundForm, NormalMode)(request, messages(application)).toString
       }
     }
 

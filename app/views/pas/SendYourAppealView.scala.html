@@ -27,10 +27,10 @@
     govukButton: GovukButton
 )
 
-@(penaltyDetailsSummary: SummaryList, answersSummary: SummaryList)(implicit request: Request[_], messages: Messages)
+@(service: Service, penaltyDetailsSummary: SummaryList, answersSummary: SummaryList)(implicit request: Request[_], messages: Messages)
 
 @layout(pageTitle = titleNoForm(messages("sendYourAppeal.title"))) {
-    @formHelper(action = controllers.pas.routes.SendYourAppealController.onSubmit()) {
+    @formHelper(action = controllers.pas.routes.SendYourAppealController.onSubmit(service)) {
 
         @caption("Client name")
         @h1("sendYourAppeal.heading")

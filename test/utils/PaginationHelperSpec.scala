@@ -17,6 +17,7 @@
 package utils
 
 import base.SpecBase
+import models.Service
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
 import play.api.Application
@@ -153,7 +154,7 @@ class PaginationHelperSpec extends AnyFreeSpec with Matchers with SpecBase {
   }
 
   trait Fixture extends PaginationHelper {
-    val urlSelector: Int => String = (pageIndex: Int) => controllers.pas.routes.AppealablePenaltiesController.onPageLoad(Some(pageIndex)).url
+    val urlSelector: Int => String = (pageIndex: Int) => controllers.pas.routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(pageIndex)).url
     val application: Application = applicationBuilder(userAnswers = None).build()
     implicit val messages: Messages = stubMessages()
   }

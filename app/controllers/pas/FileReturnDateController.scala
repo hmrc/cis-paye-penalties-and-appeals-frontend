@@ -17,6 +17,7 @@
 package controllers.pas
 
 import controllers.actions.*
+import models.Service
 import forms.pas.FileReturnDateFormProvider
 import models.Mode
 import navigation.Navigator
@@ -37,7 +38,7 @@ class FileReturnDateController @Inject()(
                                          override val messagesApi: MessagesApi,
                                          sessionRepository: SessionRepository,
                                          navigator: Navigator,
-                                         identify: IdentifierAction,
+                                         identify: IdentifierActionProvider,
                                          getData: DataRetrievalAction,
                                          requireData: DataRequiredAction,
                                          formProvider: FileReturnDateFormProvider,
@@ -45,7 +46,7 @@ class FileReturnDateController @Inject()(
                                          view: FileReturnDateView
                                        )(implicit ec: ExecutionContext) extends FrontendBaseController with I18nSupport {
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData) {
+  def onPageLoad(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
     implicit request =>
 
       val form: Form[LocalDate] = formProvider()
@@ -55,23 +56,23 @@ class FileReturnDateController @Inject()(
         case Some(value) => form.fill(value)
       }
 
-      Ok(view(preparedForm, mode))
+      Ok(view(service, preparedForm, mode))
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async {
+  def onSubmit(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
     implicit request =>
 
       val form = formProvider()
 
       form.bindFromRequest().fold(
         formWithErrors =>
-          Future.successful(BadRequest(view(formWithErrors, mode))),
+          Future.successful(BadRequest(view(service, formWithErrors, mode))),
 
         value =>
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(FileReturnDatePage, value))
             _              <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(navigator.nextPage(FileReturnDatePage, mode, updatedAnswers))
+          } yield Redirect(navigator.nextPage(service, FileReturnDatePage, mode, updatedAnswers))
       )
   }
 }

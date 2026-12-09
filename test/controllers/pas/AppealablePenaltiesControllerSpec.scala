@@ -17,6 +17,7 @@
 package controllers.pas
 
 import base.SpecBase
+import models.Service
 import config.FrontendAppConfig
 import models.{GetAppealablePenaltiesResponse, GetAppealablePenaltyItem}
 import org.mockito.ArgumentMatchers.any
@@ -46,18 +47,18 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
       val viewModel: AppealablePenaltiesViewModel =
         AppealablePenaltiesViewModel
-          .toViewModel(response, 1, cisOrgUrl)(messages(application)).value
+          .toViewModel(Service.Cis, response, 1, cisOrgUrl)(messages(application)).value
 
       when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
         .thenReturn(Future.successful(response))
 
       running(application) {
-        val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Some(1)).url)
+        val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url)
         val result = route(application, request).value
         val view = application.injector.instanceOf[AppealablePenaltiesView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(viewModel)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(Service.Cis, viewModel)(request, messages(application)).toString
         verify(mockService, times(1)).getCisAppealablePenalties(any())(any[HeaderCarrier])
       }
     }
@@ -72,18 +73,18 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
       val viewModel: AppealablePenaltiesViewModel =
         AppealablePenaltiesViewModel
-          .toViewModel(response, 1, cisOrgUrl)(messages(application)).value
+          .toViewModel(Service.Cis, response, 1, cisOrgUrl)(messages(application)).value
 
       when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
         .thenReturn(Future.successful(response))
 
       running(application) {
-        val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Some(1)).url)
+        val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url)
         val result = route(application, request).value
         val view = application.injector.instanceOf[AppealablePenaltiesView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(viewModel)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(Service.Cis, viewModel)(request, messages(application)).toString
         verify(mockService, times(1)).getCisAppealablePenalties(any())(any[HeaderCarrier])
       }
     }
@@ -98,18 +99,18 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
       val viewModel: AppealablePenaltiesViewModel =
         AppealablePenaltiesViewModel
-          .toViewModel(response, 1, cisOrgUrl)(messages(application)).value
+          .toViewModel(Service.Cis, response, 1, cisOrgUrl)(messages(application)).value
 
       when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
         .thenReturn(Future.successful(response))
 
       running(application) {
-        val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Some(1)).url)
+        val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url)
         val result = route(application, request).value
         val view = application.injector.instanceOf[AppealablePenaltiesView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(viewModel)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(Service.Cis, viewModel)(request, messages(application)).toString
         verify(mockService, times(1)).getCisAppealablePenalties(any())(any[HeaderCarrier])
       }
     }
@@ -124,18 +125,18 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
       val viewModel: AppealablePenaltiesViewModel =
         AppealablePenaltiesViewModel
-          .toViewModel(response, 2, cisOrgUrl)(messages(application)).value
+          .toViewModel(Service.Cis, response, 2, cisOrgUrl)(messages(application)).value
 
       when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
         .thenReturn(Future.successful(response))
 
       running(application) {
-        val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Some(2)).url)
+        val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(2)).url)
         val result = route(application, request).value
         val view = application.injector.instanceOf[AppealablePenaltiesView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(viewModel)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(Service.Cis, viewModel)(request, messages(application)).toString
         verify(mockService, times(1)).getCisAppealablePenalties(any())(any[HeaderCarrier])
       }
     }
@@ -151,17 +152,17 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
       val viewModel: AppealablePenaltiesViewModel =
         AppealablePenaltiesViewModel
-          .toViewModel(response, 1, cisOrgUrl)(messages(application)).value
+          .toViewModel(Service.Cis, response, 1, cisOrgUrl)(messages(application)).value
 
       when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
         .thenReturn(Future.successful(response))
 
       running(application) {
-        val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Some(invalidPageIndex)).url)
+        val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(invalidPageIndex)).url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.AppealablePenaltiesController.onPageLoad(Some(1)).url
+        redirectLocation(result).value mustEqual routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url
         verify(mockService, times(1)).getCisAppealablePenalties(any())(any[HeaderCarrier])
       }
     }
@@ -171,7 +172,7 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
         .thenReturn(Future.failed(new RuntimeException("boom")))
 
       running(application) {
-        val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Some(1)).url)
+        val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER

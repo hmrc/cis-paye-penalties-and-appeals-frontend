@@ -17,6 +17,7 @@
 package controllers.pas
 
 import base.SpecBase
+import models.Service
 import forms.pas.ExcuseEndDateFormProvider
 import models.WhyYouAreAppealing.{excuseGroup1, excuseGroup3, excuseGroup5}
 import models.{CheckMode, NormalMode}
@@ -48,8 +49,8 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
   private val formProvider = new ExcuseEndDateFormProvider(timeMachine)
   private val form: Form[LocalDate] = formProvider()
 
-  lazy private val excuseEndDateRoute = routes.ExcuseEndDateController.onPageLoad(NormalMode).url
-  lazy private val excuseEndDateRouteCheckMode = routes.ExcuseEndDateController.onPageLoad(CheckMode).url
+  lazy private val excuseEndDateRoute = routes.ExcuseEndDateController.onPageLoad(Service.Cis, NormalMode).url
+  lazy private val excuseEndDateRouteCheckMode = routes.ExcuseEndDateController.onPageLoad(Service.Cis, CheckMode).url
 
   private val validAnswer = timeMachine.today
   private val userAnswersGroup1Reason = emptyUserAnswers.set(WhyYouAreAppealingPage, excuseGroup1.head).success.value
@@ -80,7 +81,7 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
           val view = application.injector.instanceOf[ExcuseEndDateView]
 
           status(result) mustEqual OK
-          contentAsString(result) mustEqual view(form, group1Key, NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustEqual view(Service.Cis, form, group1Key, NormalMode)(request, messages(application)).toString
         }
       }
 
@@ -95,7 +96,7 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
           val view = application.injector.instanceOf[ExcuseEndDateView]
 
           status(result) mustEqual OK
-          contentAsString(result) mustEqual view(form, group3Key, NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustEqual view(Service.Cis, form, group3Key, NormalMode)(request, messages(application)).toString
         }
       }
 
@@ -112,7 +113,7 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
           val result = route(application, request).value
 
           status(result) mustEqual OK
-          contentAsString(result) mustEqual view(form.fill(validAnswer), group1Key, NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustEqual view(Service.Cis, form.fill(validAnswer), group1Key, NormalMode)(request, messages(application)).toString
         }
       }
 
@@ -128,7 +129,7 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
           val view = application.injector.instanceOf[ExcuseEndDateView]
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(NormalMode).url
+          redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(Service.Cis, NormalMode).url
         }
       }
 
@@ -212,7 +213,7 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
           val result = route(application, postRequest(excuseEndDateRoute)).value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(NormalMode).url
+          redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(Service.Cis, NormalMode).url
         }
       }
 
@@ -231,7 +232,7 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
           val result = route(application, request).value
 
           status(result) mustEqual BAD_REQUEST
-          contentAsString(result) mustEqual view(boundForm, group1Key, NormalMode)(request, messages(application)).toString
+          contentAsString(result) mustEqual view(Service.Cis, boundForm, group1Key, NormalMode)(request, messages(application)).toString
         }
       }
 

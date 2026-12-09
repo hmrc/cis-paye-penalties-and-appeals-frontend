@@ -17,6 +17,7 @@
 package viewmodels.checkAnswers
 
 import controllers.pas.routes
+import models.Service
 import models.WhyYouAreAppealing.NoneOfThese
 import models.{CheckMode, UserAnswers}
 import pages.pas.{ExcuseEndDateKnownPage, WhyYouAreAppealingPage}
@@ -28,8 +29,8 @@ import viewmodels.implicits.*
 
 object ExcuseEndDateKnownSummary  {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryRowResult] = {
-    val changeRoute = routes.ExcuseEndDateKnownController.onPageLoad(CheckMode)
+  def row(service: Service, answers: UserAnswers)(implicit messages: Messages): Option[SummaryRowResult] = {
+    val changeRoute = routes.ExcuseEndDateKnownController.onPageLoad(service, CheckMode)
 
     answers.get(ExcuseEndDateKnownPage).map { answer =>
       val value = if (answer) "site.yes" else "site.no"

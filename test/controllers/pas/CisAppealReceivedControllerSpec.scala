@@ -1,6 +1,23 @@
+/*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package controllers.pas
 
 import base.SpecBase
+import models.Service
 import config.FrontendAppConfig
 import models.{SubmitAppealResponse, UserAnswers}
 import pages.pas.SendYourAppealPage
@@ -24,7 +41,7 @@ class CisAppealReceivedControllerSpec extends SpecBase {
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(
+        contentAsString(result) mustEqual view(Service.Cis, 
           formatTimestamp(validAnswer.submissionTimestamp),
           acknowledgementRef,
           appConfig.manageCisAccountOrgUrl,
@@ -70,7 +87,7 @@ class CisAppealReceivedControllerSpec extends SpecBase {
     def app(userAnswers: Option[UserAnswers] = Some(validUserAnswers)): Application =
       applicationBuilder(userAnswers = userAnswers).build()
 
-    lazy val onPageLoadRoute: String = controllers.pas.routes.CisAppealReceivedController.onPageLoad().url
+    lazy val onPageLoadRoute: String = controllers.pas.routes.CisAppealReceivedController.onPageLoad(Service.Cis).url
     lazy val journeyRecoveryRoute: String = controllers.routes.JourneyRecoveryController.onPageLoad().url
   }
 }

@@ -17,7 +17,7 @@
 package controllers
 
 import controllers.actions.IdentifierAction
-import models.UserAnswers
+import models.{Service, UserAnswers}
 
 import javax.inject.Inject
 import play.api.i18n.I18nSupport
@@ -37,7 +37,7 @@ class IndexController @Inject()(
     val userAnswers = UserAnswers(request.userId)
 
     sessionRepository.set(userAnswers).map { _ =>
-      Results.Redirect(controllers.pas.routes.AppealablePenaltiesController.onPageLoad(Some(1)))
+      Results.Redirect(controllers.pas.routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)))
     }
   }
 }

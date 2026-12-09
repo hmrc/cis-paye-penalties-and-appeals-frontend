@@ -1,59 +1,59 @@
 # microservice specific routes
 
-->          /hmrc-frontend                               hmrcfrontend.Routes
+->          /cis-paye-penalties-and-appeals/hmrc-frontend  hmrcfrontend.Routes
 
-GET         /                                            controllers.IndexController.onPageLoad()
+GET         /cis-paye-penalties-and-appeals  controllers.IndexController.onPageLoad()
 
-GET         /assets/*file                                controllers.Assets.versioned(path="/public", file: Asset)
+GET         /cis-paye-penalties-and-appeals/assets/*file                                controllers.Assets.versioned(path="/public", file: Asset)
 
-GET         /language/:lang                              controllers.LanguageSwitchController.switchToLanguage(lang: String)
+GET         /cis-paye-penalties-and-appeals/language/:lang                              controllers.LanguageSwitchController.switchToLanguage(lang: String)
 
-GET         /refresh-session                             controllers.KeepAliveController.keepAlive()
+GET         /cis-paye-penalties-and-appeals/refresh-session  controllers.KeepAliveController.keepAlive()
 
-GET         /there-is-a-problem                          controllers.JourneyRecoveryController.onPageLoad(continueUrl: Option[RedirectUrl] ?= None)
+GET         /cis-paye-penalties-and-appeals/there-is-a-problem                          controllers.JourneyRecoveryController.onPageLoad(continueUrl: Option[RedirectUrl] ?= None)
 
-GET         /account/sign-out-survey                     controllers.auth.AuthController.signOut()
-GET         /account/sign-out                            controllers.auth.AuthController.signOutNoSurvey()
-GET         /account/signed-out                          controllers.auth.SignedOutController.onPageLoad()
+GET         /cis-paye-penalties-and-appeals/account/sign-out-survey  controllers.auth.AuthController.signOut()
+GET         /cis-paye-penalties-and-appeals/account/sign-out  controllers.auth.AuthController.signOutNoSurvey()
+GET         /cis-paye-penalties-and-appeals/account/signed-out  controllers.auth.SignedOutController.onPageLoad()
 
-GET         /unauthorised                                controllers.UnauthorisedController.onPageLoad()
+GET         /cis-paye-penalties-and-appeals/unauthorised  controllers.UnauthorisedController.onPageLoad()
 
-GET         /appealable-penalties                        controllers.pas.AppealablePenaltiesController.onPageLoad(page: Option[Int])
-GET         /before-you-start/:penaltyId                 controllers.pas.BeforeYouStartController.onPageLoad(penaltyId: Long)
+GET         /$service<appeal-a-(?:cis|paye)-penalty>/appealable-penalties  controllers.pas.AppealablePenaltiesController.onPageLoad(service: Service, page: Option[Int])
+GET         /$service<appeal-a-(?:cis|paye)-penalty>/before-you-start/:penaltyId  controllers.pas.BeforeYouStartController.onPageLoad(service: Service, penaltyId: Long)
 
-GET         /excuse-end-date-known                       controllers.pas.ExcuseEndDateKnownController.onPageLoad(mode: Mode = NormalMode)
-POST        /excuse-end-date-known                       controllers.pas.ExcuseEndDateKnownController.onSubmit(mode: Mode = NormalMode)
-GET         /excuse-end-date-known/change                controllers.pas.ExcuseEndDateKnownController.onPageLoad(mode: Mode = CheckMode)
-POST        /excuse-end-date-known/change                controllers.pas.ExcuseEndDateKnownController.onSubmit(mode: Mode = CheckMode)
+GET         /$service<appeal-a-(?:cis|paye)-penalty>/excuse-end-date-known  controllers.pas.ExcuseEndDateKnownController.onPageLoad(service: Service, mode: Mode = NormalMode)
+POST        /$service<appeal-a-(?:cis|paye)-penalty>/excuse-end-date-known  controllers.pas.ExcuseEndDateKnownController.onSubmit(service: Service, mode: Mode = NormalMode)
+GET         /$service<appeal-a-(?:cis|paye)-penalty>/excuse-end-date-known/change  controllers.pas.ExcuseEndDateKnownController.onPageLoad(service: Service, mode: Mode = CheckMode)
+POST        /$service<appeal-a-(?:cis|paye)-penalty>/excuse-end-date-known/change  controllers.pas.ExcuseEndDateKnownController.onSubmit(service: Service, mode: Mode = CheckMode)
 
-GET         /reasonable-excuse-end-date                  controllers.pas.ExcuseEndDateController.onPageLoad(mode: Mode = NormalMode)
-POST        /reasonable-excuse-end-date                  controllers.pas.ExcuseEndDateController.onSubmit(mode: Mode = NormalMode)
-GET         /reasonable-excuse-end-date/change           controllers.pas.ExcuseEndDateController.onPageLoad(mode: Mode = CheckMode)
-POST        /reasonable-excuse-end-date/change           controllers.pas.ExcuseEndDateController.onSubmit(mode: Mode = CheckMode)
+GET         /$service<appeal-a-(?:cis|paye)-penalty>/reasonable-excuse-end-date  controllers.pas.ExcuseEndDateController.onPageLoad(service: Service, mode: Mode = NormalMode)
+POST        /$service<appeal-a-(?:cis|paye)-penalty>/reasonable-excuse-end-date  controllers.pas.ExcuseEndDateController.onSubmit(service: Service, mode: Mode = NormalMode)
+GET         /$service<appeal-a-(?:cis|paye)-penalty>/reasonable-excuse-end-date/change  controllers.pas.ExcuseEndDateController.onPageLoad(service: Service, mode: Mode = CheckMode)
+POST        /$service<appeal-a-(?:cis|paye)-penalty>/reasonable-excuse-end-date/change  controllers.pas.ExcuseEndDateController.onSubmit(service: Service, mode: Mode = CheckMode)
 
-GET         /why-you-are-appealing                       controllers.pas.WhyYouAreAppealingController.onPageLoad(mode: Mode = NormalMode)
-POST        /why-you-are-appealing                       controllers.pas.WhyYouAreAppealingController.onSubmit(mode: Mode = NormalMode)
-GET         /why-you-are-appealing/change                controllers.pas.WhyYouAreAppealingController.onPageLoad(mode: Mode = CheckMode)
-POST        /why-you-are-appealing/change                controllers.pas.WhyYouAreAppealingController.onSubmit(mode: Mode = CheckMode)
+GET         /$service<appeal-a-(?:cis|paye)-penalty>/why-you-are-appealing  controllers.pas.WhyYouAreAppealingController.onPageLoad(service: Service, mode: Mode = NormalMode)
+POST        /$service<appeal-a-(?:cis|paye)-penalty>/why-you-are-appealing  controllers.pas.WhyYouAreAppealingController.onSubmit(service: Service, mode: Mode = NormalMode)
+GET         /$service<appeal-a-(?:cis|paye)-penalty>/why-you-are-appealing/change  controllers.pas.WhyYouAreAppealingController.onPageLoad(service: Service, mode: Mode = CheckMode)
+POST        /$service<appeal-a-(?:cis|paye)-penalty>/why-you-are-appealing/change  controllers.pas.WhyYouAreAppealingController.onSubmit(service: Service, mode: Mode = CheckMode)
 
-GET         /cis-contractor-end-date                     controllers.pas.CisContractorEndDateController.onPageLoad(mode: Mode = NormalMode)
-POST        /cis-contractor-end-date                     controllers.pas.CisContractorEndDateController.onSubmit(mode: Mode = NormalMode)
-GET         /cis-contractor-end-date/change              controllers.pas.CisContractorEndDateController.onPageLoad(mode: Mode = CheckMode)
-POST        /cis-contractor-end-date/change              controllers.pas.CisContractorEndDateController.onSubmit(mode: Mode = CheckMode)
+GET         /$service<appeal-a-(?:cis|paye)-penalty>/cis-contractor-end-date  controllers.pas.CisContractorEndDateController.onPageLoad(service: Service, mode: Mode = NormalMode)
+POST        /$service<appeal-a-(?:cis|paye)-penalty>/cis-contractor-end-date  controllers.pas.CisContractorEndDateController.onSubmit(service: Service, mode: Mode = NormalMode)
+GET         /$service<appeal-a-(?:cis|paye)-penalty>/cis-contractor-end-date/change  controllers.pas.CisContractorEndDateController.onPageLoad(service: Service, mode: Mode = CheckMode)
+POST        /$service<appeal-a-(?:cis|paye)-penalty>/cis-contractor-end-date/change  controllers.pas.CisContractorEndDateController.onSubmit(service: Service, mode: Mode = CheckMode)
 
-GET         /when-did-you-file-the-return                controllers.pas.FileReturnDateController.onPageLoad(mode: Mode = NormalMode)
-POST        /when-did-you-file-the-return                controllers.pas.FileReturnDateController.onSubmit(mode: Mode = NormalMode)
-GET         /when-did-you-file-the-return/change         controllers.pas.FileReturnDateController.onPageLoad(mode: Mode = CheckMode)
-POST        /when-did-you-file-the-return/change         controllers.pas.FileReturnDateController.onSubmit(mode: Mode = CheckMode)
+GET         /$service<appeal-a-(?:cis|paye)-penalty>/when-did-you-file-the-return  controllers.pas.FileReturnDateController.onPageLoad(service: Service, mode: Mode = NormalMode)
+POST        /$service<appeal-a-(?:cis|paye)-penalty>/when-did-you-file-the-return  controllers.pas.FileReturnDateController.onSubmit(service: Service, mode: Mode = NormalMode)
+GET         /$service<appeal-a-(?:cis|paye)-penalty>/when-did-you-file-the-return/change  controllers.pas.FileReturnDateController.onPageLoad(service: Service, mode: Mode = CheckMode)
+POST        /$service<appeal-a-(?:cis|paye)-penalty>/when-did-you-file-the-return/change  controllers.pas.FileReturnDateController.onSubmit(service: Service, mode: Mode = CheckMode)
 
-GET         /additional-details                          controllers.pas.AdditionalDetailsController.onPageLoad(mode: Mode = NormalMode)
-POST        /additional-details                          controllers.pas.AdditionalDetailsController.onSubmit(mode: Mode = NormalMode)
-GET         /additional-details/change                   controllers.pas.AdditionalDetailsController.onPageLoad(mode: Mode = CheckMode)
-POST        /additional-details/change                   controllers.pas.AdditionalDetailsController.onSubmit(mode: Mode = CheckMode)
+GET         /$service<appeal-a-(?:cis|paye)-penalty>/additional-details  controllers.pas.AdditionalDetailsController.onPageLoad(service: Service, mode: Mode = NormalMode)
+POST        /$service<appeal-a-(?:cis|paye)-penalty>/additional-details  controllers.pas.AdditionalDetailsController.onSubmit(service: Service, mode: Mode = NormalMode)
+GET         /$service<appeal-a-(?:cis|paye)-penalty>/additional-details/change  controllers.pas.AdditionalDetailsController.onPageLoad(service: Service, mode: Mode = CheckMode)
+POST        /$service<appeal-a-(?:cis|paye)-penalty>/additional-details/change  controllers.pas.AdditionalDetailsController.onSubmit(service: Service, mode: Mode = CheckMode)
 
-GET         /send-your-appeal                            controllers.pas.SendYourAppealController.onPageLoad()
-POST        /send-your-appeal                            controllers.pas.SendYourAppealController.onSubmit()
+GET         /$service<appeal-a-(?:cis|paye)-penalty>/send-your-appeal  controllers.pas.SendYourAppealController.onPageLoad(service: Service)
+POST        /$service<appeal-a-(?:cis|paye)-penalty>/send-your-appeal  controllers.pas.SendYourAppealController.onSubmit(service: Service)
 
-GET         /appeal-confirmation                         controllers.pas.AppealConfirmationController.onPageLoad()
+GET         /$service<appeal-a-(?:cis|paye)-penalty>/appeal-confirmation  controllers.pas.AppealConfirmationController.onPageLoad(service: Service)
 
-GET        /cis-appeal-recieved                         controllers.pas.CisAppealReceivedController.onPageLoad()
+GET         /$service<appeal-a-(?:cis|paye)-penalty>/cis-appeal-recieved  controllers.pas.CisAppealReceivedController.onPageLoad(service: Service)

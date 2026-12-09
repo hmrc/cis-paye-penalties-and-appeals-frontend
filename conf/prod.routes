@@ -1,3 +1,4 @@
 # Add all the application routes to the app.routes file
-->         /cis-paye-penalties-and-appeals                  app.Routes
-->         /                                                health.Routes
+# The service pages live under /appeal-a-cis-penalty and /appeal-a-paye-penalty, shared pages stay under /cis-paye-penalties-and-appeals
+->         /                  app.Routes
+->         /                  health.Routes
