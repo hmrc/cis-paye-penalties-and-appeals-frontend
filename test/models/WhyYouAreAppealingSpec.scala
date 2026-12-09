@@ -16,21 +16,25 @@
 
 package models
 
+import base.SpecBase
+import models.WhyYouAreAppealing.{Divider, FiledReturnOnTime, FireFlood, NoneOfThese, SomeoneDied}
 import org.scalacheck.Arbitrary.arbitrary
 import org.scalacheck.Gen
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
 import org.scalatest.OptionValues
+import play.api.i18n.Messages
 import play.api.libs.json.{JsError, JsString, Json}
+import uk.gov.hmrc.govukfrontend.views.Aliases.{Hint, RadioItem, Text}
 
-class WhyYouAreAppealingSpec extends AnyFreeSpec with Matchers with ScalaCheckPropertyChecks with OptionValues {
+class WhyYouAreAppealingSpec extends AnyFreeSpec with Matchers with ScalaCheckPropertyChecks with OptionValues with SpecBase {
 
   "WhyYouAreAppealing" - {
 
     "must deserialise valid values" in {
 
-      val gen = Gen.oneOf(WhyYouAreAppealing.values.toSeq)
+      val gen = Gen.oneOf(WhyYouAreAppealing.values)
 
       forAll(gen) {
         whyYouAreAppealing =>
@@ -52,12 +56,73 @@ class WhyYouAreAppealingSpec extends AnyFreeSpec with Matchers with ScalaCheckPr
 
     "must serialise" in {
 
-      val gen = Gen.oneOf(WhyYouAreAppealing.values.toSeq)
+      val gen = Gen.oneOf(WhyYouAreAppealing.values)
 
       forAll(gen) {
         whyYouAreAppealing =>
 
           Json.toJson(whyYouAreAppealing) mustEqual JsString(whyYouAreAppealing.toString)
+      }
+    }
+
+    ".fromConfigCodes" - {
+
+      "must map valid codes in order and append Divider and NoneOfThese at the end" in {
+        val result = WhyYouAreAppealing.fromConfigCode(Seq("3", "17", "5", "6"))
+
+        result mustEqual Seq(
+          SomeoneDied,
+          FiledReturnOnTime,
+          FireFlood,
+          Divider,
+          NoneOfThese
+        )
+      }
+
+      "must ignore invalid codes" in {
+        val result = WhyYouAreAppealing.fromConfigCode(Seq("3", "999", "5"))
+
+        result mustEqual Seq(
+          SomeoneDied,
+          FiledReturnOnTime,
+          Divider,
+          NoneOfThese
+        )
+      }
+    }
+
+    ".options" - {
+
+      "must build RadioItems with divider and a hint for NoneOfThese" in {
+        val app = applicationBuilder().build()
+        implicit val msgs: Messages = messages(app)
+
+        val reasons = Seq(SomeoneDied, FiledReturnOnTime, Divider, NoneOfThese)
+        val result = WhyYouAreAppealing.options(reasons)(msgs)
+
+        result mustEqual Seq(
+          RadioItem(
+            content = Text(msgs("whyYouAreAppealing.3")),
+            value   = Some("3"),
+            id      = Some("value_0")
+          ),
+          RadioItem(
+            content = Text(msgs("whyYouAreAppealing.5")),
+            value   = Some("5"),
+            id      = Some("value_1")
+          ),
+          RadioItem(
+            content = Text(msgs("site.or")),
+            id      = Some("value_2"),
+            divider = Some(msgs("site.or"))
+          ),
+          RadioItem(
+            content = Text(msgs("whyYouAreAppealing.17")),
+            value   = Some("17"),
+            id      = Some("value_3"),
+            hint    = Some(Hint(content = Text(msgs("whyYouAreAppealing.17.hint"))))
+          )
+        )
       }
     }
   }

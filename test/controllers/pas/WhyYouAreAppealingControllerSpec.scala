@@ -17,6 +17,7 @@
 package controllers.pas
 
 import base.SpecBase
+import config.FrontendAppConfig
 import forms.pas.WhyYouAreAppealingFormProvider
 import models.{CheckMode, NormalMode, UserAnswers, WhyYouAreAppealing}
 import org.mockito.ArgumentCaptor
@@ -64,9 +65,10 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         val view = application.injector.instanceOf[WhyYouAreAppealingView]
+        val appConfig = application.injector.instanceOf[FrontendAppConfig]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form, appConfig.cisReasons, NormalMode)(request, messages(application)).toString
       }
     }
 
@@ -80,11 +82,12 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
         val request = FakeRequest(GET, whyYouAreAppealingRoute)
 
         val view = application.injector.instanceOf[WhyYouAreAppealingView]
+        val appConfig = application.injector.instanceOf[FrontendAppConfig]
 
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form.fill(WhyYouAreAppealing.values.head), NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form.fill(WhyYouAreAppealing.values.head), appConfig.cisReasons, NormalMode)(request, messages(application)).toString
       }
     }
 
@@ -262,11 +265,12 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
         val boundForm = form.bind(Map("value" -> "invalid value"))
 
         val view = application.injector.instanceOf[WhyYouAreAppealingView]
+        val appConfig = application.injector.instanceOf[FrontendAppConfig]
 
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(boundForm, appConfig.cisReasons, NormalMode)(request, messages(application)).toString
       }
     }
 
