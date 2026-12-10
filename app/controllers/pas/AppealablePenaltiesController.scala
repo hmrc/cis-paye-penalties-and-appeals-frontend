@@ -54,7 +54,7 @@ class AppealablePenaltiesController @Inject()(
     val getAppealablePenaltiesRequest = GetAppealablePenaltiesRequest(hmrcOfficeNumber, schemeReferenceNumber, startRow, endRow)
 
     getAppealablePenalties(getAppealablePenaltiesRequest, service).map { response =>
-        AppealablePenaltiesViewModel.toViewModel(service, response, currentPage, getOnwardUrl(service)) match {
+        AppealablePenaltiesViewModel.toViewModel(service, response, currentPage, getOnwardUrl(service), true) match {
           case Some(viewModel) => Ok(view(service, viewModel))
           case None            => Redirect(controllers.pas.routes.AppealablePenaltiesController.onPageLoad(service, Some(1)))
         }
@@ -69,7 +69,7 @@ class AppealablePenaltiesController @Inject()(
     val startRow = if (currentPage == 1) 0 else ((currentPage - 1) * rowsPerPage) + 1
     val endRow = currentPage * rowsPerPage
     (startRow, endRow)
-    
+
   // TODO: Once authentication is set up route will depend on if the user is from CIS/PAYE and if they are a contractor or agent
   private def getOnwardUrl(service: Service): String =
     service match {

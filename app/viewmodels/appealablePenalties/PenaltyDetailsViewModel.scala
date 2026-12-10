@@ -30,9 +30,10 @@ case class PenaltyDetailsViewModel(
                                         )
 
 object PenaltyDetailsViewModel {
-  private val dateFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy")
+  private val longDateFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy")
+  private val shortDateFormatter = DateTimeFormatter.ofPattern("d MMM yyyy")
 
-  def from(item: GetAppealablePenaltyItem)(implicit messages: Messages): PenaltyDetailsViewModel = {
+  def from(item: GetAppealablePenaltyItem, displayShortDate: Boolean = false)(implicit messages: Messages): PenaltyDetailsViewModel = {
 
     val typeOfPenalty = item.penaltyType match {
       case "CIS3" => messages("appealablePenalties.penalty.cis3")
@@ -43,6 +44,8 @@ object PenaltyDetailsViewModel {
       case "P"    => messages("appealablePenalties.penalty.payment")
       case other => throw new IllegalStateException(s"[PenaltyDetailsViewModel][from] Invalid penaltyType: $other")
     }
+
+    val dateFormatter = if displayShortDate then shortDateFormatter else longDateFormatter
 
     PenaltyDetailsViewModel(
       penaltyId = item.penaltyId.toString,

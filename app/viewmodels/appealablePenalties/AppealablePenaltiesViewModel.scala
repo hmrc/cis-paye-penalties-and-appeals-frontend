@@ -37,10 +37,11 @@ object AppealablePenaltiesViewModel extends PaginationHelper {
                    service: Service,
                    response: GetAppealablePenaltiesResponse,
                    currentPage: Int,
-                   onwardUrl: String
+                   onwardUrl: String,
+                   displayShortDate: Boolean = false
                  )(implicit messages: Messages): Option[AppealablePenaltiesViewModel] = {
     val total = response.total
-    val rows = response.appealablePenalties.map(AppealablePenaltiesDisplayRow.fromRow(service, _))
+    val rows = response.appealablePenalties.map(AppealablePenaltiesDisplayRow.fromRow(service, _, displayShortDate))
 
     val pagination = getPaginationWithInfoText(
       rows = rows,
@@ -72,9 +73,9 @@ case class AppealablePenaltiesDisplayRow(
 
 object AppealablePenaltiesDisplayRow {
   
-  def fromRow(service: Service, row: GetAppealablePenaltyItem)(implicit messages: Messages): AppealablePenaltiesDisplayRow = {
+  def fromRow(service: Service, row: GetAppealablePenaltyItem, displayShortDate: Boolean = false)(implicit messages: Messages): AppealablePenaltiesDisplayRow = {
     AppealablePenaltiesDisplayRow(
-      penaltyDetails = PenaltyDetailsViewModel.from(row),
+      penaltyDetails = PenaltyDetailsViewModel.from(row, displayShortDate),
       redirectUrl = BeforeYouStartController.onPageLoad(service, row.penaltyId).url
     )
   }

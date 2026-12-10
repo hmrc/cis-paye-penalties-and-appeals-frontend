@@ -75,7 +75,7 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
         val viewModel: AppealablePenaltiesViewModel =
           AppealablePenaltiesViewModel
-            .toViewModel(Service.Cis, response, 1, cisOrgUrl)(messages(application)).value
+            .toViewModel(Service.Cis, response, 1, cisOrgUrl, true)(messages(application)).value
 
         when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(response))
@@ -101,7 +101,7 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
         val viewModel: AppealablePenaltiesViewModel =
           AppealablePenaltiesViewModel
-            .toViewModel(Service.Cis, response, 1, cisOrgUrl)(messages(application)).value
+            .toViewModel(Service.Cis, response, 1, cisOrgUrl, true)(messages(application)).value
 
         when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(response))
@@ -127,7 +127,7 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
         val viewModel: AppealablePenaltiesViewModel =
           AppealablePenaltiesViewModel
-            .toViewModel(Service.Cis, response, 2, cisOrgUrl)(messages(application)).value
+            .toViewModel(Service.Cis, response, 2, cisOrgUrl, true)(messages(application)).value
 
         when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(response))
@@ -154,7 +154,7 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
         val viewModel: AppealablePenaltiesViewModel =
           AppealablePenaltiesViewModel
-            .toViewModel(Service.Cis, response, 1, cisOrgUrl)(messages(application)).value
+            .toViewModel(Service.Cis, response, 1, cisOrgUrl, true)(messages(application)).value
 
         when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(response))
@@ -194,7 +194,7 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
         val viewModel: AppealablePenaltiesViewModel =
           AppealablePenaltiesViewModel
-            .toViewModel(Service.Paye, response, 1, "#")(messages(application)).value
+            .toViewModel(Service.Paye, response, 1, "#", true)(messages(application)).value
 
         when(mockService.getPayeAppealablePenalties(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(response))
@@ -220,7 +220,7 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
         val viewModel: AppealablePenaltiesViewModel =
           AppealablePenaltiesViewModel
-            .toViewModel(Service.Paye, response, 1, "#")(messages(application)).value
+            .toViewModel(Service.Paye, response, 1, "#", true)(messages(application)).value
 
         when(mockService.getPayeAppealablePenalties(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(response))
@@ -246,7 +246,7 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
         val viewModel: AppealablePenaltiesViewModel =
           AppealablePenaltiesViewModel
-            .toViewModel(Service.Paye, response, 1, "#")(messages(application)).value
+            .toViewModel(Service.Paye, response, 1, "#", true)(messages(application)).value
 
         when(mockService.getPayeAppealablePenalties(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(response))
@@ -272,7 +272,7 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
         val viewModel: AppealablePenaltiesViewModel =
           AppealablePenaltiesViewModel
-            .toViewModel(Service.Paye, response, 2, "#")(messages(application)).value
+            .toViewModel(Service.Paye, response, 2, "#", true)(messages(application)).value
 
         when(mockService.getPayeAppealablePenalties(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(response))
@@ -299,7 +299,7 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
         val viewModel: AppealablePenaltiesViewModel =
           AppealablePenaltiesViewModel
-            .toViewModel(Service.Paye, response, 1, "#")(messages(application)).value
+            .toViewModel(Service.Paye, response, 1, "#", true)(messages(application)).value
 
         when(mockService.getPayeAppealablePenalties(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(response))
