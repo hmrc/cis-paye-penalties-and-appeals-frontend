@@ -16,7 +16,6 @@
 
 package controllers
 
-import controllers.actions.IdentifierAction
 import play.api.Logging
 import play.api.i18n.I18nSupport
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -29,12 +28,14 @@ import javax.inject.Inject
 
 class JourneyRecoveryController @Inject()(
                                            val controllerComponents: MessagesControllerComponents,
-                                           identify: IdentifierAction,
                                            continueView: JourneyRecoveryContinueView,
                                            startAgainView: JourneyRecoveryStartAgainView
                                          ) extends FrontendBaseController with I18nSupport with Logging {
 
-  def onPageLoad(continueUrl: Option[RedirectUrl] = None): Action[AnyContent] = identify {
+  /** No sign in check here: this is where CIS, PAYE and agent journeys all land when something fails,
+    * and it only shows static content, so it must not depend on one service's enrolment.
+    */
+  def onPageLoad(continueUrl: Option[RedirectUrl] = None): Action[AnyContent] = Action {
     implicit request =>
 
       val safeUrl: Option[String] = continueUrl.flatMap {
