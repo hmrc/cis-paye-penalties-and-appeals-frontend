@@ -28,7 +28,7 @@
     link: Link
 )
 
-@(vm: AppealablePenaltiesViewModel)(implicit request: Request[_], messages: Messages)
+@(service: Service, vm: AppealablePenaltiesViewModel)(implicit request: Request[_], messages: Messages)
 
 @renderTable() = {
     @govukTable(Table(
@@ -76,7 +76,9 @@
         }
     }
 
-    @vm.paginationText.map(p(_))
+    @vm.paginationText.map { text =>
+        <p class="govuk-body">@Html(text)</p>
+    }
 
     @if(vm.total > 0) {
         @renderTable()

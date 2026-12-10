@@ -17,6 +17,7 @@
 package controllers.pas
 
 import base.SpecBase
+import models.Service
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import views.html.pas.BeforeYouStartView
@@ -32,14 +33,14 @@ class BeforeYouStartControllerSpec extends SpecBase {
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
 
       running(application) {
-        val request = FakeRequest(GET, routes.BeforeYouStartController.onPageLoad(penaltyId).url)
+        val request = FakeRequest(GET, routes.BeforeYouStartController.onPageLoad(Service.Cis, penaltyId).url)
 
         val result = route(application, request).value
 
         val view = application.injector.instanceOf[BeforeYouStartView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view("Client name")(request, messages(application)).toString
+        contentAsString(result) mustEqual view(Service.Cis, "Client name")(request, messages(application)).toString
       }
     }
   }

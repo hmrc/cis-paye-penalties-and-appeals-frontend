@@ -21,6 +21,7 @@ import models.WhyYouAreAppealing
 import play.api.Configuration
 import play.api.i18n.Lang
 import play.api.mvc.RequestHeader
+import models.Service
 
 @Singleton
 class FrontendAppConfig @Inject() (configuration: Configuration) {
@@ -39,6 +40,11 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
 
   val loginUrl: String         = configuration.get[String]("urls.login")
   val loginContinueUrl: String = configuration.get[String]("urls.loginContinue")
+
+  /** The configured continue url ends with the old shared prefix, so swap that for the service root. */
+  def loginContinueUrlFor(service: Service): String =
+    loginContinueUrl.replace("/cis-paye-penalties-and-appeals", s"/${service.root}")
+
   val signOutUrl: String       = configuration.get[String]("urls.signOut")
 
   private val feedbackFrontend: String = configuration.get[String]("feedback-frontend.host")

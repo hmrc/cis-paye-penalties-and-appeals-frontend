@@ -33,27 +33,27 @@ class NavigatorSpec extends SpecBase {
       "must go from a page that doesn't exist in the route map to Index" in {
 
         case object UnknownPage extends Page
-        navigator.nextPage(UnknownPage, NormalMode, UserAnswers("id")) mustBe routes.IndexController.onPageLoad()
+        navigator.nextPage(Service.Cis, UnknownPage, NormalMode, UserAnswers("id")) mustBe routes.IndexController.onPageLoad(Service.Cis)
       }
 
       "must go from ExcuseEndDateKnownPage to ExcuseEndDateController" in {
-        navigator.nextPage(ExcuseEndDateKnownPage, NormalMode, UserAnswers("id")) mustBe controllers.pas.routes.ExcuseEndDateController.onPageLoad(NormalMode)
+        navigator.nextPage(Service.Cis, ExcuseEndDateKnownPage, NormalMode, UserAnswers("id")) mustBe controllers.pas.routes.ExcuseEndDateController.onPageLoad(Service.Cis, NormalMode)
       }
 
       "must go from ExcuseEndDatePage to AdditionalDetailsController" in {
-        navigator.nextPage(ExcuseEndDatePage, NormalMode, UserAnswers("id")) mustBe controllers.pas.routes.AdditionalDetailsController.onPageLoad(NormalMode)
+        navigator.nextPage(Service.Cis, ExcuseEndDatePage, NormalMode, UserAnswers("id")) mustBe controllers.pas.routes.AdditionalDetailsController.onPageLoad(Service.Cis, NormalMode)
       }
 
       "must go from CisContractorEndDatePage to AdditionalDetailsController" in {
-        navigator.nextPage(CisContractorEndDatePage, NormalMode, UserAnswers("id")) mustBe controllers.pas.routes.AdditionalDetailsController.onPageLoad(NormalMode)
+        navigator.nextPage(Service.Cis, CisContractorEndDatePage, NormalMode, UserAnswers("id")) mustBe controllers.pas.routes.AdditionalDetailsController.onPageLoad(Service.Cis, NormalMode)
       }
 
       "must go from FileReturnDatePage to AdditionalDetailsController" in {
-        navigator.nextPage(FileReturnDatePage, NormalMode, UserAnswers("id")) mustBe controllers.pas.routes.AdditionalDetailsController.onPageLoad(NormalMode)
+        navigator.nextPage(Service.Cis, FileReturnDatePage, NormalMode, UserAnswers("id")) mustBe controllers.pas.routes.AdditionalDetailsController.onPageLoad(Service.Cis, NormalMode)
       }
 
       "must go from AdditionalDetailsPage to SendYourAppealController" in {
-        navigator.nextPage(AdditionalDetailsPage, NormalMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad()
+        navigator.nextPage(Service.Cis, AdditionalDetailsPage, NormalMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis)
       }
     }
 
@@ -62,23 +62,23 @@ class NavigatorSpec extends SpecBase {
       "must go from a page that doesn't exist in the edit route map to CheckYourAnswers" in {
 
         case object UnknownPage extends Page
-        navigator.nextPage(UnknownPage, CheckMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad()
+        navigator.nextPage(Service.Cis, UnknownPage, CheckMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis)
       }
 
       "must go from ExcuseEndDatePage to SendYourAppealController" in {
-        navigator.nextPage(ExcuseEndDatePage, CheckMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad()
+        navigator.nextPage(Service.Cis, ExcuseEndDatePage, CheckMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis)
       }
 
       "must go from CisContractorEndDatePage to SendYourAppealController" in {
-        navigator.nextPage(CisContractorEndDatePage, CheckMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad()
+        navigator.nextPage(Service.Cis, CisContractorEndDatePage, CheckMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis)
       }
 
       "must go from FileReturnDatePage to SendYourAppealController" in {
-        navigator.nextPage(FileReturnDatePage, CheckMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad()
+        navigator.nextPage(Service.Cis, FileReturnDatePage, CheckMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis)
       }
 
       "must go from AdditionalDetailsPage to SendYourAppealController" in {
-        navigator.nextPage(AdditionalDetailsPage, CheckMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad()
+        navigator.nextPage(Service.Cis, AdditionalDetailsPage, CheckMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis)
       }
     }
   }

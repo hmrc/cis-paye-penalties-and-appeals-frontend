@@ -17,7 +17,7 @@
 package viewmodels.appealablePenalties
 
 import controllers.pas.routes.BeforeYouStartController
-import models.{GetAppealablePenaltiesResponse, GetAppealablePenaltyItem}
+import models.{GetAppealablePenaltiesResponse, GetAppealablePenaltyItem, Service}
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.pagination.Pagination
 import utils.PaginationHelper
@@ -34,18 +34,19 @@ case class AppealablePenaltiesViewModel(
 object AppealablePenaltiesViewModel extends PaginationHelper {
   
   def toViewModel(
+                   service: Service,
                    response: GetAppealablePenaltiesResponse,
                    currentPage: Int,
                    onwardUrl: String
                  )(implicit messages: Messages): Option[AppealablePenaltiesViewModel] = {
     val total = response.total
-    val rows = response.appealablePenalties.map(AppealablePenaltiesDisplayRow.fromRow)
+    val rows = response.appealablePenalties.map(AppealablePenaltiesDisplayRow.fromRow(service, _))
 
     val pagination = getPaginationWithInfoText(
       rows = rows,
       totalRowCount = total,
       paginationIndex = Some(currentPage),
-      urlSelector = (p: Int) => controllers.pas.routes.AppealablePenaltiesController.onPageLoad(Some(p)).url
+      urlSelector = (p: Int) => controllers.pas.routes.AppealablePenaltiesController.onPageLoad(service, Some(p)).url
     )
     
     pagination match {
@@ -71,10 +72,10 @@ case class AppealablePenaltiesDisplayRow(
 
 object AppealablePenaltiesDisplayRow {
   
-  def fromRow(row: GetAppealablePenaltyItem)(implicit messages: Messages): AppealablePenaltiesDisplayRow = {
+  def fromRow(service: Service, row: GetAppealablePenaltyItem)(implicit messages: Messages): AppealablePenaltiesDisplayRow = {
     AppealablePenaltiesDisplayRow(
       penaltyDetails = PenaltyDetailsViewModel.from(row),
-      redirectUrl = BeforeYouStartController.onPageLoad(row.penaltyId).url
+      redirectUrl = BeforeYouStartController.onPageLoad(service, row.penaltyId).url
     )
   }
 }

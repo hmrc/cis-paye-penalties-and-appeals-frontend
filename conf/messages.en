@@ -83,7 +83,7 @@ excuseEndDateKnown.heading = Do you know when your reasonable excuse ended?
 excuseEndDateKnown.hint = This is the earliest date you could have acted to avoid the penalty
 excuseEndDateKnown.checkYourAnswersLabel = Do you know when your reasonable excuse ended?
 excuseEndDateKnown.error.required = Select yes if you know when your reasonable excuse ended
-excuseEndDateKnown.change.hidden = if you know when your reasonable excuse ended
+excuseEndDateKnown.change.hidden = Do you know when your reasonable excuse ended?
 
 reasonableExcuseEndDate.title                   = When did your reasonable excuse end?
 reasonableExcuseEndDate.heading                 = When did your reasonable excuse end?
@@ -95,7 +95,7 @@ reasonableExcuseEndDate.error.twoRequired       = placeholder two required error
 reasonableExcuseEndDate.error.required          = placeholder required error
 reasonableExcuseEndDate.error.maxDate           = placeholder max date error
 reasonableExcuseEndDate.checkYourAnswersLabel   = When did your reasonable excuse end?
-reasonableExcuseEndDate.change.hidden           = when your reasonable excuse ended
+reasonableExcuseEndDate.change.hidden           = When did your reasonable excuse end?
 
 whyYouAreAppealing.title                    = Why are you appealing this penalty?
 whyYouAreAppealing.title.caption            = You can enter additional details about every reason for appeal
@@ -123,7 +123,7 @@ whyYouAreAppealing.21                       = HMRC’s online services were unav
 
 whyYouAreAppealing.checkYourAnswersLabel    = Reason for appeal
 whyYouAreAppealing.error.required           = Give reason for appeal
-whyYouAreAppealing.change.hidden            = reason for appeal
+whyYouAreAppealing.change.hidden            = Reason for appeal
 
 cisContractorEndDate.title = Your CIS registration
 cisContractorEndDate.heading = Your CIS registration
@@ -135,7 +135,7 @@ cisContractorEndDate.error.allRequired = placeholder all required error
 cisContractorEndDate.error.twoRequired = placeholder two required error
 cisContractorEndDate.error.required = placeholder required error
 cisContractorEndDate.error.invalid = placeholder invalid error
-cisContractorEndDate.change.hidden = when you stopped being a CIS contractor
+cisContractorEndDate.change.hidden = When did you stop being a CIS contractor?
 
 fileReturnDate.title                 = When did you file the return?
 fileReturnDate.heading               = When did you file the return?
@@ -146,7 +146,7 @@ fileReturnDate.error.twoRequired     = placeholder two required error
 fileReturnDate.error.required        = placeholder required error
 fileReturnDate.error.maxDate         = placeholder max date error
 fileReturnDate.checkYourAnswersLabel = When did you file the return?
-fileReturnDate.change.hidden         = when you filed the return
+fileReturnDate.change.hidden         = When did you file the return?
 
 additionalDetails.title = Additional details
 additionalDetails.heading = Additional details
@@ -159,7 +159,7 @@ additionalDetails.h2 = Tell us more about your reason for appeal
 additionalDetails.checkYourAnswersLabel = Additional details
 additionalDetails.error.required = Enter additional details
 additionalDetails.error.length = Additional details must be 1000 characters or less
-additionalDetails.change.hidden = additional details
+additionalDetails.change.hidden = Additional details
 
 sendYourAppeal.title = Send your appeal
 sendYourAppeal.heading = Send your appeal

@@ -17,6 +17,7 @@
 package controllers.pas
 
 import base.SpecBase
+import models.Service
 import config.FrontendAppConfig
 import models.{SubmitAppealResponse, UserAnswers}
 import pages.pas.SendYourAppealPage
@@ -40,7 +41,7 @@ class CisAppealReceivedControllerSpec extends SpecBase {
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(
+        contentAsString(result) mustEqual view(Service.Cis, 
           formatTimestamp(validAnswer.submissionTimestamp),
           acknowledgementRef,
           appConfig.manageCisAccountOrgUrl,
@@ -86,7 +87,7 @@ class CisAppealReceivedControllerSpec extends SpecBase {
     def app(userAnswers: Option[UserAnswers] = Some(validUserAnswers)): Application =
       applicationBuilder(userAnswers = userAnswers).build()
 
-    lazy val onPageLoadRoute: String = controllers.pas.routes.CisAppealReceivedController.onPageLoad().url
+    lazy val onPageLoadRoute: String = controllers.pas.routes.CisAppealReceivedController.onPageLoad(Service.Cis).url
     lazy val journeyRecoveryRoute: String = controllers.routes.JourneyRecoveryController.onPageLoad().url
   }
 }

@@ -17,6 +17,7 @@
 package controllers.pas
 
 import config.FrontendAppConfig
+import models.Service
 import controllers.actions.*
 import models.EmployerReference
 import pages.pas.SendYourAppealPage
@@ -31,7 +32,7 @@ import javax.inject.Inject
 
 class CisAppealReceivedController @Inject()(
                                        override val messagesApi: MessagesApi,
-                                       identify: IdentifierAction,
+                                       identify: IdentifierActionProvider,
                                        getData: DataRetrievalAction,
                                        requireData: DataRequiredAction,
                                        val controllerComponents: MessagesControllerComponents,
@@ -40,13 +41,13 @@ class CisAppealReceivedController @Inject()(
 
   private val onwardUrl = appConfig.manageCisAccountOrgUrl
 
-  def onPageLoad: Action[AnyContent] = (identify andThen getData andThen requireData) {
+  def onPageLoad(service: Service): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
     implicit request =>
       val EmployerReference(hmrcOfficeNumber, schemeReferenceNumber) = request.employerReference
       request.userAnswers.get(SendYourAppealPage) match {
         case Some(receipt) =>
           val formattedTimestamp = formatTimestamp(receipt.submissionTimestamp)
-              Ok(view(
+              Ok(view(service, 
                 formattedTimestamp,
                 receipt.acknowledgementReference,
                 onwardUrl,

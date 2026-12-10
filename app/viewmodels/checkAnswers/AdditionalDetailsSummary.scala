@@ -17,6 +17,7 @@
 package viewmodels.checkAnswers
 
 import controllers.pas.routes
+import models.Service
 import models.WhyYouAreAppealing.Contractor
 import models.{CheckMode, UserAnswers}
 import pages.pas.{AdditionalDetailsPage, WhyYouAreAppealingPage}
@@ -30,8 +31,8 @@ import viewmodels.implicits.*
 
 object AdditionalDetailsSummary  {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryRowResult] = {
-    val changeRoute = routes.AdditionalDetailsController.onPageLoad(CheckMode)
+  def row(service: Service, answers: UserAnswers)(implicit messages: Messages): Option[SummaryRowResult] = {
+    val changeRoute = routes.AdditionalDetailsController.onPageLoad(service, CheckMode)
 
     answers.get(AdditionalDetailsPage).map { answer =>
       Row(

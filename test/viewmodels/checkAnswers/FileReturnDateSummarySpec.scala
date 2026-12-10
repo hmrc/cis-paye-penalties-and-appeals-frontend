@@ -17,6 +17,7 @@
 package viewmodels.checkAnswers
 
 import base.SpecBase
+import models.Service
 import models.{CheckMode, WhyYouAreAppealing}
 import pages.pas.{FileReturnDatePage, WhyYouAreAppealingPage}
 import play.api.i18n.Messages
@@ -40,7 +41,7 @@ class FileReturnDateSummarySpec extends SpecBase {
           val userAnswers = emptyUserAnswers
             .set(FileReturnDatePage, LocalDate.of(2022, 10, 26)).success.value
 
-          val row = FileReturnDateSummary.row(userAnswers).getOrElse(fail("Failed to get summary list row"))
+          val row = FileReturnDateSummary.row(Service.Cis, userAnswers).getOrElse(fail("Failed to get summary list row"))
 
           val result = row match {
             case Row(r) => r
@@ -50,7 +51,7 @@ class FileReturnDateSummarySpec extends SpecBase {
           result.key.content.asHtml.toString() mustEqual msgs("fileReturnDate.checkYourAnswersLabel")
           result.value.content.asHtml.toString() mustEqual msgs("26 October 2022")
           result.actions.get.items.size mustEqual 1
-          result.actions.get.items.head.href mustEqual controllers.pas.routes.FileReturnDateController.onPageLoad(CheckMode).url
+          result.actions.get.items.head.href mustEqual controllers.pas.routes.FileReturnDateController.onPageLoad(Service.Cis, CheckMode).url
           result.actions.get.items.head.content.asHtml.toString() must include(msgs("site.change"))
           result.actions.get.items.head.visuallyHiddenText.value mustEqual msgs("fileReturnDate.change.hidden")
         }
@@ -70,11 +71,11 @@ class FileReturnDateSummarySpec extends SpecBase {
             val userAnswers = emptyUserAnswers
               .set(WhyYouAreAppealingPage, WhyYouAreAppealing.FiledReturnOnTime).success.value
 
-            val result = FileReturnDateSummary.row(userAnswers).getOrElse(fail("Failed to get summary list row"))
+            val result = FileReturnDateSummary.row(Service.Cis, userAnswers).getOrElse(fail("Failed to get summary list row"))
 
             result match {
               case Missing(call) =>
-                call mustEqual controllers.pas.routes.FileReturnDateController.onPageLoad(CheckMode)
+                call mustEqual controllers.pas.routes.FileReturnDateController.onPageLoad(Service.Cis, CheckMode)
 
               case Row(_) =>
                 fail("Expected Missing but got Row")
@@ -94,7 +95,7 @@ class FileReturnDateSummarySpec extends SpecBase {
             val userAnswers = emptyUserAnswers
               .set(WhyYouAreAppealingPage, WhyYouAreAppealing.IssuesWithComputer).success.value
 
-            FileReturnDateSummary.row(userAnswers) mustBe None
+            FileReturnDateSummary.row(Service.Cis, userAnswers) mustBe None
           }
         }
       }
@@ -107,7 +108,7 @@ class FileReturnDateSummarySpec extends SpecBase {
           running(application) {
             implicit val msgs: Messages = messages(application)
 
-            FileReturnDateSummary.row(emptyUserAnswers) mustBe None
+            FileReturnDateSummary.row(Service.Cis, emptyUserAnswers) mustBe None
           }
         }
       }

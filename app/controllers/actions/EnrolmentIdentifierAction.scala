@@ -18,7 +18,7 @@ package controllers.actions
 
 import config.FrontendAppConfig
 import controllers.routes
-import models.EmployerReference
+import models.{EmployerReference, Service}
 import models.requests.IdentifierRequest
 import play.api.Logging
 import play.api.mvc.Results.*
@@ -44,6 +44,9 @@ abstract class EnrolmentIdentifierAction(
   extends ActionBuilder[IdentifierRequest, AnyContent] with ActionFunction[Request, IdentifierRequest] with AuthorisedFunctions with Logging {
 
   override val authConnector: AuthConnector = connector
+
+  /** The service this action guards, used to send the user back to the right root after sign in. */
+  protected def service: Service
 
   /** The enrolment key this action requires, used in the log message. */
   protected def enrolmentKey: String
@@ -73,7 +76,7 @@ abstract class EnrolmentIdentifierAction(
         Future.successful(Redirect(routes.UnauthorisedController.onPageLoad()))
     } recover {
       case _: NoActiveSession =>
-        Redirect(config.loginUrl, Map("continue" -> Seq(config.loginContinueUrl)))
+        Redirect(config.loginUrl, Map("continue" -> Seq(config.loginContinueUrlFor(service))))
       case _: AuthorisationException =>
         Redirect(routes.UnauthorisedController.onPageLoad())
     }

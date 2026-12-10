@@ -17,6 +17,7 @@
 package controllers.pas
 
 import controllers.actions.*
+import models.Service
 import forms.pas.ExcuseEndDateFormProvider
 import models.WhyYouAreAppealing.{excuseGroup1, excuseGroup3}
 import models.{Mode, WhyYouAreAppealing}
@@ -38,7 +39,7 @@ class ExcuseEndDateController @Inject()(
                                          override val messagesApi: MessagesApi,
                                          sessionRepository: SessionRepository,
                                          navigator: Navigator,
-                                         identify: IdentifierAction,
+                                         identify: IdentifierActionProvider,
                                          getData: DataRetrievalAction,
                                          requireData: DataRequiredAction,
                                          formProvider: ExcuseEndDateFormProvider,
@@ -46,7 +47,7 @@ class ExcuseEndDateController @Inject()(
                                          view: ExcuseEndDateView
                                      )(implicit ec: ExecutionContext) extends FrontendBaseController with I18nSupport {
   
-  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData) {
+  def onPageLoad(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
     implicit request =>
 
       val form: Form[LocalDate] = formProvider()
@@ -58,13 +59,13 @@ class ExcuseEndDateController @Inject()(
           case Some(value) => form.fill(value)
         }
 
-        Ok(view(preparedForm, excuseGroupKey, mode))
+        Ok(view(service, preparedForm, excuseGroupKey, mode))
       }.getOrElse(
-        Redirect(controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(mode))
+        Redirect(controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(service, mode))
       )
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async {
+  def onSubmit(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
     implicit request =>
 
       val form = formProvider()
@@ -72,16 +73,16 @@ class ExcuseEndDateController @Inject()(
       getExcuseGroupKey(request.userAnswers.get(WhyYouAreAppealingPage)).map { excuseGroupKey =>
         form.bindFromRequest().fold(
           formWithErrors =>
-            Future.successful(BadRequest(view(formWithErrors, excuseGroupKey, mode))),
+            Future.successful(BadRequest(view(service, formWithErrors, excuseGroupKey, mode))),
 
           value =>
             for {
               updatedAnswers <- Future.fromTry(request.userAnswers.set(ExcuseEndDatePage, value))
               _ <- sessionRepository.set(updatedAnswers)
-            } yield Redirect(navigator.nextPage(ExcuseEndDatePage, mode, updatedAnswers))
+            } yield Redirect(navigator.nextPage(service, ExcuseEndDatePage, mode, updatedAnswers))
         )
       }.getOrElse(
-        Future.successful(Redirect(controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(mode)))
+        Future.successful(Redirect(controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(service, mode)))
       )
   }
 
