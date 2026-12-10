@@ -25,17 +25,45 @@ class IndexControllerSpec extends SpecBase {
 
   "Index Controller" - {
 
-    "must redirect to appealable penalties page for a GET" in {
+    "must redirect to the CIS appealable penalties page for a GET on the CIS root" in {
 
       val application = applicationBuilder(userAnswers = None).build()
 
       running(application) {
-        val request = FakeRequest(GET, routes.IndexController.onPageLoad().url)
+        val request = FakeRequest(GET, routes.IndexController.onPageLoad(Service.Cis).url)
 
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual controllers.pas.routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url
+      }
+    }
+
+    "must redirect to the PAYE appealable penalties page for a GET on the PAYE root" in {
+
+      val application = applicationBuilder(userAnswers = None).build()
+
+      running(application) {
+        val request = FakeRequest(GET, routes.IndexController.onPageLoad(Service.Paye).url)
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.pas.routes.AppealablePenaltiesController.onPageLoad(Service.Paye, Some(1)).url
+      }
+    }
+
+    "must send the old entry url to the CIS root" in {
+
+      val application = applicationBuilder(userAnswers = None).build()
+
+      running(application) {
+        val request = FakeRequest(GET, routes.IndexController.redirectToCis().url)
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.IndexController.onPageLoad(Service.Cis).url
       }
     }
   }

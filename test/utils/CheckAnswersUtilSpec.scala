@@ -42,7 +42,7 @@ class CheckAnswersUtilSpec extends SpecBase {
     "return the first Missing call when multiple exist" in {
 
       val call1 = controllers.routes.JourneyRecoveryController.onPageLoad()
-      val call2 = controllers.routes.IndexController.onPageLoad()
+      val call2 = controllers.routes.IndexController.redirectToCis()
 
       val rowResults = Seq(
         Missing(call1),

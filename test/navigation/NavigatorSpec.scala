@@ -33,7 +33,7 @@ class NavigatorSpec extends SpecBase {
       "must go from a page that doesn't exist in the route map to Index" in {
 
         case object UnknownPage extends Page
-        navigator.nextPage(Service.Cis, UnknownPage, NormalMode, UserAnswers("id")) mustBe routes.IndexController.onPageLoad()
+        navigator.nextPage(Service.Cis, UnknownPage, NormalMode, UserAnswers("id")) mustBe routes.IndexController.onPageLoad(Service.Cis)
       }
 
       "must go from ExcuseEndDateKnownPage to ExcuseEndDateController" in {

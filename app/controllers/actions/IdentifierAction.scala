@@ -18,7 +18,7 @@ package controllers.actions
 
 import com.google.inject.Inject
 import config.FrontendAppConfig
-import models.EmployerReference
+import models.{EmployerReference, Service}
 import models.requests.IdentifierRequest
 import play.api.mvc.*
 import uk.gov.hmrc.auth.core.*
@@ -36,6 +36,8 @@ class AuthenticatedIdentifierAction @Inject()(
                                              )
                                              (implicit executionContext: ExecutionContext)
   extends EnrolmentIdentifierAction(authConnector, config, parser) with IdentifierAction {
+
+  override protected def service: Service = Service.Cis
 
   override protected def enrolmentKey: String = AuthUtils.CisOrgEnrolmentKey
 

@@ -16,7 +16,7 @@
 
 package controllers
 
-import controllers.actions.IdentifierAction
+import controllers.actions.IdentifierActionProvider
 import models.{Service, UserAnswers}
 
 import javax.inject.Inject
@@ -29,15 +29,20 @@ import scala.concurrent.ExecutionContext
 
 class IndexController @Inject()(
                                  val controllerComponents: MessagesControllerComponents,
-                                 identify: IdentifierAction,
+                                 identify: IdentifierActionProvider,
                                  sessionRepository: SessionRepository
                                )(implicit executionContext: ExecutionContext) extends FrontendBaseController with I18nSupport {
 
-  def onPageLoad(): Action[AnyContent] = identify.async { implicit request =>
+  def onPageLoad(service: Service): Action[AnyContent] = identify(service).async { implicit request =>
     val userAnswers = UserAnswers(request.userId)
 
     sessionRepository.set(userAnswers).map { _ =>
-      Results.Redirect(controllers.pas.routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)))
+      Results.Redirect(controllers.pas.routes.AppealablePenaltiesController.onPageLoad(service, Some(1)))
     }
+  }
+
+  /** The old entry url has no service in it, so it keeps sending users to the CIS root as before. */
+  def redirectToCis(): Action[AnyContent] = Action {
+    Redirect(controllers.routes.IndexController.onPageLoad(Service.Cis))
   }
 }

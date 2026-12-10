@@ -36,7 +36,7 @@ class Navigator @Inject()() {
       _ => controllers.pas.routes.AdditionalDetailsController.onPageLoad(service, NormalMode)
     case AdditionalDetailsPage =>
       _ => controllers.pas.routes.SendYourAppealController.onPageLoad(service)
-    case _ => _ => controllers.routes.IndexController.onPageLoad()
+    case _ => _ => controllers.routes.IndexController.onPageLoad(service)
   }
 
   private def checkRouteMap(service: Service): Page => UserAnswers => Call = {
