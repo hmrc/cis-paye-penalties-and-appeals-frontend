@@ -49,7 +49,7 @@ object WhyYouAreAppealing extends Enumerable.Implicits {
     NoLongerEmployPeople, DataOnReturnIncorrect, SomeoneDied, FilingExpectationIncorrect,
     FiledReturnOnTime, FireFlood, SeriousIllness, IssuesWithComputer, MissedCorrectionEasement,
     NotTrading, Victim, PaidOnTime, NoEmployees, TimeToPayApplies, NoneOfThese,
-    Contractor, NoLongerCis, Unavailable, ViralPandemic
+    Contractor, NoLongerCis, Unavailable, ViralPandemic, Divider
   )
   
   val excuseGroup1: Seq[WhyYouAreAppealing] = Seq(
