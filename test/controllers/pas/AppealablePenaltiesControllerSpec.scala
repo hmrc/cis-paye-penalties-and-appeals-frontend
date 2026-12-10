@@ -39,145 +39,293 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
   "AppealablePenalties Controller" - {
 
-    "must return OK and the correct view for a GET with no returns" in new Fixture {
-      val response = GetAppealablePenaltiesResponse(
-        total = 0,
-        appealablePenalties = List.empty
-      )
+    "when service is CIS" - {
 
-      val viewModel: AppealablePenaltiesViewModel =
-        AppealablePenaltiesViewModel
-          .toViewModel(Service.Cis, response, 1, cisOrgUrl)(messages(application)).value
+      "must return OK and the correct view for a GET with no returns" in new Fixture {
+        val response = GetAppealablePenaltiesResponse(
+          total = 0,
+          appealablePenalties = List.empty
+        )
 
-      when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
-        .thenReturn(Future.successful(response))
+        val viewModel: AppealablePenaltiesViewModel =
+          AppealablePenaltiesViewModel
+            .toViewModel(Service.Cis, response, 1, cisOrgUrl)(messages(application)).value
 
-      running(application) {
-        val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url)
-        val result = route(application, request).value
-        val view = application.injector.instanceOf[AppealablePenaltiesView]
+        when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(response))
 
-        status(result) mustEqual OK
-        contentAsString(result) mustEqual view(Service.Cis, viewModel)(request, messages(application)).toString
-        verify(mockService, times(1)).getCisAppealablePenalties(any())(any[HeaderCarrier])
+        running(application) {
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url)
+          val result = route(application, request).value
+          val view = application.injector.instanceOf[AppealablePenaltiesView]
+
+          status(result) mustEqual OK
+          contentAsString(result) mustEqual view(Service.Cis, viewModel)(request, messages(application)).toString
+          verify(mockService, times(1)).getCisAppealablePenalties(any())(any[HeaderCarrier])
+        }
+      }
+
+      "must return OK and the correct view for a GET with single page returns" in new Fixture {
+        val numOfRows = 7
+
+        val response = GetAppealablePenaltiesResponse(
+          total = numOfRows,
+          appealablePenalties = generateRows(numOfRows)
+        )
+
+        val viewModel: AppealablePenaltiesViewModel =
+          AppealablePenaltiesViewModel
+            .toViewModel(Service.Cis, response, 1, cisOrgUrl)(messages(application)).value
+
+        when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(response))
+
+        running(application) {
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url)
+          val result = route(application, request).value
+          val view = application.injector.instanceOf[AppealablePenaltiesView]
+
+          status(result) mustEqual OK
+          contentAsString(result) mustEqual view(Service.Cis, viewModel)(request, messages(application)).toString
+          verify(mockService, times(1)).getCisAppealablePenalties(any())(any[HeaderCarrier])
+        }
+      }
+
+      "must return OK and the correct view for a GET with multiple page returns (page 1)" in new Fixture {
+        val numOfRows = 23
+
+        val response = GetAppealablePenaltiesResponse(
+          total = numOfRows,
+          appealablePenalties = generateRows(10)
+        )
+
+        val viewModel: AppealablePenaltiesViewModel =
+          AppealablePenaltiesViewModel
+            .toViewModel(Service.Cis, response, 1, cisOrgUrl)(messages(application)).value
+
+        when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(response))
+
+        running(application) {
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url)
+          val result = route(application, request).value
+          val view = application.injector.instanceOf[AppealablePenaltiesView]
+
+          status(result) mustEqual OK
+          contentAsString(result) mustEqual view(Service.Cis, viewModel)(request, messages(application)).toString
+          verify(mockService, times(1)).getCisAppealablePenalties(any())(any[HeaderCarrier])
+        }
+      }
+
+      "must return OK and the correct view for a GET with multiple page returns (page 2)" in new Fixture {
+        val numOfRows = 23
+
+        val response = GetAppealablePenaltiesResponse(
+          total = numOfRows,
+          appealablePenalties = generateRows(10)
+        )
+
+        val viewModel: AppealablePenaltiesViewModel =
+          AppealablePenaltiesViewModel
+            .toViewModel(Service.Cis, response, 2, cisOrgUrl)(messages(application)).value
+
+        when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(response))
+
+        running(application) {
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(2)).url)
+          val result = route(application, request).value
+          val view = application.injector.instanceOf[AppealablePenaltiesView]
+
+          status(result) mustEqual OK
+          contentAsString(result) mustEqual view(Service.Cis, viewModel)(request, messages(application)).toString
+          verify(mockService, times(1)).getCisAppealablePenalties(any())(any[HeaderCarrier])
+        }
+      }
+
+      "must redirect to page 1 when pagination index is out of scope" in new Fixture {
+        val invalidPageIndex = 999
+        val numOfRows = 12
+
+        val response = GetAppealablePenaltiesResponse(
+          total = numOfRows,
+          appealablePenalties = generateRows(10)
+        )
+
+        val viewModel: AppealablePenaltiesViewModel =
+          AppealablePenaltiesViewModel
+            .toViewModel(Service.Cis, response, 1, cisOrgUrl)(messages(application)).value
+
+        when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(response))
+
+        running(application) {
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(invalidPageIndex)).url)
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url
+          verify(mockService, times(1)).getCisAppealablePenalties(any())(any[HeaderCarrier])
+        }
+      }
+
+      "must redirect to JourneyRecovery when service returns an error" in new Fixture {
+        when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
+          .thenReturn(Future.failed(new RuntimeException("boom")))
+
+        running(application) {
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url)
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+          verify(mockService, times(1)).getCisAppealablePenalties(any())(any[HeaderCarrier])
+        }
       }
     }
 
-    "must return OK and the correct view for a GET with single page returns" in new Fixture {
-      val numOfRows = 7
+    "when service is PAYE" - {
 
-      val response = GetAppealablePenaltiesResponse(
-        total = numOfRows,
-        appealablePenalties = generateRows(numOfRows)
-      )
+      "must return OK and the correct view for a GET with no returns" in new Fixture {
+        val response = GetAppealablePenaltiesResponse(
+          total = 0,
+          appealablePenalties = List.empty
+        )
 
-      val viewModel: AppealablePenaltiesViewModel =
-        AppealablePenaltiesViewModel
-          .toViewModel(Service.Cis, response, 1, cisOrgUrl)(messages(application)).value
+        val viewModel: AppealablePenaltiesViewModel =
+          AppealablePenaltiesViewModel
+            .toViewModel(Service.Paye, response, 1, "#")(messages(application)).value
 
-      when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
-        .thenReturn(Future.successful(response))
+        when(mockService.getPayeAppealablePenalties(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(response))
 
-      running(application) {
-        val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url)
-        val result = route(application, request).value
-        val view = application.injector.instanceOf[AppealablePenaltiesView]
+        running(application) {
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Paye, Some(1)).url)
+          val result = route(application, request).value
+          val view = application.injector.instanceOf[AppealablePenaltiesView]
 
-        status(result) mustEqual OK
-        contentAsString(result) mustEqual view(Service.Cis, viewModel)(request, messages(application)).toString
-        verify(mockService, times(1)).getCisAppealablePenalties(any())(any[HeaderCarrier])
+          status(result) mustEqual OK
+          contentAsString(result) mustEqual view(Service.Paye, viewModel)(request, messages(application)).toString
+          verify(mockService, times(1)).getPayeAppealablePenalties(any())(any[HeaderCarrier])
+        }
       }
-    }
 
-    "must return OK and the correct view for a GET with multiple page returns (page 1)" in new Fixture {
-      val numOfRows = 23
+      "must return OK and the correct view for a GET with single page returns" in new Fixture {
+        val numOfRows = 7
 
-      val response = GetAppealablePenaltiesResponse(
-        total = numOfRows,
-        appealablePenalties = generateRows(10)
-      )
+        val response = GetAppealablePenaltiesResponse(
+          total = numOfRows,
+          appealablePenalties = generateRows(numOfRows)
+        )
 
-      val viewModel: AppealablePenaltiesViewModel =
-        AppealablePenaltiesViewModel
-          .toViewModel(Service.Cis, response, 1, cisOrgUrl)(messages(application)).value
+        val viewModel: AppealablePenaltiesViewModel =
+          AppealablePenaltiesViewModel
+            .toViewModel(Service.Paye, response, 1, "#")(messages(application)).value
 
-      when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
-        .thenReturn(Future.successful(response))
+        when(mockService.getPayeAppealablePenalties(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(response))
 
-      running(application) {
-        val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url)
-        val result = route(application, request).value
-        val view = application.injector.instanceOf[AppealablePenaltiesView]
+        running(application) {
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Paye, Some(1)).url)
+          val result = route(application, request).value
+          val view = application.injector.instanceOf[AppealablePenaltiesView]
 
-        status(result) mustEqual OK
-        contentAsString(result) mustEqual view(Service.Cis, viewModel)(request, messages(application)).toString
-        verify(mockService, times(1)).getCisAppealablePenalties(any())(any[HeaderCarrier])
+          status(result) mustEqual OK
+          contentAsString(result) mustEqual view(Service.Paye, viewModel)(request, messages(application)).toString
+          verify(mockService, times(1)).getPayeAppealablePenalties(any())(any[HeaderCarrier])
+        }
       }
-    }
 
-    "must return OK and the correct view for a GET with multiple page returns (page 2)" in new Fixture {
-      val numOfRows = 23
+      "must return OK and the correct view for a GET with multiple page returns (page 1)" in new Fixture {
+        val numOfRows = 23
 
-      val response = GetAppealablePenaltiesResponse(
-        total = numOfRows,
-        appealablePenalties = generateRows(10)
-      )
+        val response = GetAppealablePenaltiesResponse(
+          total = numOfRows,
+          appealablePenalties = generateRows(10)
+        )
 
-      val viewModel: AppealablePenaltiesViewModel =
-        AppealablePenaltiesViewModel
-          .toViewModel(Service.Cis, response, 2, cisOrgUrl)(messages(application)).value
+        val viewModel: AppealablePenaltiesViewModel =
+          AppealablePenaltiesViewModel
+            .toViewModel(Service.Paye, response, 1, "#")(messages(application)).value
 
-      when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
-        .thenReturn(Future.successful(response))
+        when(mockService.getPayeAppealablePenalties(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(response))
 
-      running(application) {
-        val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(2)).url)
-        val result = route(application, request).value
-        val view = application.injector.instanceOf[AppealablePenaltiesView]
+        running(application) {
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Paye, Some(1)).url)
+          val result = route(application, request).value
+          val view = application.injector.instanceOf[AppealablePenaltiesView]
 
-        status(result) mustEqual OK
-        contentAsString(result) mustEqual view(Service.Cis, viewModel)(request, messages(application)).toString
-        verify(mockService, times(1)).getCisAppealablePenalties(any())(any[HeaderCarrier])
+          status(result) mustEqual OK
+          contentAsString(result) mustEqual view(Service.Paye, viewModel)(request, messages(application)).toString
+          verify(mockService, times(1)).getPayeAppealablePenalties(any())(any[HeaderCarrier])
+        }
       }
-    }
 
-    "must redirect to page 1 when pagination index is out of scope" in new Fixture {
-      val invalidPageIndex = 999
-      val numOfRows = 12
+      "must return OK and the correct view for a GET with multiple page returns (page 2)" in new Fixture {
+        val numOfRows = 23
 
-      val response = GetAppealablePenaltiesResponse(
-        total = numOfRows,
-        appealablePenalties = generateRows(10)
-      )
+        val response = GetAppealablePenaltiesResponse(
+          total = numOfRows,
+          appealablePenalties = generateRows(10)
+        )
 
-      val viewModel: AppealablePenaltiesViewModel =
-        AppealablePenaltiesViewModel
-          .toViewModel(Service.Cis, response, 1, cisOrgUrl)(messages(application)).value
+        val viewModel: AppealablePenaltiesViewModel =
+          AppealablePenaltiesViewModel
+            .toViewModel(Service.Paye, response, 2, "#")(messages(application)).value
 
-      when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
-        .thenReturn(Future.successful(response))
+        when(mockService.getPayeAppealablePenalties(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(response))
 
-      running(application) {
-        val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(invalidPageIndex)).url)
-        val result = route(application, request).value
+        running(application) {
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Paye, Some(2)).url)
+          val result = route(application, request).value
+          val view = application.injector.instanceOf[AppealablePenaltiesView]
 
-        status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url
-        verify(mockService, times(1)).getCisAppealablePenalties(any())(any[HeaderCarrier])
+          status(result) mustEqual OK
+          contentAsString(result) mustEqual view(Service.Paye, viewModel)(request, messages(application)).toString
+          verify(mockService, times(1)).getPayeAppealablePenalties(any())(any[HeaderCarrier])
+        }
       }
-    }
 
-    "must redirect to JourneyRecovery when service returns an error" in new Fixture {
-      when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
-        .thenReturn(Future.failed(new RuntimeException("boom")))
+      "must redirect to page 1 when pagination index is out of scope" in new Fixture {
+        val invalidPageIndex = 999
+        val numOfRows = 12
 
-      running(application) {
-        val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url)
-        val result = route(application, request).value
+        val response = GetAppealablePenaltiesResponse(
+          total = numOfRows,
+          appealablePenalties = generateRows(10)
+        )
 
-        status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
-        verify(mockService, times(1)).getCisAppealablePenalties(any())(any[HeaderCarrier])
+        val viewModel: AppealablePenaltiesViewModel =
+          AppealablePenaltiesViewModel
+            .toViewModel(Service.Paye, response, 1, "#")(messages(application)).value
+
+        when(mockService.getPayeAppealablePenalties(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(response))
+
+        running(application) {
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Paye, Some(invalidPageIndex)).url)
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual routes.AppealablePenaltiesController.onPageLoad(Service.Paye, Some(1)).url
+          verify(mockService, times(1)).getPayeAppealablePenalties(any())(any[HeaderCarrier])
+        }
+      }
+
+      "must redirect to JourneyRecovery when service returns an error" in new Fixture {
+        when(mockService.getPayeAppealablePenalties(any())(any[HeaderCarrier]))
+          .thenReturn(Future.failed(new RuntimeException("boom")))
+
+        running(application) {
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Paye, Some(1)).url)
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+          verify(mockService, times(1)).getPayeAppealablePenalties(any())(any[HeaderCarrier])
+        }
       }
     }
   }

@@ -39,6 +39,8 @@ object PenaltyDetailsViewModel {
       case "CIS4" => messages("appealablePenalties.penalty.cis4")
       case "CIS5" => messages("appealablePenalties.penalty.cis5")
       case "CIS6" => messages("appealablePenalties.penalty.cis6")
+      case "F"    => messages("appealablePenalties.penalty.filing")
+      case "P"    => messages("appealablePenalties.penalty.payment")
       case other => throw new IllegalStateException(s"[PenaltyDetailsViewModel][from] Invalid penaltyType: $other")
     }
 

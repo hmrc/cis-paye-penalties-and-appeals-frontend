@@ -53,6 +53,9 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
   val manageCisAccountOrgUrl: String = s"$cisManageServiceBaseUrl/construction-industry-scheme/management/org/manage-construction-industry-scheme-account"
   
   val reasonableExcusesUrl: String = configuration.get[String]("urls.reasonableExcuses")
+  val latePaymentPenaltiesGuidanceUrl: String = configuration.get[String]("urls.latePaymentPenaltiesGuidance")
+  val lateFilingPenaltiesGuidanceUrl: String = configuration.get[String]("urls.lateFilingPenaltiesGuidance")
+  
   val languageTranslationEnabled: Boolean =
     configuration.get[Boolean]("features.welsh-translation")
 

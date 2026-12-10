@@ -17,14 +17,15 @@
 package controllers.pas
 
 import config.FrontendAppConfig
-import models.Service
+import models.{EmployerReference, GetAppealablePenaltiesRequest, GetAppealablePenaltiesResponse, Service}
 import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierActionProvider}
 import controllers.routes.JourneyRecoveryController
-import models.{EmployerReference, GetAppealablePenaltiesRequest}
+import models.Service.{Cis, Paye}
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.CisPayePasService
+import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import viewmodels.appealablePenalties.AppealablePenaltiesViewModel
 import views.html.pas.AppealablePenaltiesView
@@ -43,9 +44,6 @@ class AppealablePenaltiesController @Inject()(
                                              view: AppealablePenaltiesView
                                            )(implicit ec: ExecutionContext, appConfig: FrontendAppConfig) extends FrontendBaseController with I18nSupport with Logging {
 
-  // TODO: only added CIS org route. Once authentication is set up route will depend on if the user is from CIS/PAYE and if they are a contractor or agent
-  private val onwardUrl = appConfig.manageCisAccountOrgUrl
-
   private val rowsPerPage = 10
 
   def onPageLoad(service: Service, page: Option[Int]): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async { implicit request =>
@@ -53,11 +51,10 @@ class AppealablePenaltiesController @Inject()(
     val (startRow, endRow) = getRowNumbers(currentPage)
     val EmployerReference(hmrcOfficeNumber, schemeReferenceNumber) = request.employerReference
 
-    val req = GetAppealablePenaltiesRequest(hmrcOfficeNumber, schemeReferenceNumber, startRow, endRow)
-        
-    cisPayePasService.getCisAppealablePenalties(req)
-      .map { response =>
-        AppealablePenaltiesViewModel.toViewModel(service, response, currentPage, onwardUrl) match {
+    val getAppealablePenaltiesRequest = GetAppealablePenaltiesRequest(hmrcOfficeNumber, schemeReferenceNumber, startRow, endRow)
+
+    getAppealablePenalties(getAppealablePenaltiesRequest, service).map { response =>
+        AppealablePenaltiesViewModel.toViewModel(service, response, currentPage, getOnwardUrl(service)) match {
           case Some(viewModel) => Ok(view(service, viewModel))
           case None            => Redirect(controllers.pas.routes.AppealablePenaltiesController.onPageLoad(service, Some(1)))
         }
@@ -72,5 +69,19 @@ class AppealablePenaltiesController @Inject()(
     val startRow = if (currentPage == 1) 0 else ((currentPage - 1) * rowsPerPage) + 1
     val endRow = currentPage * rowsPerPage
     (startRow, endRow)
+    
+  // TODO: Once authentication is set up route will depend on if the user is from CIS/PAYE and if they are a contractor or agent
+  private def getOnwardUrl(service: Service): String =
+    service match {
+      case Cis => appConfig.manageCisAccountOrgUrl
+      case Paye => "#" // TODO: Update to Manage PAYE link once confirmed
+    }
+
+  private def getAppealablePenalties(request: GetAppealablePenaltiesRequest, service: Service)
+                                    (implicit headerCarrier: HeaderCarrier): Future[GetAppealablePenaltiesResponse] =
+    service match {
+      case Cis => cisPayePasService.getCisAppealablePenalties(request)
+      case Paye => cisPayePasService.getPayeAppealablePenalties(request)
+    }
 
 }

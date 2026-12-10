@@ -46,16 +46,22 @@ signedOut.guidance = We did not save your answers.
 unauthorised.title = You can’t access this service with this account
 unauthorised.heading = You can’t access this service with this account
 
-appealablePenalties.title                     = Appealable penalties
+appealablePenalties.title                     = Penalties you can appeal
+appealablePenalties.title.zeroPenalties       = There are no penalties to appeal
 appealablePenalties.heading.zeroPenalties     = There are no penalties to appeal
 appealablePenalties.heading.onePenalty        = There is one penalty you can appeal
 appealablePenalties.heading.multiplePenalties = There are {0} penalties you can appeal
 appealablePenalties.zeroPenalties.link.prefix = You can check the progress of any appeal received by HMRC in
 appealablePenalties.zeroPenalties.link.text   = Notices and statements
 appealablePenalties.nonZeroPenalties.p1       = To appeal a penalty, select the Penalty ID. You can only appeal one penalty at a time.
+appealablePenalties.paye.details.summary      = Penalty types
+appealablePenalties.paye.details.p1           = There are 2 types of penalties for PAYE:
+appealablePenalties.paye.details.link1        = Read the guidance on late payment penalties (opens in new tab)
+appealablePenalties.paye.details.link2        = Read the guidance on late filing penalties (opens in new tab)
 appealablePenalties.paginationInfo            = Showing <b>{0}</b> to <b>{1}</b> of <b>{2}</b> records
 appealablePenalties.link.prefix               = Back to
-appealablePenalties.link.text                 = Manage Construction Industry Scheme account
+appealablePenalties.link.text.Cis             = Manage Construction Industry Scheme account
+appealablePenalties.link.text.Paye            = Manage Pay As You Earn (PAYE) account
 
 penaltyDetails.penaltyId             = Penalty ID
 penaltyDetails.penaltyType           = Penalty type
@@ -67,6 +73,8 @@ appealablePenalties.penalty.cis3 = Fixed penalty 1
 appealablePenalties.penalty.cis4 = Fixed penalty 2
 appealablePenalties.penalty.cis5 = Tax geared penalty 1
 appealablePenalties.penalty.cis6 = Tax geared penalty 2
+appealablePenalties.penalty.filing = Late filing penalty
+appealablePenalties.penalty.payment = Late payment penalty
 
 beforeYouStart.title = Before you start
 beforeYouStart.heading = Before you start
