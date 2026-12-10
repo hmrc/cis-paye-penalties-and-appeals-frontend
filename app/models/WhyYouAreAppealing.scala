@@ -24,21 +24,32 @@ sealed trait WhyYouAreAppealing
 
 object WhyYouAreAppealing extends Enumerable.Implicits {
 
-  case object Unavailable extends WithName("21") with WhyYouAreAppealing
-  case object Contractor extends WithName("18") with WhyYouAreAppealing
-  case object NoLongerCis extends WithName("20") with WhyYouAreAppealing
+  case object NoLongerEmployPeople extends WithName("1") with WhyYouAreAppealing
+  case object DataOnReturnIncorrect extends WithName("2") with WhyYouAreAppealing
+  case object SomeoneDied extends WithName("3") with WhyYouAreAppealing
+  case object FilingExpectationIncorrect extends WithName("4") with WhyYouAreAppealing
   case object FiledReturnOnTime extends WithName("5") with WhyYouAreAppealing
+  case object FireFlood extends WithName("6") with WhyYouAreAppealing
   case object SeriousIllness extends WithName("7") with WhyYouAreAppealing
   case object IssuesWithComputer extends WithName("8") with WhyYouAreAppealing
+  case object MissedCorrectionEasement extends WithName("9") with WhyYouAreAppealing
+  case object NotTrading extends WithName("10") with WhyYouAreAppealing
   case object Victim extends WithName("13") with WhyYouAreAppealing
-  case object SomeoneDied extends WithName("3") with WhyYouAreAppealing
-  case object FireFlood extends WithName("6") with WhyYouAreAppealing
-  case object Divider extends WithName("divider") with WhyYouAreAppealing
+  case object PaidOnTime extends WithName("14") with WhyYouAreAppealing
+  case object NoEmployees extends WithName("15") with WhyYouAreAppealing
+  case object TimeToPayApplies extends WithName("16") with WhyYouAreAppealing
   case object NoneOfThese extends WithName("17") with WhyYouAreAppealing
+  case object Contractor extends WithName("18") with WhyYouAreAppealing
+  case object NoLongerCis extends WithName("20") with WhyYouAreAppealing
+  case object Unavailable extends WithName("21") with WhyYouAreAppealing
+  case object ViralPandemic extends WithName("24") with WhyYouAreAppealing
+  case object Divider extends WithName("divider") with WhyYouAreAppealing
 
   val values: Seq[WhyYouAreAppealing] = Seq(
-    Unavailable, Contractor, NoLongerCis, FiledReturnOnTime, SeriousIllness, IssuesWithComputer,
-    Victim, SomeoneDied, FireFlood, Divider, NoneOfThese
+    NoLongerEmployPeople, DataOnReturnIncorrect, SomeoneDied, FilingExpectationIncorrect,
+    FiledReturnOnTime, FireFlood, SeriousIllness, IssuesWithComputer, MissedCorrectionEasement,
+    NotTrading, Victim, PaidOnTime, NoEmployees, TimeToPayApplies, NoneOfThese,
+    Contractor, NoLongerCis, Unavailable, ViralPandemic, Divider
   )
   
   val excuseGroup1: Seq[WhyYouAreAppealing] = Seq(
@@ -49,7 +60,18 @@ object WhyYouAreAppealing extends Enumerable.Implicits {
   val excuseGroup6: Seq[WhyYouAreAppealing] = Seq(FiledReturnOnTime)
   val excuseGroup7: Seq[WhyYouAreAppealing] = Seq(Contractor)
 
-  def options(implicit messages: Messages): Seq[RadioItem] = values.zipWithIndex.map {
+  private val lookupMap: Map[String, WhyYouAreAppealing] =
+    values.map(v => v.toString -> v).toMap
+
+  def fromConfigCode(codes: Seq[String]): Seq[WhyYouAreAppealing] = {
+    val orderedReasons = codes
+      .filterNot(_ == NoneOfThese.toString)
+      .flatMap(lookupMap.get)
+    
+    orderedReasons ++ Seq(Divider, NoneOfThese)
+  }
+  
+  def options(reasons: Seq[WhyYouAreAppealing])(implicit messages: Messages): Seq[RadioItem] = reasons.zipWithIndex.map {
     case (Divider, index) =>
       RadioItem(
         content = Text(messages("site.or")),

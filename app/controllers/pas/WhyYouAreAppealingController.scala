@@ -16,10 +16,11 @@
 
 package controllers.pas
 
+import config.FrontendAppConfig
 import controllers.actions.*
 import models.Service
 import forms.pas.WhyYouAreAppealingFormProvider
-import models.Mode
+import models.{Mode, WhyYouAreAppealing}
 import pages.pas.*
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -40,9 +41,12 @@ class WhyYouAreAppealingController @Inject()(
                                        formProvider: WhyYouAreAppealingFormProvider,
                                        val controllerComponents: MessagesControllerComponents,
                                        view: WhyYouAreAppealingView
-                                     )(implicit ec: ExecutionContext) extends FrontendBaseController with I18nSupport {
+                                     )(implicit ec: ExecutionContext, appConfig: FrontendAppConfig) extends FrontendBaseController with I18nSupport {
 
   val form = formProvider()
+
+  // TODO: DTR-10272: get correct appeal reasons based on service (& penalty type if PAYE)
+  val reasons: Seq[WhyYouAreAppealing] = appConfig.cisReasons
 
   def onPageLoad(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
     implicit request =>
@@ -52,7 +56,7 @@ class WhyYouAreAppealingController @Inject()(
         case Some(value) => form.fill(value)
       }
 
-      Ok(view(service, preparedForm, mode))
+      Ok(view(service, preparedForm, reasons, mode))
   }
 
   def onSubmit(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
@@ -60,7 +64,7 @@ class WhyYouAreAppealingController @Inject()(
 
       form.bindFromRequest().fold(
         formWithErrors =>
-          Future.successful(BadRequest(view(service, formWithErrors, mode))),
+          Future.successful(BadRequest(view(service, formWithErrors, reasons, mode))),
 
         value =>
           for {

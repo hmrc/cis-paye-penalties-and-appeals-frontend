@@ -17,6 +17,7 @@
 package config
 
 import com.google.inject.{Inject, Singleton}
+import models.WhyYouAreAppealing
 import play.api.Configuration
 import play.api.i18n.Lang
 import play.api.mvc.RequestHeader
@@ -64,6 +65,19 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
   def cisOrgGenericNoticesUrl(taxOfficeNumber: String, taxOfficeReference: String): String =
     s"$noticeViewerBaseUrl${cisOrgGenericNoticesPath.replace("{taxOfficeNumber}", taxOfficeNumber).replace("{taxOfficeReference}", taxOfficeReference)}"
 
+  private def getReasons(key: String): Seq[WhyYouAreAppealing] = {
+    val codes = configuration.get[String](key)
+      .split(",")
+      .map(_.trim)
+      .filter(_.nonEmpty)
+      .toSeq
+
+    WhyYouAreAppealing.fromConfigCode(codes)
+  }
+
+  val cisReasons: Seq[WhyYouAreAppealing] = getReasons("pas.cis.late_filing_reason_codes")
+  val payeFilingReasons: Seq[WhyYouAreAppealing] = getReasons("pas.paye.filing_appeal_reason_codes")
+  val payePaymentReasons: Seq[WhyYouAreAppealing] = getReasons("pas.paye.payment_appeal_reason_codes")
 
   val timeout: Int   = configuration.get[Int]("timeout-dialog.timeout")
   val countdown: Int = configuration.get[Int]("timeout-dialog.countdown")

@@ -25,7 +25,12 @@
     govukButton: GovukButton,
         caption: Caption
 )
-@(service: Service, form: Form[_], mode: Mode)(implicit request: Request[_], messages: Messages)
+@(
+  service: Service,
+  form: Form[_],
+  reasons: Seq[WhyYouAreAppealing],
+  mode: Mode
+)(implicit request: Request[_], messages: Messages)
 
 @layout(pageTitle = title(form, messages("whyYouAreAppealing.title"))) {
 
@@ -41,7 +46,7 @@
             RadiosViewModel(
                 field  = form("value"),
                 legend = LegendViewModel(messages("whyYouAreAppealing.heading")).asPageHeading(size = Large),
-                items  = WhyYouAreAppealing.options
+                items  = WhyYouAreAppealing.options(reasons)
             ).withHint(HintViewModel(messages("whyYouAreAppealing.title.caption")))
         )
 
