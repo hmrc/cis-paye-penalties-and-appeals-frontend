@@ -123,6 +123,22 @@ class AppealablePenaltiesViewModelSpec extends AnyWordSpec with Matchers {
       }
     }
 
+    "transform a GetAppealablePenaltyResponse into a formatted display row with a shortened date format" in new Fixture {
+      val responseRow: GetAppealablePenaltyItem =
+        GetAppealablePenaltyItem(
+          penaltyId = 1L,
+          issueDate = LocalDate.of(2026, 1, 1),
+          taxPeriodEndDate = LocalDate.of(2026, 4, 1),
+          penaltyType = "CIS3",
+          penaltyAmount = BigDecimal(1000.87)
+        )
+
+      val result: AppealablePenaltiesDisplayRow = AppealablePenaltiesDisplayRow.fromRow(Service.Cis, responseRow, true)
+
+      result.penaltyDetails.issueDate mustBe "1 Jan 2026"
+      result.penaltyDetails.taxPeriodEndDate mustBe "1 Apr 2026"
+    }
+
     "throw IllegalStateException when typeOfPenalty is invalid" in new Fixture {
       val emptyRow = GetAppealablePenaltyItem(
         penaltyId = 1L,
