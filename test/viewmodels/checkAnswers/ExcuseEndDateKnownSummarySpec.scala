@@ -17,6 +17,7 @@
 package viewmodels.checkAnswers
 
 import base.SpecBase
+import models.Service
 import models.{CheckMode, WhyYouAreAppealing}
 import pages.pas.{ExcuseEndDateKnownPage, WhyYouAreAppealingPage}
 import play.api.i18n.Messages
@@ -38,7 +39,7 @@ class ExcuseEndDateKnownSummarySpec extends SpecBase {
         running(application) {
           implicit val msgs: Messages = messages(application)
 
-          val row = ExcuseEndDateKnownSummary.row(userAnswers).getOrElse(fail("Failed to get summary list row"))
+          val row = ExcuseEndDateKnownSummary.row(Service.Cis, userAnswers).getOrElse(fail("Failed to get summary list row"))
 
           val result = row match {
             case Row(r) => r
@@ -51,7 +52,7 @@ class ExcuseEndDateKnownSummarySpec extends SpecBase {
           contentString mustEqual msgs("site.yes")
 
           result.actions.get.items.size mustEqual 1
-          result.actions.get.items.head.href mustEqual controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(CheckMode).url
+          result.actions.get.items.head.href mustEqual controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(Service.Cis, CheckMode).url
           result.actions.get.items.head.content.asHtml.toString() must include(msgs("site.change"))
           result.actions.get.items.head.visuallyHiddenText.value mustEqual msgs("excuseEndDateKnown.change.hidden")
         }
@@ -66,7 +67,7 @@ class ExcuseEndDateKnownSummarySpec extends SpecBase {
         running(application) {
           implicit val msgs: Messages = messages(application)
 
-          val row = ExcuseEndDateKnownSummary.row(userAnswers).getOrElse(fail("Failed to get summary list row"))
+          val row = ExcuseEndDateKnownSummary.row(Service.Cis, userAnswers).getOrElse(fail("Failed to get summary list row"))
 
           val result = row match {
             case Row(r) => r
@@ -79,7 +80,7 @@ class ExcuseEndDateKnownSummarySpec extends SpecBase {
           contentString mustEqual msgs("site.no")
 
           result.actions.get.items.size mustEqual 1
-          result.actions.get.items.head.href mustEqual controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(CheckMode).url
+          result.actions.get.items.head.href mustEqual controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(Service.Cis, CheckMode).url
           result.actions.get.items.head.content.asHtml.toString() must include(msgs("site.change"))
           result.actions.get.items.head.visuallyHiddenText.value mustEqual msgs("excuseEndDateKnown.change.hidden")
         }
@@ -99,11 +100,11 @@ class ExcuseEndDateKnownSummarySpec extends SpecBase {
           running(application) {
             implicit val msgs: Messages = messages(application)
 
-            val result = ExcuseEndDateKnownSummary.row(userAnswers).getOrElse(fail("Failed to get summary list row"))
+            val result = ExcuseEndDateKnownSummary.row(Service.Cis, userAnswers).getOrElse(fail("Failed to get summary list row"))
 
             result match {
               case Missing(call) =>
-                call mustEqual controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(CheckMode)
+                call mustEqual controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(Service.Cis, CheckMode)
 
               case Row(_) =>
                 fail("Expected Missing but got Row")
@@ -123,7 +124,7 @@ class ExcuseEndDateKnownSummarySpec extends SpecBase {
             val userAnswers = emptyUserAnswers
               .set(WhyYouAreAppealingPage, WhyYouAreAppealing.Contractor).success.value
 
-            ExcuseEndDateKnownSummary.row(userAnswers) mustBe None
+            ExcuseEndDateKnownSummary.row(Service.Cis, userAnswers) mustBe None
           }
         }
       }
@@ -136,7 +137,7 @@ class ExcuseEndDateKnownSummarySpec extends SpecBase {
           running(application) {
             implicit val msgs: Messages = messages(application)
 
-            ExcuseEndDateKnownSummary.row(emptyUserAnswers) mustBe None
+            ExcuseEndDateKnownSummary.row(Service.Cis, emptyUserAnswers) mustBe None
           }
         }
       }

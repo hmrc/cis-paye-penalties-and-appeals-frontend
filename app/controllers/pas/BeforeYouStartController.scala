@@ -17,6 +17,7 @@
 package controllers.pas
 
 import controllers.actions.*
+import models.Service
 import models.UserAnswers
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -29,7 +30,7 @@ import scala.concurrent.ExecutionContext
 
 class BeforeYouStartController @Inject()(
                                        override val messagesApi: MessagesApi,
-                                       identify: IdentifierAction,
+                                       identify: IdentifierActionProvider,
                                        getData: DataRetrievalAction,
                                        requireData: DataRequiredAction,
                                        val controllerComponents: MessagesControllerComponents,
@@ -37,12 +38,12 @@ class BeforeYouStartController @Inject()(
                                        view: BeforeYouStartView
                                      )(implicit executionContext: ExecutionContext) extends FrontendBaseController with I18nSupport {
 
-  def onPageLoad(penaltyId: Long): Action[AnyContent] = (identify andThen getData andThen requireData).async {
+  def onPageLoad(service: Service, penaltyId: Long): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
     implicit request =>
       for {
         updated <- sessionRepository.set(request.userAnswers.copy(penaltyId = Some(penaltyId)))
       } yield {
-        Ok(view("Client name"))
+        Ok(view(service, "Client name"))
       }
   }
 }

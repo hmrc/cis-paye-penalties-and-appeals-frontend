@@ -17,6 +17,7 @@
 package controllers.pas
 
 import base.SpecBase
+import models.Service
 import config.FrontendAppConfig
 import models.{SubmitAppealResponse, UserAnswers}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
@@ -40,7 +41,7 @@ class AppealConfirmationControllerSpec extends SpecBase {
   "AppealConfirmation Controller" - {
 
     "must return OK and the correct view for a GET" in new Fixture {
-      when(mockSummaryBuilder.build(eqTo(true))(any(), any(), any()))
+      when(mockSummaryBuilder.build(any(), eqTo(true))(any(), any(), any()))
         .thenReturn(Future.successful(Right(expectedSummaries)))
 
       val application: Application = app()
@@ -52,7 +53,7 @@ class AppealConfirmationControllerSpec extends SpecBase {
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(
+        contentAsString(result) mustEqual view(Service.Cis, 
           expectedSummaries.penaltyDetailsSummaryList,
           expectedSummaries.answersSummaryList,
           expectedTimeAndDate,
@@ -60,7 +61,7 @@ class AppealConfirmationControllerSpec extends SpecBase {
           appConfig.manageCisAccountOrgUrl
         )(request, messages(application)).toString
 
-        verify(mockSummaryBuilder, times(1)).build(eqTo(true))(any(), any(), any())
+        verify(mockSummaryBuilder, times(1)).build(any(), eqTo(true))(any(), any(), any())
       }
     }
 
@@ -68,7 +69,7 @@ class AppealConfirmationControllerSpec extends SpecBase {
       val application: Application = app()
 
       running(application) {
-        when(mockSummaryBuilder.build(eqTo(true))(any(), any(), any()))
+        when(mockSummaryBuilder.build(any(), eqTo(true))(any(), any(), any()))
           .thenReturn(Future.successful(Left(Redirect(controllers.routes.JourneyRecoveryController.onPageLoad().url))))
 
         val request = FakeRequest(GET, onPageLoadRoute)
@@ -77,7 +78,7 @@ class AppealConfirmationControllerSpec extends SpecBase {
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual journeyRecoveryRoute
 
-        verify(mockSummaryBuilder, times(1)).build(eqTo(true))(any(), any(), any())
+        verify(mockSummaryBuilder, times(1)).build(any(), eqTo(true))(any(), any(), any())
       }
     }
 
@@ -85,7 +86,7 @@ class AppealConfirmationControllerSpec extends SpecBase {
       val application: Application = app()
 
       running(application) {
-        when(mockSummaryBuilder.build(eqTo(true))(any(), any(), any()))
+        when(mockSummaryBuilder.build(any(), eqTo(true))(any(), any(), any()))
           .thenReturn(Future.failed(new RuntimeException("boom")))
 
         val request = FakeRequest(GET, onPageLoadRoute)
@@ -94,7 +95,7 @@ class AppealConfirmationControllerSpec extends SpecBase {
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual journeyRecoveryRoute
 
-        verify(mockSummaryBuilder, times(1)).build(eqTo(true))(any(), any(), any())
+        verify(mockSummaryBuilder, times(1)).build(any(), eqTo(true))(any(), any(), any())
       }
     }
 
@@ -108,7 +109,7 @@ class AppealConfirmationControllerSpec extends SpecBase {
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual journeyRecoveryRoute
 
-        verify(mockSummaryBuilder, never()).build(eqTo(true))(any(), any(), any())
+        verify(mockSummaryBuilder, never()).build(any(), eqTo(true))(any(), any(), any())
       }
     }
 
@@ -122,7 +123,7 @@ class AppealConfirmationControllerSpec extends SpecBase {
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual journeyRecoveryRoute
 
-        verify(mockSummaryBuilder, never()).build(any())(any(), any(), any())
+        verify(mockSummaryBuilder, never()).build(any(), any())(any(), any(), any())
       }
     }
   }
@@ -159,7 +160,7 @@ class AppealConfirmationControllerSpec extends SpecBase {
         .overrides(bind[AppealSummaryBuilder].toInstance(mockSummaryBuilder))
         .build()
 
-    lazy val onPageLoadRoute: String = routes.AppealConfirmationController.onPageLoad().url
+    lazy val onPageLoadRoute: String = routes.AppealConfirmationController.onPageLoad(Service.Cis).url
     lazy val journeyRecoveryRoute: String = controllers.routes.JourneyRecoveryController.onPageLoad().url
   }
 }

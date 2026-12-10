@@ -52,7 +52,7 @@ class AppealSummaryBuilderSpec extends SpecBase with MockitoSugar {
         implicit val request: DataRequest[AnyContentAsEmpty.type] =
           dataRequest(emptyUserAnswers.copy(penaltyId = None))
 
-        val result: Either[Result, AppealSummaries] = builder.build(submitted = true).futureValue
+        val result: Either[Result, AppealSummaries] = builder.build(Service.Cis, submitted = true).futureValue
 
         result mustEqual Left(Redirect(routes.JourneyRecoveryController.onPageLoad()))
         verify(mockCisPayePasService, never()).getCisAppealablePenalty(any())(any[HeaderCarrier])
@@ -67,19 +67,19 @@ class AppealSummaryBuilderSpec extends SpecBase with MockitoSugar {
         when(mockCisPayePasService.getCisAppealablePenalty(eqTo(expectedServiceRequest))(any[HeaderCarrier]))
           .thenReturn(Future.successful(serviceResponse))
 
-        val result: Either[Result, AppealSummaries] = builder.build(submitted = true).futureValue
+        val result: Either[Result, AppealSummaries] = builder.build(Service.Cis, submitted = true).futureValue
 
         result mustBe Right(
           AppealSummaries(
             penaltyDetailsSummaryList = expectedPenaltyDetailsSummaryList,
             answersSummaryList = SummaryListViewModel(
               Seq(
-                Some(WhyYouAreAppealingSummary.row(completeUserAnswers)),
-                ExcuseEndDateKnownSummary.row(completeUserAnswers),
-                ExcuseEndDateSummary.row(completeUserAnswers),
-                CisContractorEndDateSummary.row(completeUserAnswers),
-                FileReturnDateSummary.row(completeUserAnswers),
-                AdditionalDetailsSummary.row(completeUserAnswers)
+                Some(WhyYouAreAppealingSummary.row(Service.Cis, completeUserAnswers)),
+                ExcuseEndDateKnownSummary.row(Service.Cis, completeUserAnswers),
+                ExcuseEndDateSummary.row(Service.Cis, completeUserAnswers),
+                CisContractorEndDateSummary.row(Service.Cis, completeUserAnswers),
+                FileReturnDateSummary.row(Service.Cis, completeUserAnswers),
+                AdditionalDetailsSummary.row(Service.Cis, completeUserAnswers)
               ).flatten.collect { case Row(r) => r.copy(actions = None) }
             )
           )
@@ -92,7 +92,7 @@ class AppealSummaryBuilderSpec extends SpecBase with MockitoSugar {
       "must redirect to JourneyRecoveryController and never call CisPayePasService when any row is missing" in new Fixture {
         implicit val request: DataRequest[AnyContentAsEmpty.type] = dataRequest(incompleteUserAnswers)
 
-        val result: Either[Result, AppealSummaries] = builder.build(submitted = true).futureValue
+        val result: Either[Result, AppealSummaries] = builder.build(Service.Cis, submitted = true).futureValue
 
         result mustEqual Left(Redirect(routes.JourneyRecoveryController.onPageLoad()))
         verify(mockCisPayePasService, never()).getCisAppealablePenalty(any())(any[HeaderCarrier])
@@ -107,15 +107,15 @@ class AppealSummaryBuilderSpec extends SpecBase with MockitoSugar {
         when(mockCisPayePasService.getCisAppealablePenalty(eqTo(expectedServiceRequest))(any[HeaderCarrier]))
           .thenReturn(Future.successful(serviceResponse))
 
-        val result: Either[Result, AppealSummaries] = builder.build(submitted = false).futureValue
+        val result: Either[Result, AppealSummaries] = builder.build(Service.Cis, submitted = false).futureValue
 
         val expectedRows: Seq[SummaryListRow] = Seq(
-          Some(WhyYouAreAppealingSummary.row(completeUserAnswers)),
-          ExcuseEndDateKnownSummary.row(completeUserAnswers),
-          ExcuseEndDateSummary.row(completeUserAnswers),
-          CisContractorEndDateSummary.row(completeUserAnswers),
-          FileReturnDateSummary.row(completeUserAnswers),
-          AdditionalDetailsSummary.row(completeUserAnswers)
+          Some(WhyYouAreAppealingSummary.row(Service.Cis, completeUserAnswers)),
+          ExcuseEndDateKnownSummary.row(Service.Cis, completeUserAnswers),
+          ExcuseEndDateSummary.row(Service.Cis, completeUserAnswers),
+          CisContractorEndDateSummary.row(Service.Cis, completeUserAnswers),
+          FileReturnDateSummary.row(Service.Cis, completeUserAnswers),
+          AdditionalDetailsSummary.row(Service.Cis, completeUserAnswers)
         ).flatten.collect { case Row(r) => r }
 
         result mustBe Right(
@@ -132,7 +132,7 @@ class AppealSummaryBuilderSpec extends SpecBase with MockitoSugar {
       "must redirect to the Call returned by redirectOrRender and never call CisPayePasService when a row is missing" in new Fixture {
         implicit val request: DataRequest[AnyContentAsEmpty.type] = dataRequest(incompleteUserAnswers)
 
-        val result: Either[Result, AppealSummaries] = builder.build(submitted = false).futureValue
+        val result: Either[Result, AppealSummaries] = builder.build(Service.Cis, submitted = false).futureValue
 
         result.isLeft mustBe true
         result.left.value.header.status mustEqual SEE_OTHER
@@ -148,7 +148,7 @@ class AppealSummaryBuilderSpec extends SpecBase with MockitoSugar {
         when(mockCisPayePasService.getCisAppealablePenalty(eqTo(expectedServiceRequest))(any[HeaderCarrier]))
           .thenReturn(Future.failed(new RuntimeException("Service error")))
 
-        val ex: Throwable = builder.build(submitted = true).failed.futureValue
+        val ex: Throwable = builder.build(Service.Cis, submitted = true).failed.futureValue
         ex.getMessage mustEqual "Service error"
       }
     }

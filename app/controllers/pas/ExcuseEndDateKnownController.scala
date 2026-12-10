@@ -17,6 +17,7 @@
 package controllers.pas
 
 import controllers.actions.*
+import models.Service
 import forms.pas.ExcuseEndDateKnownFormProvider
 import models.{Mode, NormalMode}
 import navigation.Navigator
@@ -36,7 +37,7 @@ class ExcuseEndDateKnownController @Inject()(
                                          override val messagesApi: MessagesApi,
                                          sessionRepository: SessionRepository,
                                          navigator: Navigator,
-                                         identify: IdentifierAction,
+                                         identify: IdentifierActionProvider,
                                          getData: DataRetrievalAction,
                                          requireData: DataRequiredAction,
                                          formProvider: ExcuseEndDateKnownFormProvider,
@@ -46,7 +47,7 @@ class ExcuseEndDateKnownController @Inject()(
 
   val form = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData) {
+  def onPageLoad(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
     implicit request =>
 
       val preparedForm = request.userAnswers.get(ExcuseEndDateKnownPage) match {
@@ -54,15 +55,15 @@ class ExcuseEndDateKnownController @Inject()(
         case Some(value) => form.fill(value)
       }
 
-      Ok(view(preparedForm, mode))
+      Ok(view(service, preparedForm, mode))
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async {
+  def onSubmit(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
     implicit request =>
 
       form.bindFromRequest().fold(
         formWithErrors =>
-          Future.successful(BadRequest(view(formWithErrors, mode))),
+          Future.successful(BadRequest(view(service, formWithErrors, mode))),
 
         value =>
           for {
@@ -74,9 +75,9 @@ class ExcuseEndDateKnownController @Inject()(
             _            <- sessionRepository.set(finalAnswers)
           } yield {
             if (!value && mode == NormalMode) {
-              Redirect(controllers.pas.routes.AdditionalDetailsController.onPageLoad(mode))
+              Redirect(controllers.pas.routes.AdditionalDetailsController.onPageLoad(service, mode))
             } else {
-              Redirect(navigator.nextPage(ExcuseEndDateKnownPage, mode, updatedAnswers))
+              Redirect(navigator.nextPage(service, ExcuseEndDateKnownPage, mode, updatedAnswers))
             }
           }
       )

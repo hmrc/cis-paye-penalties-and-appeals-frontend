@@ -17,6 +17,7 @@
 package controllers.pas
 
 import base.SpecBase
+import models.Service
 import controllers.routes
 import models.{CheckMode, EmployerReference, GetAppealablePenaltyResponse, GetPenaltyAllowedResponse, SubmitAppealRequest, SubmitAppealResponse, WhyYouAreAppealing}
 import org.jsoup.Jsoup
@@ -63,7 +64,7 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
     submissionTimestamp = "2011-05-13T15:53:36.496"
   )
 
-  private lazy val sendYourAppealRoute = controllers.pas.routes.SendYourAppealController.onPageLoad().url
+  private lazy val sendYourAppealRoute = controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis).url
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -88,7 +89,7 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
         .thenReturn(Future.successful(getAppealablePenaltyResponse))
 
       running(application) {
-        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad().url)
+        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis).url)
 
         val result = route(application, request).value
 
@@ -120,12 +121,12 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
         .thenReturn(Future.successful(getAppealablePenaltyResponse))
 
       running(application) {
-        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad().url)
+        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis).url)
 
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(CheckMode).url
+        redirectLocation(result).value mustEqual controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(Service.Cis, CheckMode).url
       }
     }
 
@@ -139,7 +140,7 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
         .build()
 
       running(application) {
-        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad().url)
+        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis).url)
 
         val result = route(application, request).value
 
@@ -161,7 +162,7 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
         .thenReturn(Future.failed(new RuntimeException("boom")))
 
       running(application) {
-        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad().url)
+        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis).url)
 
         val result = route(application, request).value
 
@@ -176,7 +177,7 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
       val application = applicationBuilder(userAnswers = None).build()
 
       running(application) {
-        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad().url)
+        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis).url)
 
         val result = route(application, request).value
 
@@ -215,7 +216,7 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
           val result = route(application, request).value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual controllers.pas.routes.CisAppealReceivedController.onPageLoad().url // TODO: DTR-9789 - update to Appeal received page
+          redirectLocation(result).value mustEqual controllers.pas.routes.CisAppealReceivedController.onPageLoad(Service.Cis).url // TODO: DTR-9789 - update to Appeal received page
         }
       }
 

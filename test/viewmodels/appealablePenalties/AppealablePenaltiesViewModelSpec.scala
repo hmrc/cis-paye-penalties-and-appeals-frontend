@@ -17,6 +17,7 @@
 package viewmodels.appealablePenalties
 
 import models.{GetAppealablePenaltiesResponse, GetAppealablePenaltyItem}
+import models.Service
 import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.i18n.Messages
@@ -42,7 +43,7 @@ class AppealablePenaltiesViewModelSpec extends AnyWordSpec with Matchers {
         )
       )
 
-      val result: Option[AppealablePenaltiesViewModel] = AppealablePenaltiesViewModel.toViewModel(
+      val result: Option[AppealablePenaltiesViewModel] = AppealablePenaltiesViewModel.toViewModel(Service.Cis, 
         response = response,
         currentPage = 1,
         onwardUrl = "#"
@@ -63,7 +64,7 @@ class AppealablePenaltiesViewModelSpec extends AnyWordSpec with Matchers {
         appealablePenalties = List.empty
       )
 
-      val result: Option[AppealablePenaltiesViewModel] = AppealablePenaltiesViewModel.toViewModel(
+      val result: Option[AppealablePenaltiesViewModel] = AppealablePenaltiesViewModel.toViewModel(Service.Cis, 
         response = response,
         currentPage = 1,
         onwardUrl = "#"
@@ -112,7 +113,7 @@ class AppealablePenaltiesViewModelSpec extends AnyWordSpec with Matchers {
       )
 
       responseRows.foreach { responseRow =>
-        val result: AppealablePenaltiesDisplayRow = AppealablePenaltiesDisplayRow.fromRow(responseRow)
+        val result: AppealablePenaltiesDisplayRow = AppealablePenaltiesDisplayRow.fromRow(Service.Cis, responseRow)
 
         result.penaltyDetails.penaltyId mustBe "1"
         result.penaltyDetails.issueDate mustBe "1 January 2026"
@@ -132,7 +133,7 @@ class AppealablePenaltiesViewModelSpec extends AnyWordSpec with Matchers {
       )
 
       val ex: IllegalStateException = intercept[IllegalStateException] {
-        AppealablePenaltiesDisplayRow.fromRow(emptyRow)
+        AppealablePenaltiesDisplayRow.fromRow(Service.Cis, emptyRow)
       }
 
       ex.getMessage mustBe "[PenaltyDetailsViewModel][from] Invalid penaltyType: invalid"

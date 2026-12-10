@@ -17,6 +17,7 @@
 package viewmodels.checkAnswers
 
 import base.SpecBase
+import models.Service
 import models.{CheckMode, WhyYouAreAppealing}
 import pages.pas.{AdditionalDetailsPage, WhyYouAreAppealingPage}
 import play.api.i18n.Messages
@@ -39,7 +40,7 @@ class AdditionalDetailsSummarySpec extends SpecBase {
           val userAnswers = emptyUserAnswers
             .set(AdditionalDetailsPage, "Additional details").success.value
 
-          val row = AdditionalDetailsSummary.row(userAnswers).getOrElse(fail("Failed to get summary list row"))
+          val row = AdditionalDetailsSummary.row(Service.Cis, userAnswers).getOrElse(fail("Failed to get summary list row"))
 
           val result = row match {
             case Row(r) => r
@@ -49,7 +50,7 @@ class AdditionalDetailsSummarySpec extends SpecBase {
           result.key.content.asHtml.toString() mustEqual msgs("additionalDetails.checkYourAnswersLabel")
           result.value.content.asHtml.toString() mustEqual msgs("Additional details")
           result.actions.get.items.size mustEqual 1
-          result.actions.get.items.head.href mustEqual controllers.pas.routes.AdditionalDetailsController.onPageLoad(CheckMode).url
+          result.actions.get.items.head.href mustEqual controllers.pas.routes.AdditionalDetailsController.onPageLoad(Service.Cis, CheckMode).url
           result.actions.get.items.head.content.asHtml.toString() must include(msgs("site.change"))
           result.actions.get.items.head.visuallyHiddenText.value mustEqual msgs("additionalDetails.change.hidden")
         }
@@ -69,11 +70,11 @@ class AdditionalDetailsSummarySpec extends SpecBase {
             val userAnswers = emptyUserAnswers
               .set(WhyYouAreAppealingPage, WhyYouAreAppealing.NoLongerCis).success.value
 
-            val result = AdditionalDetailsSummary.row(userAnswers).getOrElse(fail("Failed to get summary list row"))
+            val result = AdditionalDetailsSummary.row(Service.Cis, userAnswers).getOrElse(fail("Failed to get summary list row"))
 
             result match {
               case Missing(call) =>
-                call mustEqual controllers.pas.routes.AdditionalDetailsController.onPageLoad(CheckMode)
+                call mustEqual controllers.pas.routes.AdditionalDetailsController.onPageLoad(Service.Cis, CheckMode)
 
               case Row(_) =>
                 fail("Expected Missing but got Row")
@@ -93,7 +94,7 @@ class AdditionalDetailsSummarySpec extends SpecBase {
             val userAnswers = emptyUserAnswers
               .set(WhyYouAreAppealingPage, WhyYouAreAppealing.Contractor).success.value
 
-            AdditionalDetailsSummary.row(userAnswers) mustBe None
+            AdditionalDetailsSummary.row(Service.Cis, userAnswers) mustBe None
           }
         }
       }
@@ -106,7 +107,7 @@ class AdditionalDetailsSummarySpec extends SpecBase {
           running(application) {
             implicit val msgs: Messages = messages(application)
 
-            AdditionalDetailsSummary.row(emptyUserAnswers) mustBe None
+            AdditionalDetailsSummary.row(Service.Cis, emptyUserAnswers) mustBe None
           }
         }
       }

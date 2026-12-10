@@ -17,6 +17,7 @@
 package controllers.pas
 
 import base.SpecBase
+import models.Service
 import forms.pas.AdditionalDetailsFormProvider
 import models.{CheckMode, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
@@ -40,8 +41,8 @@ class AdditionalDetailsControllerSpec extends SpecBase with MockitoSugar {
   private val formProvider = new AdditionalDetailsFormProvider()
   private val form = formProvider()
 
-  private lazy val additionalDetailsRoute = routes.AdditionalDetailsController.onPageLoad(NormalMode).url
-  private lazy val additionalDetailsRouteCheckMode = routes.AdditionalDetailsController.onPageLoad(CheckMode).url
+  private lazy val additionalDetailsRoute = routes.AdditionalDetailsController.onPageLoad(Service.Cis, NormalMode).url
+  private lazy val additionalDetailsRouteCheckMode = routes.AdditionalDetailsController.onPageLoad(Service.Cis, CheckMode).url
 
   "AdditionalDetails Controller" - {
 
@@ -57,7 +58,7 @@ class AdditionalDetailsControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[AdditionalDetailsView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(Service.Cis, form, NormalMode)(request, messages(application)).toString
       }
     }
 
@@ -75,7 +76,7 @@ class AdditionalDetailsControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form.fill("answer"), NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(Service.Cis, form.fill("answer"), NormalMode)(request, messages(application)).toString
       }
     }
 
@@ -147,7 +148,7 @@ class AdditionalDetailsControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(Service.Cis, boundForm, NormalMode)(request, messages(application)).toString
       }
     }
 

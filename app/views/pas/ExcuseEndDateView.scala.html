@@ -27,11 +27,11 @@
   caption: Caption
 )
 
-@(form: Form[_], excuseGroupKey: String, mode: Mode)(implicit request: Request[_], messages: Messages)
+@(service: Service, form: Form[_], excuseGroupKey: String, mode: Mode)(implicit request: Request[_], messages: Messages)
 
 @layout(pageTitle = title(form, messages("reasonableExcuseEndDate.title"))) {
 
-  @formHelper(action = controllers.pas.routes.ExcuseEndDateController.onSubmit(mode), Symbol("autoComplete") -> "off") {
+  @formHelper(action = controllers.pas.routes.ExcuseEndDateController.onSubmit(service, mode), Symbol("autoComplete") -> "off") {
 
     @if(form.errors.nonEmpty) {
       @govukErrorSummary(ErrorSummaryViewModel(form, errorLinkOverrides = Map("value" -> "value.day")))

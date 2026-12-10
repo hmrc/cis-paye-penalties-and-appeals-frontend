@@ -17,7 +17,8 @@
 package controllers.pas
 
 import com.google.inject.Inject
-import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction}
+import models.Service
+import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierActionProvider}
 import controllers.routes
 import models.requests.DataRequest
 import models.{GetAppealablePenaltyRequest, GetAppealablePenaltyResponse, GetPenaltyAllowedRequest, SubmitAppealResponse}
@@ -36,7 +37,7 @@ import scala.concurrent.{ExecutionContext, Future}
 class SendYourAppealController @Inject()(
                                           override val messagesApi: MessagesApi,
                                           sessionRepository: SessionRepository,
-                                          identify: IdentifierAction,
+                                          identify: IdentifierActionProvider,
                                           getData: DataRetrievalAction,
                                           requireData: DataRequiredAction,
                                           val controllerComponents: MessagesControllerComponents,
@@ -46,11 +47,11 @@ class SendYourAppealController @Inject()(
                                           view: SendYourAppealView
                                         )(implicit ec: ExecutionContext) extends FrontendBaseController with I18nSupport with Logging {
 
-  def onPageLoad(): Action[AnyContent] = (identify andThen getData andThen requireData).async {
+  def onPageLoad(service: Service): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
     implicit request =>
-      appealSummaryBuilder.build(submitted = false).map {
+      appealSummaryBuilder.build(service, submitted = false).map {
         case Left(redirect) => redirect
-        case Right(summaries) => Ok(view(summaries.penaltyDetailsSummaryList, summaries.answersSummaryList))
+        case Right(summaries) => Ok(view(service, summaries.penaltyDetailsSummaryList, summaries.answersSummaryList))
       } recover {
         case ex =>
           logger.error(s"[SendYourAppealController][onPageLoad] Unexpected failure: ${ex.getMessage}")
@@ -58,7 +59,7 @@ class SendYourAppealController @Inject()(
       }
   }
 
-  def onSubmit(): Action[AnyContent] = (identify andThen getData andThen requireData).async {
+  def onSubmit(service: Service): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
     implicit request =>
 
       val validatedInputs = for {
@@ -86,7 +87,7 @@ class SendYourAppealController @Inject()(
           (for {
             isCisPenaltyAccessAllowedResp <- cisPayePasService.getCisPenaltyAllowed(getCisPenaltyAccessAllowedRequest)
             getCisAppealablePenaltyResp <- cisPayePasService.getCisAppealablePenalty(getAppealablePenaltyRequest)
-            result <- processSubmission(penaltyId, isCisPenaltyAccessAllowedResp.allowed, getCisAppealablePenaltyResp)
+            result <- processSubmission(service, penaltyId, isCisPenaltyAccessAllowedResp.allowed, getCisAppealablePenaltyResp)
           } yield result
           ) recover {
             case ex =>
@@ -97,6 +98,7 @@ class SendYourAppealController @Inject()(
   }
 
   private def processSubmission(
+                               service: Service,
                                penaltyId: Long,
                                accessAllowed: Boolean,
                                penaltyDetails: GetAppealablePenaltyResponse
@@ -118,7 +120,7 @@ class SendYourAppealController @Inject()(
             )
             _ <- sessionRepository.set(updatedAnswers)
           } yield {
-            Redirect(controllers.pas.routes.CisAppealReceivedController.onPageLoad())
+            Redirect(controllers.pas.routes.CisAppealReceivedController.onPageLoad(service))
           }
       }
     }

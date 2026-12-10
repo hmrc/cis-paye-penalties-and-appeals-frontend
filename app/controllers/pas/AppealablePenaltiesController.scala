@@ -17,7 +17,8 @@
 package controllers.pas
 
 import config.FrontendAppConfig
-import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction}
+import models.Service
+import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierActionProvider}
 import controllers.routes.JourneyRecoveryController
 import models.{EmployerReference, GetAppealablePenaltiesRequest}
 import play.api.Logging
@@ -35,7 +36,7 @@ import scala.concurrent.{ExecutionContext, Future}
 class AppealablePenaltiesController @Inject()(
                                              override val messagesApi: MessagesApi,
                                              val controllerComponents: MessagesControllerComponents,
-                                             identify: IdentifierAction,
+                                             identify: IdentifierActionProvider,
                                              getData: DataRetrievalAction,
                                              requireData: DataRequiredAction,
                                              cisPayePasService: CisPayePasService,
@@ -47,7 +48,7 @@ class AppealablePenaltiesController @Inject()(
 
   private val rowsPerPage = 10
 
-  def onPageLoad(page: Option[Int]): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
+  def onPageLoad(service: Service, page: Option[Int]): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async { implicit request =>
     val currentPage = page.getOrElse(1)
     val (startRow, endRow) = getRowNumbers(currentPage)
     val EmployerReference(hmrcOfficeNumber, schemeReferenceNumber) = request.employerReference
@@ -56,9 +57,9 @@ class AppealablePenaltiesController @Inject()(
         
     cisPayePasService.getCisAppealablePenalties(req)
       .map { response =>
-        AppealablePenaltiesViewModel.toViewModel(response, currentPage, onwardUrl) match {
-          case Some(viewModel) => Ok(view(viewModel))
-          case None            => Redirect(controllers.pas.routes.AppealablePenaltiesController.onPageLoad(Some(1)))
+        AppealablePenaltiesViewModel.toViewModel(service, response, currentPage, onwardUrl) match {
+          case Some(viewModel) => Ok(view(service, viewModel))
+          case None            => Redirect(controllers.pas.routes.AppealablePenaltiesController.onPageLoad(service, Some(1)))
         }
       } recover {
           case ex =>

@@ -28,6 +28,7 @@
 )
 
 @(
+    service: Service,
         timestamp: Seq[String],
         acknowledgementReference: String,
         onwardUrl: String,
@@ -48,7 +49,7 @@
     @p("appealConfirmation.p1", args = timestamp)
 
     <div class="govuk-body">
-        <a href="@controllers.pas.routes.AppealConfirmationController.onPageLoad().url" class="govuk-link">@{
+        <a href="@controllers.pas.routes.AppealConfirmationController.onPageLoad(service).url" class="govuk-link">@{
             messages("cisAppealReceived.print")
         }</a>
         <br><a href="#" id="printLink" class="govuk-link print-page">
@@ -67,7 +68,7 @@
     @p("cisAppealReceived.p2")
 
     <div class="govuk-body">
-        <a href="@controllers.pas.routes.AppealablePenaltiesController.onPageLoad(Some(1)).url" class="govuk-link">@{
+        <a href="@controllers.pas.routes.AppealablePenaltiesController.onPageLoad(service, Some(1)).url" class="govuk-link">@{
             messages("cisAppealReceived.appealAnother")
         }</a>
         @link(

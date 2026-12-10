@@ -28,7 +28,7 @@
     link: Link
 )
 
-@(vm: AppealablePenaltiesViewModel)(implicit request: Request[_], messages: Messages)
+@(service: Service, vm: AppealablePenaltiesViewModel)(implicit request: Request[_], messages: Messages)
 
 @renderTable() = {
     @govukTable(Table(

@@ -17,6 +17,7 @@
 package controllers.pas
 
 import controllers.actions.*
+import models.Service
 import forms.pas.WhyYouAreAppealingFormProvider
 import models.Mode
 import pages.pas.*
@@ -33,7 +34,7 @@ import scala.concurrent.{ExecutionContext, Future}
 class WhyYouAreAppealingController @Inject()(
                                        override val messagesApi: MessagesApi,
                                        sessionRepository: SessionRepository,
-                                       identify: IdentifierAction,
+                                       identify: IdentifierActionProvider,
                                        getData: DataRetrievalAction,
                                        requireData: DataRequiredAction,
                                        formProvider: WhyYouAreAppealingFormProvider,
@@ -43,7 +44,7 @@ class WhyYouAreAppealingController @Inject()(
 
   val form = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData) {
+  def onPageLoad(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
     implicit request =>
 
       val preparedForm = request.userAnswers.get(WhyYouAreAppealingPage) match {
@@ -51,15 +52,15 @@ class WhyYouAreAppealingController @Inject()(
         case Some(value) => form.fill(value)
       }
 
-      Ok(view(preparedForm, mode))
+      Ok(view(service, preparedForm, mode))
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async {
+  def onSubmit(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
     implicit request =>
 
       form.bindFromRequest().fold(
         formWithErrors =>
-          Future.successful(BadRequest(view(formWithErrors, mode))),
+          Future.successful(BadRequest(view(service, formWithErrors, mode))),
 
         value =>
           for {
@@ -79,15 +80,15 @@ class WhyYouAreAppealingController @Inject()(
           } yield {
             value.toString match {
               case "3" | "6" | "21" | "7" | "8" | "13" =>
-                Redirect(controllers.pas.routes.ExcuseEndDateController.onPageLoad(mode))
+                Redirect(controllers.pas.routes.ExcuseEndDateController.onPageLoad(service, mode))
               case "17" =>
-                Redirect(controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(mode))
+                Redirect(controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(service, mode))
               case "20" =>
-                Redirect(controllers.pas.routes.CisContractorEndDateController.onPageLoad(mode))
+                Redirect(controllers.pas.routes.CisContractorEndDateController.onPageLoad(service, mode))
               case "5" =>
-                Redirect(controllers.pas.routes.FileReturnDateController.onPageLoad(mode))
+                Redirect(controllers.pas.routes.FileReturnDateController.onPageLoad(service, mode))
               case "18" =>
-                Redirect(controllers.pas.routes.SendYourAppealController.onPageLoad())
+                Redirect(controllers.pas.routes.SendYourAppealController.onPageLoad(service))
             }
           }
       )

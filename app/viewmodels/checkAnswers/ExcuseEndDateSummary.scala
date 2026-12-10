@@ -17,6 +17,7 @@
 package viewmodels.checkAnswers
 
 import controllers.pas.routes
+import models.Service
 import models.{CheckMode, UserAnswers}
 import pages.pas.{ExcuseEndDateKnownPage, ExcuseEndDatePage}
 import play.api.i18n.Messages
@@ -28,8 +29,8 @@ import viewmodels.implicits.*
 
 object ExcuseEndDateSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryRowResult] = {
-    val changeRoute = routes.ExcuseEndDateController.onPageLoad(CheckMode)
+  def row(service: Service, answers: UserAnswers)(implicit messages: Messages): Option[SummaryRowResult] = {
+    val changeRoute = routes.ExcuseEndDateController.onPageLoad(service, CheckMode)
 
     answers.get(ExcuseEndDatePage).map { date =>
       Row(
