@@ -6,6 +6,10 @@ GET         /cis-paye-penalties-and-appeals  controllers.IndexController.redirec
 
 GET         /$service<appeal-a-(?:cis|paye)-penalty>  controllers.IndexController.onPageLoad(service: Service)
 
+GET         /cis/org/:taxOfficeNumber/:taxOfficeReference/appeal   controllers.AgentEntryController.cis(taxOfficeNumber: String, taxOfficeReference: String)
+
+GET         /paye/org/:taxOfficeNumber/:taxOfficeReference/appeal  controllers.AgentEntryController.paye(taxOfficeNumber: String, taxOfficeReference: String)
+
 GET         /cis-paye-penalties-and-appeals/assets/*file                                controllers.Assets.versioned(path="/public", file: Asset)
 
 GET         /cis-paye-penalties-and-appeals/language/:lang                              controllers.LanguageSwitchController.switchToLanguage(lang: String)

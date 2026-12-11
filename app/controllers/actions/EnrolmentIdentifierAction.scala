@@ -24,11 +24,12 @@ import play.api.Logging
 import play.api.mvc.Results.*
 import play.api.mvc.*
 import uk.gov.hmrc.auth.core.*
-import uk.gov.hmrc.auth.core.AffinityGroup.Organisation
+import uk.gov.hmrc.auth.core.AffinityGroup.{Agent, Organisation}
 import uk.gov.hmrc.auth.core.retrieve.v2.Retrievals
 import uk.gov.hmrc.auth.core.retrieve.~
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.http.HeaderCarrierConverter
+import utils.{AgentClientSession, AuthUtils}
 
 import scala.concurrent.{ExecutionContext, Future}
 
@@ -69,6 +70,15 @@ abstract class EnrolmentIdentifierAction(
             block(IdentifierRequest(request, internalId, reference))
           case None =>
             logger.warn(s"${getClass.getSimpleName} - no activated $enrolmentKey enrolment")
+            Future.successful(Redirect(routes.UnauthorisedController.onPageLoad()))
+        }
+      case Some(internalId) ~ Enrolments(enrolments) ~ Some(Agent) if AuthUtils.agentReference(enrolments).isDefined =>
+        // An agent has no employer enrolment: the client they are acting for was put in the session by the entry route
+        AgentClientSession.clientFor(request.session, service) match {
+          case Some(client) =>
+            block(IdentifierRequest(request, internalId, client, isAgent = true))
+          case None =>
+            logger.warn(s"${getClass.getSimpleName} - agent has no client in the session for ${service.root}")
             Future.successful(Redirect(routes.UnauthorisedController.onPageLoad()))
         }
       case _ =>
