@@ -32,6 +32,7 @@ class Module extends AbstractModule {
     bind(classOf[IdentifierAction]).to(classOf[AuthenticatedIdentifierAction]).asEagerSingleton()
     bind(classOf[PayeIdentifierAction]).to(classOf[AuthenticatedPayeIdentifierAction]).asEagerSingleton()
     bind(classOf[AgentIdentifierAction]).to(classOf[AuthenticatedAgentIdentifierAction]).asEagerSingleton()
+    bind(classOf[EntryIdentifierAction]).to(classOf[AuthenticatedEntryIdentifierAction]).asEagerSingleton()
     bind(classOf[AnyServiceIdentifierAction]).to(classOf[AuthenticatedAnyServiceIdentifierAction]).asEagerSingleton()
 
     bind(classOf[Clock]).toInstance(Clock.systemDefaultZone.withZone(ZoneOffset.UTC))

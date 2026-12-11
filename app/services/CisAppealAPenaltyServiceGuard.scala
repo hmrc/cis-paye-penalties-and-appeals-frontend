@@ -30,7 +30,8 @@ class CisAppealAPenaltyServiceGuard {
   def buildSubmissionRequest(
                               penaltyId: Long,
                               penaltyDetails: GetAppealablePenaltyResponse,
-                              userAnswers: UserAnswers
+                              userAnswers: UserAnswers,
+                              isAgent: Boolean = false
                             ): Either[SubmissionRequestError, SubmitAppealRequest] = {
     for {
       penaltyIdRes <- validatePenaltyId(penaltyId)
@@ -42,7 +43,7 @@ class CisAppealAPenaltyServiceGuard {
       additionalInformation = appealDetails.additionalInformation,
       reasonCode = appealDetails.reasonCode,
       excuseEndDate = appealDetails.excuseEndDate,
-      appellantType = "Contractor" // TODO retrieve from auth
+      appellantType = if isAgent then "Agent" else "Contractor"
     )
   }
 
