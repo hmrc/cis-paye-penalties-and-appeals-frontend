@@ -44,6 +44,10 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
   def loginContinueUrlFor(service: Service): String =
     loginContinueUrl.replace("/cis-paye-penalties-and-appeals", s"/${service.root}")
 
+  /** Same idea for a path that isn't a service root, such as an old entry link. */
+  def loginContinueUrlForPath(path: String): String =
+    loginContinueUrl.replace("/cis-paye-penalties-and-appeals", path)
+
   val signOutUrl: String       = configuration.get[String]("urls.signOut")
 
   private val feedbackFrontend: String = configuration.get[String]("feedback-frontend.host")
