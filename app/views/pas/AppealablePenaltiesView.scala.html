@@ -17,15 +17,19 @@
 @import viewmodels.appealablePenalties.AppealablePenaltiesViewModel
 @import uk.gov.hmrc.govukfrontend.views.html.components.*
 @import views.html.components.{h1, Caption, Paragraph, Link}
+@import models.Service.{Cis, Paye}
+@import config.FrontendAppConfig
 
 @this(
     layout: templates.Layout,
     govukPagination: GovukPagination,
     govukTable: GovukTable,
+    govukDetails : GovukDetails,
     h1: h1,
     caption: Caption,
     p: Paragraph,
-    link: Link
+    link: Link,
+    appConfig: FrontendAppConfig
 )
 
 @(service: Service, vm: AppealablePenaltiesViewModel)(implicit request: Request[_], messages: Messages)
@@ -52,7 +56,24 @@
     ))
 }
 
-@layout(pageTitle = titleNoForm(messages("appealablePenalties.title")), showBackLink = false, isFullWidth = vm.total > 0) {
+@detailsContent = {
+    @p("appealablePenalties.paye.details.p1")
+
+    <ul class="govuk-list">
+        <li>
+            <a href="@{appConfig.latePaymentPenaltiesGuidanceUrl}" class="govuk-link" rel="noreferrer noopener" target="_blank">
+                @{Html(messages("appealablePenalties.paye.details.link1"))}
+            </a>
+        </li>
+        <li>
+            <a href="@{appConfig.lateFilingPenaltiesGuidanceUrl}" class="govuk-link" rel="noreferrer noopener" target="_blank">
+                @{Html(messages("appealablePenalties.paye.details.link2"))}
+            </a>
+        </li>
+    </ul>
+}
+
+@layout(pageTitle = titleNoForm(messages(s"appealablePenalties.title${if(vm.total == 0){".zeroPenalties"}else{""}}")), showBackLink = false, isFullWidth = vm.total > 0) {
 
     @caption("Client name")
 
@@ -79,6 +100,12 @@
     @vm.paginationText.map { text =>
         <p class="govuk-body">@Html(text)</p>
     }
+    @if(service == Paye && vm.total > 0) {
+        @govukDetails(Details(
+            summary = Text(messages("appealablePenalties.paye.details.summary")),
+            content = HtmlContent(detailsContent)
+        ))
+    }
 
     @if(vm.total > 0) {
         @renderTable()
@@ -87,7 +114,7 @@
     @vm.paginationComponent.map(govukPagination(_))
 
     @link(
-        linkTextKey   = "appealablePenalties.link.text",
+        linkTextKey   = s"appealablePenalties.link.text.$service",
         linkUrl       = vm.onwardUrl,
         prefixTextKey = "appealablePenalties.link.prefix",
         fullStop      = true
