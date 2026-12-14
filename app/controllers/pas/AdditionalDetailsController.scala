@@ -45,7 +45,7 @@ class AdditionalDetailsController @Inject()(
 
   val form = formProvider()
 
-  def onPageLoad(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
+  def onPageLoad(service: Service, sid: Option[String], mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
     implicit request =>
 
       val preparedForm = request.userAnswers.get(AdditionalDetailsPage) match {
@@ -56,7 +56,7 @@ class AdditionalDetailsController @Inject()(
       Ok(view(service, preparedForm, mode))
   }
 
-  def onSubmit(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
+  def onSubmit(service: Service, sid: Option[String], mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
     implicit request =>
 
       form.bindFromRequest().fold(
@@ -67,7 +67,7 @@ class AdditionalDetailsController @Inject()(
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(AdditionalDetailsPage, value))
             _              <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(navigator.nextPage(service, AdditionalDetailsPage, mode, updatedAnswers))
+          } yield Redirect(navigator.nextPage(service, sid, AdditionalDetailsPage, mode, updatedAnswers))
       )
   }
 }

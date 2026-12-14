@@ -49,13 +49,13 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
         val viewModel: AppealablePenaltiesViewModel =
           AppealablePenaltiesViewModel
-            .toViewModel(Service.Cis, response, 1, cisOrgUrl)(messages(application)).value
+            .toViewModel(Service.Cis, None, response, 1, cisOrgUrl)(messages(application)).value
 
         when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(response))
 
         running(application) {
-          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url)
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, None, Some(1)).url)
           val result = route(application, request).value
           val view = application.injector.instanceOf[AppealablePenaltiesView]
 
@@ -75,13 +75,13 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
         val viewModel: AppealablePenaltiesViewModel =
           AppealablePenaltiesViewModel
-            .toViewModel(Service.Cis, response, 1, cisOrgUrl, true)(messages(application)).value
+            .toViewModel(Service.Cis, None, response, 1, cisOrgUrl, true)(messages(application)).value
 
         when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(response))
 
         running(application) {
-          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url)
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, None, Some(1)).url)
           val result = route(application, request).value
           val view = application.injector.instanceOf[AppealablePenaltiesView]
 
@@ -101,13 +101,13 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
         val viewModel: AppealablePenaltiesViewModel =
           AppealablePenaltiesViewModel
-            .toViewModel(Service.Cis, response, 1, cisOrgUrl, true)(messages(application)).value
+            .toViewModel(Service.Cis, None, response, 1, cisOrgUrl, true)(messages(application)).value
 
         when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(response))
 
         running(application) {
-          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url)
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, None, Some(1)).url)
           val result = route(application, request).value
           val view = application.injector.instanceOf[AppealablePenaltiesView]
 
@@ -127,13 +127,13 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
         val viewModel: AppealablePenaltiesViewModel =
           AppealablePenaltiesViewModel
-            .toViewModel(Service.Cis, response, 2, cisOrgUrl, true)(messages(application)).value
+            .toViewModel(Service.Cis, None, response, 2, cisOrgUrl, true)(messages(application)).value
 
         when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(response))
 
         running(application) {
-          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(2)).url)
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, None, Some(2)).url)
           val result = route(application, request).value
           val view = application.injector.instanceOf[AppealablePenaltiesView]
 
@@ -154,17 +154,17 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
         val viewModel: AppealablePenaltiesViewModel =
           AppealablePenaltiesViewModel
-            .toViewModel(Service.Cis, response, 1, cisOrgUrl, true)(messages(application)).value
+            .toViewModel(Service.Cis, None, response, 1, cisOrgUrl, true)(messages(application)).value
 
         when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(response))
 
         running(application) {
-          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(invalidPageIndex)).url)
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, None, Some(invalidPageIndex)).url)
           val result = route(application, request).value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url
+          redirectLocation(result).value mustEqual routes.AppealablePenaltiesController.onPageLoad(Service.Cis, None, Some(1)).url
           verify(mockService, times(1)).getCisAppealablePenalties(any())(any[HeaderCarrier])
         }
       }
@@ -174,7 +174,7 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
           .thenReturn(Future.failed(new RuntimeException("boom")))
 
         running(application) {
-          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url)
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, None, Some(1)).url)
           val result = route(application, request).value
 
           status(result) mustEqual SEE_OTHER
@@ -194,13 +194,13 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
         val viewModel: AppealablePenaltiesViewModel =
           AppealablePenaltiesViewModel
-            .toViewModel(Service.Paye, response, 1, "#", true)(messages(application)).value
+            .toViewModel(Service.Paye, None, response, 1, "#", true)(messages(application)).value
 
         when(mockService.getPayeAppealablePenalties(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(response))
 
         running(application) {
-          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Paye, Some(1)).url)
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Paye, None, Some(1)).url)
           val result = route(application, request).value
           val view = application.injector.instanceOf[AppealablePenaltiesView]
 
@@ -220,13 +220,13 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
         val viewModel: AppealablePenaltiesViewModel =
           AppealablePenaltiesViewModel
-            .toViewModel(Service.Paye, response, 1, "#", true)(messages(application)).value
+            .toViewModel(Service.Paye, None, response, 1, "#", true)(messages(application)).value
 
         when(mockService.getPayeAppealablePenalties(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(response))
 
         running(application) {
-          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Paye, Some(1)).url)
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Paye, None, Some(1)).url)
           val result = route(application, request).value
           val view = application.injector.instanceOf[AppealablePenaltiesView]
 
@@ -246,13 +246,13 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
         val viewModel: AppealablePenaltiesViewModel =
           AppealablePenaltiesViewModel
-            .toViewModel(Service.Paye, response, 1, "#", true)(messages(application)).value
+            .toViewModel(Service.Paye, None, response, 1, "#", true)(messages(application)).value
 
         when(mockService.getPayeAppealablePenalties(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(response))
 
         running(application) {
-          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Paye, Some(1)).url)
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Paye, None, Some(1)).url)
           val result = route(application, request).value
           val view = application.injector.instanceOf[AppealablePenaltiesView]
 
@@ -272,13 +272,13 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
         val viewModel: AppealablePenaltiesViewModel =
           AppealablePenaltiesViewModel
-            .toViewModel(Service.Paye, response, 2, "#", true)(messages(application)).value
+            .toViewModel(Service.Paye, None, response, 2, "#", true)(messages(application)).value
 
         when(mockService.getPayeAppealablePenalties(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(response))
 
         running(application) {
-          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Paye, Some(2)).url)
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Paye, None, Some(2)).url)
           val result = route(application, request).value
           val view = application.injector.instanceOf[AppealablePenaltiesView]
 
@@ -299,17 +299,17 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
 
         val viewModel: AppealablePenaltiesViewModel =
           AppealablePenaltiesViewModel
-            .toViewModel(Service.Paye, response, 1, "#", true)(messages(application)).value
+            .toViewModel(Service.Paye, None, response, 1, "#", true)(messages(application)).value
 
         when(mockService.getPayeAppealablePenalties(any())(any[HeaderCarrier]))
           .thenReturn(Future.successful(response))
 
         running(application) {
-          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Paye, Some(invalidPageIndex)).url)
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Paye, None, Some(invalidPageIndex)).url)
           val result = route(application, request).value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual routes.AppealablePenaltiesController.onPageLoad(Service.Paye, Some(1)).url
+          redirectLocation(result).value mustEqual routes.AppealablePenaltiesController.onPageLoad(Service.Paye, None, Some(1)).url
           verify(mockService, times(1)).getPayeAppealablePenalties(any())(any[HeaderCarrier])
         }
       }
@@ -319,7 +319,7 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
           .thenReturn(Future.failed(new RuntimeException("boom")))
 
         running(application) {
-          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Paye, Some(1)).url)
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Paye, None, Some(1)).url)
           val result = route(application, request).value
 
           status(result) mustEqual SEE_OTHER

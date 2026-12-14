@@ -41,8 +41,8 @@ class AdditionalDetailsControllerSpec extends SpecBase with MockitoSugar {
   private val formProvider = new AdditionalDetailsFormProvider()
   private val form = formProvider()
 
-  private lazy val additionalDetailsRoute = routes.AdditionalDetailsController.onPageLoad(Service.Cis, NormalMode).url
-  private lazy val additionalDetailsRouteCheckMode = routes.AdditionalDetailsController.onPageLoad(Service.Cis, CheckMode).url
+  private lazy val additionalDetailsRoute = routes.AdditionalDetailsController.onPageLoad(Service.Cis, None, NormalMode).url
+  private lazy val additionalDetailsRouteCheckMode = routes.AdditionalDetailsController.onPageLoad(Service.Cis, None, CheckMode).url
 
   "AdditionalDetails Controller" - {
 

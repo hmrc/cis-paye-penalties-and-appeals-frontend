@@ -22,6 +22,6 @@ import models.{Mode, Service, UserAnswers}
 
 class FakeNavigator(desiredRoute: Call) extends Navigator {
 
-  override def nextPage(service: Service, page: Page, mode: Mode, userAnswers: UserAnswers): Call =
+  override def nextPage(service: Service, sid: Option[String], page: Page, mode: Mode, userAnswers: UserAnswers): Call =
     desiredRoute
 }

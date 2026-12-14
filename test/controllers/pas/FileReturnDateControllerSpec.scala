@@ -45,8 +45,8 @@ class FileReturnDateControllerSpec extends SpecBase with MockitoSugar {
   private val formProvider = new FileReturnDateFormProvider(timeMachine)
   private def form = formProvider()
 
-  private lazy val fileReturnDateRoute = routes.FileReturnDateController.onPageLoad(Service.Cis, NormalMode).url
-  private lazy val fileReturnDateRouteCheckMode = routes.FileReturnDateController.onPageLoad(Service.Cis, CheckMode).url
+  private lazy val fileReturnDateRoute = routes.FileReturnDateController.onPageLoad(Service.Cis, None, NormalMode).url
+  private lazy val fileReturnDateRouteCheckMode = routes.FileReturnDateController.onPageLoad(Service.Cis, None, CheckMode).url
 
   def onwardRoute = Call("GET", "/foo")
 

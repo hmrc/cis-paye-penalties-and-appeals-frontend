@@ -29,8 +29,8 @@ import viewmodels.implicits.*
 
 object FileReturnDateSummary {
 
-  def row(service: Service, answers: UserAnswers)(implicit messages: Messages): Option[SummaryRowResult] = {
-    val changeRoute = routes.FileReturnDateController.onPageLoad(service, CheckMode)
+  def row(service: Service, sid: Option[String], answers: UserAnswers)(implicit messages: Messages): Option[SummaryRowResult] = {
+    val changeRoute = routes.FileReturnDateController.onPageLoad(service, sid, CheckMode)
 
     answers.get(FileReturnDatePage).map { date =>
       Row(

@@ -29,8 +29,8 @@ import viewmodels.implicits.*
 
 object ExcuseEndDateSummary {
 
-  def row(service: Service, answers: UserAnswers)(implicit messages: Messages): Option[SummaryRowResult] = {
-    val changeRoute = routes.ExcuseEndDateController.onPageLoad(service, CheckMode)
+  def row(service: Service, sid: Option[String], answers: UserAnswers)(implicit messages: Messages): Option[SummaryRowResult] = {
+    val changeRoute = routes.ExcuseEndDateController.onPageLoad(service, sid, CheckMode)
 
     answers.get(ExcuseEndDatePage).map { date =>
       Row(

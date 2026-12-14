@@ -28,17 +28,22 @@ class ReverseRoutingSpec extends SpecBase {
 
     "must build the CIS root when given the CIS service" in {
       routes.IndexController.onPageLoad(Service.Cis).url mustBe "/appeal-a-cis-penalty"
-      pas.routes.BeforeYouStartController.onPageLoad(Service.Cis, 1L).url mustBe "/appeal-a-cis-penalty/before-you-start/1"
+      pas.routes.BeforeYouStartController.onPageLoad(Service.Cis, None, 1L).url mustBe "/appeal-a-cis-penalty/before-you-start/1"
     }
 
     "must build the PAYE root when given the PAYE service" in {
       routes.IndexController.onPageLoad(Service.Paye).url mustBe "/appeal-a-paye-penalty"
-      pas.routes.BeforeYouStartController.onPageLoad(Service.Paye, 1L).url mustBe "/appeal-a-paye-penalty/before-you-start/1"
+      pas.routes.BeforeYouStartController.onPageLoad(Service.Paye, None, 1L).url mustBe "/appeal-a-paye-penalty/before-you-start/1"
     }
 
     "must keep the service for a route with an optional query parameter" in {
-      pas.routes.AppealablePenaltiesController.onPageLoad(Service.Paye, Some(2)).url must startWith("/appeal-a-paye-penalty/")
-      pas.routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(2)).url must startWith("/appeal-a-cis-penalty/")
+      pas.routes.AppealablePenaltiesController.onPageLoad(Service.Paye, None, Some(2)).url must startWith("/appeal-a-paye-penalty/")
+      pas.routes.AppealablePenaltiesController.onPageLoad(Service.Cis, None, Some(2)).url must startWith("/appeal-a-cis-penalty/")
+    }
+
+    "must add the sid as a query parameter when there is one" in {
+      pas.routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some("abc"), Some(1)).url must include("sid=abc")
+      pas.routes.AppealablePenaltiesController.onPageLoad(Service.Cis, None, Some(1)).url must not include "sid="
     }
   }
 }

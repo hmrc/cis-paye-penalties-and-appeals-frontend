@@ -41,7 +41,7 @@ class CisAppealReceivedController @Inject()(
 
   private val onwardUrl = appConfig.manageCisAccountOrgUrl
 
-  def onPageLoad(service: Service): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
+  def onPageLoad(service: Service, sid: Option[String]): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
     implicit request =>
       val EmployerReference(hmrcOfficeNumber, schemeReferenceNumber) = request.employerReference
       request.userAnswers.get(SendYourAppealPage) match {

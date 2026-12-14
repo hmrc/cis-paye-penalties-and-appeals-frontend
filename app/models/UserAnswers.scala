@@ -27,7 +27,8 @@ final case class UserAnswers(
                               id: String,
                               data: JsObject = Json.obj(),
                               penaltyId: Option[Long] = None,
-                              lastUpdated: Instant = Instant.now
+                              lastUpdated: Instant = Instant.now,
+                              agent: Option[AgentClient] = None
                             ) {
 
   def get[A](page: Gettable[A])(implicit rds: Reads[A]): Option[A] =
@@ -76,7 +77,8 @@ object UserAnswers {
       (__ \ "_id").read[String] and
       (__ \ "data").read[JsObject] and
       (__ \ "penaltyId").readNullable[Long] and
-      (__ \ "lastUpdated").read(MongoJavatimeFormats.instantFormat)
+      (__ \ "lastUpdated").read(MongoJavatimeFormats.instantFormat) and
+      (__ \ "agent").readNullable[AgentClient]
     ) (UserAnswers.apply _)
   }
 
@@ -88,8 +90,9 @@ object UserAnswers {
       (__ \ "_id").write[String] and
       (__ \ "data").write[JsObject] and
       (__ \ "penaltyId").writeNullable[Long] and
-      (__ \ "lastUpdated").write(MongoJavatimeFormats.instantFormat)
-    ) (ua => (ua.id, ua.data, ua.penaltyId, ua.lastUpdated))
+      (__ \ "lastUpdated").write(MongoJavatimeFormats.instantFormat) and
+      (__ \ "agent").writeNullable[AgentClient]
+    ) (ua => (ua.id, ua.data, ua.penaltyId, ua.lastUpdated, ua.agent))
   }
 
   implicit val format: OFormat[UserAnswers] = OFormat(reads, writes)

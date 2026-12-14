@@ -43,7 +43,7 @@ class CisContractorEndDateController @Inject()(
                                         view: CisContractorEndDateView
                                       )(implicit ec: ExecutionContext) extends FrontendBaseController with I18nSupport {
 
-  def onPageLoad(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
+  def onPageLoad(service: Service, sid: Option[String], mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
     implicit request =>
 
       val form = formProvider()
@@ -56,7 +56,7 @@ class CisContractorEndDateController @Inject()(
       Ok(view(service, preparedForm, mode))
   }
 
-  def onSubmit(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
+  def onSubmit(service: Service, sid: Option[String], mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
     implicit request =>
 
       val form = formProvider()
@@ -69,7 +69,7 @@ class CisContractorEndDateController @Inject()(
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(CisContractorEndDatePage, value))
             _              <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(navigator.nextPage(service, CisContractorEndDatePage, mode, updatedAnswers))
+          } yield Redirect(navigator.nextPage(service, sid, CisContractorEndDatePage, mode, updatedAnswers))
       )
   }
 }

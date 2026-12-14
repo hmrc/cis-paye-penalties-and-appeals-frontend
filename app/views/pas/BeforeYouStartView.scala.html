@@ -51,6 +51,6 @@
 
     @govukButton(
         ButtonViewModel(messages("beforeYouStart.button"))
-        .asLink(controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(service, NormalMode).url)
+        .asLink(controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(service, request.getQueryString("sid"), NormalMode).url)
     )
 }

@@ -48,7 +48,7 @@ class WhyYouAreAppealingController @Inject()(
   // TODO: DTR-10272: get correct appeal reasons based on service (& penalty type if PAYE)
   val reasons: Seq[WhyYouAreAppealing] = appConfig.cisReasons
 
-  def onPageLoad(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
+  def onPageLoad(service: Service, sid: Option[String], mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
     implicit request =>
 
       val preparedForm = request.userAnswers.get(WhyYouAreAppealingPage) match {
@@ -59,7 +59,7 @@ class WhyYouAreAppealingController @Inject()(
       Ok(view(service, preparedForm, reasons, mode))
   }
 
-  def onSubmit(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
+  def onSubmit(service: Service, sid: Option[String], mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
     implicit request =>
 
       form.bindFromRequest().fold(
@@ -84,15 +84,15 @@ class WhyYouAreAppealingController @Inject()(
           } yield {
             value.toString match {
               case "3" | "6" | "21" | "7" | "8" | "13" =>
-                Redirect(controllers.pas.routes.ExcuseEndDateController.onPageLoad(service, mode))
+                Redirect(controllers.pas.routes.ExcuseEndDateController.onPageLoad(service, sid, mode))
               case "17" =>
-                Redirect(controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(service, mode))
+                Redirect(controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(service, sid, mode))
               case "20" =>
-                Redirect(controllers.pas.routes.CisContractorEndDateController.onPageLoad(service, mode))
+                Redirect(controllers.pas.routes.CisContractorEndDateController.onPageLoad(service, sid, mode))
               case "5" =>
-                Redirect(controllers.pas.routes.FileReturnDateController.onPageLoad(service, mode))
+                Redirect(controllers.pas.routes.FileReturnDateController.onPageLoad(service, sid, mode))
               case "18" =>
-                Redirect(controllers.pas.routes.SendYourAppealController.onPageLoad(service))
+                Redirect(controllers.pas.routes.SendYourAppealController.onPageLoad(service, sid))
             }
           }
       )

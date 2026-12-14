@@ -35,19 +35,20 @@ object AppealablePenaltiesViewModel extends PaginationHelper {
   
   def toViewModel(
                    service: Service,
+                   sid: Option[String],
                    response: GetAppealablePenaltiesResponse,
                    currentPage: Int,
                    onwardUrl: String,
                    displayShortDate: Boolean = false
                  )(implicit messages: Messages): Option[AppealablePenaltiesViewModel] = {
     val total = response.total
-    val rows = response.appealablePenalties.map(AppealablePenaltiesDisplayRow.fromRow(service, _, displayShortDate))
+    val rows = response.appealablePenalties.map(AppealablePenaltiesDisplayRow.fromRow(service, sid, _, displayShortDate))
 
     val pagination = getPaginationWithInfoText(
       rows = rows,
       totalRowCount = total,
       paginationIndex = Some(currentPage),
-      urlSelector = (p: Int) => controllers.pas.routes.AppealablePenaltiesController.onPageLoad(service, Some(p)).url
+      urlSelector = (p: Int) => controllers.pas.routes.AppealablePenaltiesController.onPageLoad(service, sid, Some(p)).url
     )
     
     pagination match {
@@ -73,10 +74,10 @@ case class AppealablePenaltiesDisplayRow(
 
 object AppealablePenaltiesDisplayRow {
   
-  def fromRow(service: Service, row: GetAppealablePenaltyItem, displayShortDate: Boolean = false)(implicit messages: Messages): AppealablePenaltiesDisplayRow = {
+  def fromRow(service: Service, sid: Option[String], row: GetAppealablePenaltyItem, displayShortDate: Boolean = false)(implicit messages: Messages): AppealablePenaltiesDisplayRow = {
     AppealablePenaltiesDisplayRow(
       penaltyDetails = PenaltyDetailsViewModel.from(row, displayShortDate),
-      redirectUrl = BeforeYouStartController.onPageLoad(service, row.penaltyId).url
+      redirectUrl = BeforeYouStartController.onPageLoad(service, sid, row.penaltyId).url
     )
   }
 }

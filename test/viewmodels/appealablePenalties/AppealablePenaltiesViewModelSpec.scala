@@ -43,8 +43,7 @@ class AppealablePenaltiesViewModelSpec extends AnyWordSpec with Matchers {
         )
       )
 
-      val result: Option[AppealablePenaltiesViewModel] = AppealablePenaltiesViewModel.toViewModel(Service.Cis, 
-        response = response,
+      val result: Option[AppealablePenaltiesViewModel] = AppealablePenaltiesViewModel.toViewModel(Service.Cis, None, response = response,
         currentPage = 1,
         onwardUrl = "#"
       )(messages)
@@ -64,8 +63,7 @@ class AppealablePenaltiesViewModelSpec extends AnyWordSpec with Matchers {
         appealablePenalties = List.empty
       )
 
-      val result: Option[AppealablePenaltiesViewModel] = AppealablePenaltiesViewModel.toViewModel(Service.Cis, 
-        response = response,
+      val result: Option[AppealablePenaltiesViewModel] = AppealablePenaltiesViewModel.toViewModel(Service.Cis, None, response = response,
         currentPage = 1,
         onwardUrl = "#"
       )(messages)
@@ -113,7 +111,7 @@ class AppealablePenaltiesViewModelSpec extends AnyWordSpec with Matchers {
       )
 
       responseRows.foreach { responseRow =>
-        val result: AppealablePenaltiesDisplayRow = AppealablePenaltiesDisplayRow.fromRow(Service.Cis, responseRow)
+        val result: AppealablePenaltiesDisplayRow = AppealablePenaltiesDisplayRow.fromRow(Service.Cis, None, responseRow)
 
         result.penaltyDetails.penaltyId mustBe "1"
         result.penaltyDetails.issueDate mustBe "1 January 2026"
@@ -133,7 +131,7 @@ class AppealablePenaltiesViewModelSpec extends AnyWordSpec with Matchers {
           penaltyAmount = BigDecimal(1000.87)
         )
 
-      val result: AppealablePenaltiesDisplayRow = AppealablePenaltiesDisplayRow.fromRow(Service.Cis, responseRow, true)
+      val result: AppealablePenaltiesDisplayRow = AppealablePenaltiesDisplayRow.fromRow(Service.Cis, None, responseRow, true)
 
       result.penaltyDetails.issueDate mustBe "1 Jan 2026"
       result.penaltyDetails.taxPeriodEndDate mustBe "1 Apr 2026"
@@ -149,7 +147,7 @@ class AppealablePenaltiesViewModelSpec extends AnyWordSpec with Matchers {
       )
 
       val ex: IllegalStateException = intercept[IllegalStateException] {
-        AppealablePenaltiesDisplayRow.fromRow(Service.Cis, emptyRow)
+        AppealablePenaltiesDisplayRow.fromRow(Service.Cis, None, emptyRow)
       }
 
       ex.getMessage mustBe "[PenaltyDetailsViewModel][from] Invalid penaltyType: invalid"

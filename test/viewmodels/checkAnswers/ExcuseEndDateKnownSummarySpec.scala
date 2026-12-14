@@ -39,7 +39,7 @@ class ExcuseEndDateKnownSummarySpec extends SpecBase {
         running(application) {
           implicit val msgs: Messages = messages(application)
 
-          val row = ExcuseEndDateKnownSummary.row(Service.Cis, userAnswers).getOrElse(fail("Failed to get summary list row"))
+          val row = ExcuseEndDateKnownSummary.row(Service.Cis, None, userAnswers).getOrElse(fail("Failed to get summary list row"))
 
           val result = row match {
             case Row(r) => r
@@ -52,7 +52,7 @@ class ExcuseEndDateKnownSummarySpec extends SpecBase {
           contentString mustEqual msgs("site.yes")
 
           result.actions.get.items.size mustEqual 1
-          result.actions.get.items.head.href mustEqual controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(Service.Cis, CheckMode).url
+          result.actions.get.items.head.href mustEqual controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(Service.Cis, None, CheckMode).url
           result.actions.get.items.head.content.asHtml.toString() must include(msgs("site.change"))
           result.actions.get.items.head.visuallyHiddenText.value mustEqual msgs("excuseEndDateKnown.change.hidden")
         }
@@ -67,7 +67,7 @@ class ExcuseEndDateKnownSummarySpec extends SpecBase {
         running(application) {
           implicit val msgs: Messages = messages(application)
 
-          val row = ExcuseEndDateKnownSummary.row(Service.Cis, userAnswers).getOrElse(fail("Failed to get summary list row"))
+          val row = ExcuseEndDateKnownSummary.row(Service.Cis, None, userAnswers).getOrElse(fail("Failed to get summary list row"))
 
           val result = row match {
             case Row(r) => r
@@ -80,7 +80,7 @@ class ExcuseEndDateKnownSummarySpec extends SpecBase {
           contentString mustEqual msgs("site.no")
 
           result.actions.get.items.size mustEqual 1
-          result.actions.get.items.head.href mustEqual controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(Service.Cis, CheckMode).url
+          result.actions.get.items.head.href mustEqual controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(Service.Cis, None, CheckMode).url
           result.actions.get.items.head.content.asHtml.toString() must include(msgs("site.change"))
           result.actions.get.items.head.visuallyHiddenText.value mustEqual msgs("excuseEndDateKnown.change.hidden")
         }
@@ -100,11 +100,11 @@ class ExcuseEndDateKnownSummarySpec extends SpecBase {
           running(application) {
             implicit val msgs: Messages = messages(application)
 
-            val result = ExcuseEndDateKnownSummary.row(Service.Cis, userAnswers).getOrElse(fail("Failed to get summary list row"))
+            val result = ExcuseEndDateKnownSummary.row(Service.Cis, None, userAnswers).getOrElse(fail("Failed to get summary list row"))
 
             result match {
               case Missing(call) =>
-                call mustEqual controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(Service.Cis, CheckMode)
+                call mustEqual controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(Service.Cis, None, CheckMode)
 
               case Row(_) =>
                 fail("Expected Missing but got Row")
@@ -124,7 +124,7 @@ class ExcuseEndDateKnownSummarySpec extends SpecBase {
             val userAnswers = emptyUserAnswers
               .set(WhyYouAreAppealingPage, WhyYouAreAppealing.Contractor).success.value
 
-            ExcuseEndDateKnownSummary.row(Service.Cis, userAnswers) mustBe None
+            ExcuseEndDateKnownSummary.row(Service.Cis, None, userAnswers) mustBe None
           }
         }
       }
@@ -137,7 +137,7 @@ class ExcuseEndDateKnownSummarySpec extends SpecBase {
           running(application) {
             implicit val msgs: Messages = messages(application)
 
-            ExcuseEndDateKnownSummary.row(Service.Cis, emptyUserAnswers) mustBe None
+            ExcuseEndDateKnownSummary.row(Service.Cis, None, emptyUserAnswers) mustBe None
           }
         }
       }

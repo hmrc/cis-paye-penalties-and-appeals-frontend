@@ -33,7 +33,7 @@ class BeforeYouStartControllerSpec extends SpecBase {
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
 
       running(application) {
-        val request = FakeRequest(GET, routes.BeforeYouStartController.onPageLoad(Service.Cis, penaltyId).url)
+        val request = FakeRequest(GET, routes.BeforeYouStartController.onPageLoad(Service.Cis, None, penaltyId).url)
 
         val result = route(application, request).value
 

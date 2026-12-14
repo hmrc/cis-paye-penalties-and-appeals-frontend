@@ -45,7 +45,7 @@ class AppealConfirmationController @Inject()(
   // TODO: only added CIS org route. Once authentication is set up route will depend on if the user is from CIS/PAYE and if they are a contractor or agent
   private val onwardUrl = appConfig.manageCisAccountOrgUrl
 
-  def onPageLoad(service: Service): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
+  def onPageLoad(service: Service, sid: Option[String]): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
     implicit request =>
       request.userAnswers.get(SendYourAppealPage) match {
         case Some(receipt) =>

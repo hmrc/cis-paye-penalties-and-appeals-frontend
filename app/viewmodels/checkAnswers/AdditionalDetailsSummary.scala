@@ -31,8 +31,8 @@ import viewmodels.implicits.*
 
 object AdditionalDetailsSummary  {
 
-  def row(service: Service, answers: UserAnswers)(implicit messages: Messages): Option[SummaryRowResult] = {
-    val changeRoute = routes.AdditionalDetailsController.onPageLoad(service, CheckMode)
+  def row(service: Service, sid: Option[String], answers: UserAnswers)(implicit messages: Messages): Option[SummaryRowResult] = {
+    val changeRoute = routes.AdditionalDetailsController.onPageLoad(service, sid, CheckMode)
 
     answers.get(AdditionalDetailsPage).map { answer =>
       Row(

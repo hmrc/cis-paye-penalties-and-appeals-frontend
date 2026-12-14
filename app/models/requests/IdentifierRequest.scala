@@ -19,4 +19,16 @@ package models.requests
 import models.EmployerReference
 import play.api.mvc.{Request, WrappedRequest}
 
-case class IdentifierRequest[A] (request: Request[A], userId: String, employerReference: EmployerReference, isAgent: Boolean = false) extends WrappedRequest[A](request)
+/** For an agent, `sessionId` is the id from the url that points at their own record. Everyone else has none and keeps
+  * one record per user, so `answersKey` is the key the answers are stored under in both cases.
+  */
+case class IdentifierRequest[A] (
+                                  request: Request[A],
+                                  userId: String,
+                                  employerReference: EmployerReference,
+                                  isAgent: Boolean = false,
+                                  sessionId: Option[String] = None
+                                ) extends WrappedRequest[A](request) {
+
+  def answersKey: String = sessionId.getOrElse(userId)
+}

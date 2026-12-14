@@ -44,8 +44,8 @@ class CisContractorEndDateControllerSpec extends SpecBase with MockitoSugar {
   private val formProvider = new CisContractorEndDateFormProvider(timeMachine)
   private def form = formProvider()
 
-  private lazy val cisContractorEndDateRoute = routes.CisContractorEndDateController.onPageLoad(Service.Cis, NormalMode).url
-  private lazy val cisContractorEndDateRouteCheckMode = routes.CisContractorEndDateController.onPageLoad(Service.Cis, CheckMode).url
+  private lazy val cisContractorEndDateRoute = routes.CisContractorEndDateController.onPageLoad(Service.Cis, None, NormalMode).url
+  private lazy val cisContractorEndDateRouteCheckMode = routes.CisContractorEndDateController.onPageLoad(Service.Cis, None, CheckMode).url
 
   def onwardRoute = Call("GET", "/foo")
 

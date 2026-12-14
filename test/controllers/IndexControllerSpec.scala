@@ -35,7 +35,7 @@ class IndexControllerSpec extends SpecBase {
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual controllers.pas.routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url
+        redirectLocation(result).value mustEqual controllers.pas.routes.AppealablePenaltiesController.onPageLoad(Service.Cis, None, Some(1)).url
       }
     }
 
@@ -49,7 +49,7 @@ class IndexControllerSpec extends SpecBase {
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual controllers.pas.routes.AppealablePenaltiesController.onPageLoad(Service.Paye, Some(1)).url
+        redirectLocation(result).value mustEqual controllers.pas.routes.AppealablePenaltiesController.onPageLoad(Service.Paye, None, Some(1)).url
       }
     }
 

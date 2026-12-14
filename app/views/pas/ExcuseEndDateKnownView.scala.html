@@ -30,7 +30,7 @@
 
 @layout(pageTitle = title(form, messages("excuseEndDateKnown.title"), service), service = service) {
 
-    @formHelper(action = controllers.pas.routes.ExcuseEndDateKnownController.onSubmit(service, mode), Symbol("autoComplete") -> "off") {
+    @formHelper(action = controllers.pas.routes.ExcuseEndDateKnownController.onSubmit(service, request.getQueryString("sid"), mode), Symbol("autoComplete") -> "off") {
 
         @if(form.errors.nonEmpty) {
             @govukErrorSummary(ErrorSummaryViewModel(form))

@@ -41,7 +41,7 @@ class ExcuseEndDateKnownControllerSpec extends SpecBase with MockitoSugar {
   private val formProvider = new ExcuseEndDateKnownFormProvider()
   private val form = formProvider()
 
-  private lazy val excuseEndDateKnownRoute = routes.ExcuseEndDateKnownController.onPageLoad(Service.Cis, NormalMode).url
+  private lazy val excuseEndDateKnownRoute = routes.ExcuseEndDateKnownController.onPageLoad(Service.Cis, None, NormalMode).url
 
   "ExcuseEndDateKnown Controller" - {
 
@@ -127,7 +127,7 @@ class ExcuseEndDateKnownControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.AdditionalDetailsController.onPageLoad(Service.Cis, NormalMode).url
+        redirectLocation(result).value mustEqual routes.AdditionalDetailsController.onPageLoad(Service.Cis, None, NormalMode).url
       }
     }
 

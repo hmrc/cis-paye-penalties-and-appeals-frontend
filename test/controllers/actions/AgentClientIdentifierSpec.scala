@@ -19,16 +19,19 @@ package controllers.actions
 import base.SpecBase
 import config.FrontendAppConfig
 import controllers.routes
-import models.{EmployerReference, Service}
+import models.{AgentClient, EmployerReference, Service, UserAnswers}
+import org.mockito.ArgumentMatchers.any
+import org.mockito.Mockito.{mock, when}
 import play.api.mvc.{Action, AnyContent, BodyParsers, Results}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
+import repositories.SessionRepository
 import uk.gov.hmrc.auth.core.*
-import utils.AgentClientSession
 
 import scala.concurrent.ExecutionContext.Implicits.global
+import scala.concurrent.Future
 
-/** An agent has no CIS or PAYE enrolment, so the service identifiers take the client from the session. */
+/** An agent has no CIS or PAYE enrolment, so the identifier takes the client from the record the sid in the url points at. */
 class AgentClientIdentifierSpec extends SpecBase {
 
   private val client = EmployerReference("754", "EZ00100")
@@ -36,63 +39,67 @@ class AgentClientIdentifierSpec extends SpecBase {
   private val agentEnrolment = Enrolment("IR-PAYE-AGENT", Seq(EnrolmentIdentifier("IRAgentReference", "ABC123")), "Activated")
 
   class Harness(authAction: IdentifierAction) {
-    def onPageLoad(): Action[AnyContent] = authAction { request => Results.Ok(request.employerReference.toString) }
-  }
-
-  class FlagHarness(authAction: IdentifierAction) {
-    def onPageLoad(): Action[AnyContent] = authAction { request => Results.Ok(request.isAgent.toString) }
+    def onPageLoad(): Action[AnyContent] = authAction { request =>
+      Results.Ok(s"${request.employerReference}|${request.isAgent}|${request.sessionId.getOrElse("")}")
+    }
   }
 
   private def agentConnector = new FakeSucceedingAuthConnector(Some("id"), Set(agentEnrolment), Some(AffinityGroup.Agent))
 
-  private def runCis(connector: AuthConnector, session: Seq[(String, String)])(assertions: scala.concurrent.Future[play.api.mvc.Result] => Any): Unit = {
+  private def record(agentId: String = "id", service: Service = Service.Cis): UserAnswers =
+    UserAnswers(id = "sid-1", agent = Some(AgentClient(agentId, service.root, client)))
+
+  private def run(connector: AuthConnector, stored: Option[UserAnswers], url: String)(assertions: Future[play.api.mvc.Result] => Any): Unit = {
+    val repository = mock(classOf[SessionRepository])
+    when(repository.get(any[String])) thenReturn Future.successful(stored)
+
     val application = applicationBuilder(userAnswers = None).build()
     running(application) {
       val bodyParsers = application.injector.instanceOf[BodyParsers.Default]
       val appConfig   = application.injector.instanceOf[FrontendAppConfig]
-      val action      = new AuthenticatedIdentifierAction(connector, appConfig, bodyParsers)
-      assertions(new Harness(action).onPageLoad()(FakeRequest().withSession(session*)))
+      val action      = new AuthenticatedIdentifierAction(connector, appConfig, bodyParsers, repository)
+      assertions(new Harness(action).onPageLoad()(FakeRequest(GET, url)))
     }
   }
 
-  private def unauthorised(result: scala.concurrent.Future[play.api.mvc.Result]): Unit = {
+  private def unauthorised(result: Future[play.api.mvc.Result]): Unit = {
     status(result) mustBe SEE_OTHER
     redirectLocation(result).value mustBe routes.UnauthorisedController.onPageLoad().url
   }
 
   "An agent on the CIS root" - {
 
-    "must run the block with the client held in the session" in {
-      runCis(agentConnector, AgentClientSession.entries(Service.Cis, client)) { result =>
+    "must get the client, the agent flag and the session id from the record the sid points at" in {
+      run(agentConnector, Some(record()), "/?sid=sid-1") { result =>
         status(result) mustBe OK
-        contentAsString(result) mustBe client.toString
+        contentAsString(result) mustBe s"$client|true|sid-1"
       }
     }
 
-    "must mark the request as coming from an agent" in {
-      val application = applicationBuilder(userAnswers = None).build()
-      running(application) {
-        val bodyParsers = application.injector.instanceOf[BodyParsers.Default]
-        val appConfig   = application.injector.instanceOf[FrontendAppConfig]
-        val action      = new AuthenticatedIdentifierAction(agentConnector, appConfig, bodyParsers)
-        val result      = new FlagHarness(action).onPageLoad()(FakeRequest().withSession(AgentClientSession.entries(Service.Cis, client)*))
-
-        contentAsString(result) mustBe "true"
-      }
+    "must go to unauthorised when there is no sid" in {
+      run(agentConnector, Some(record()), "/") { result => unauthorised(result) }
     }
 
-    "must go to unauthorised when there is no client in the session" in {
-      runCis(agentConnector, Seq.empty) { result => unauthorised(result) }
+    "must go to unauthorised when no record exists for the sid" in {
+      run(agentConnector, None, "/?sid=sid-1") { result => unauthorised(result) }
     }
 
-    "must go to unauthorised when the client was authorised for the PAYE service" in {
-      runCis(agentConnector, AgentClientSession.entries(Service.Paye, client)) { result => unauthorised(result) }
+    "must go to unauthorised when the record belongs to a different agent" in {
+      run(agentConnector, Some(record(agentId = "someone-else")), "/?sid=sid-1") { result => unauthorised(result) }
+    }
+
+    "must go to unauthorised when the record was created for the PAYE service" in {
+      run(agentConnector, Some(record(service = Service.Paye)), "/?sid=sid-1") { result => unauthorised(result) }
+    }
+
+    "must go to unauthorised when the record has no agent client" in {
+      run(agentConnector, Some(UserAnswers(id = "sid-1")), "/?sid=sid-1") { result => unauthorised(result) }
     }
 
     "must go to unauthorised without an activated IR-PAYE-AGENT enrolment" in {
       val connector = new FakeSucceedingAuthConnector(Some("id"), Set.empty, Some(AffinityGroup.Agent))
 
-      runCis(connector, AgentClientSession.entries(Service.Cis, client)) { result => unauthorised(result) }
+      run(connector, Some(record()), "/?sid=sid-1") { result => unauthorised(result) }
     }
   }
 }

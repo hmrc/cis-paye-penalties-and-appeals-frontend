@@ -87,7 +87,7 @@ class CisAppealReceivedControllerSpec extends SpecBase {
     def app(userAnswers: Option[UserAnswers] = Some(validUserAnswers)): Application =
       applicationBuilder(userAnswers = userAnswers).build()
 
-    lazy val onPageLoadRoute: String = controllers.pas.routes.CisAppealReceivedController.onPageLoad(Service.Cis).url
+    lazy val onPageLoadRoute: String = controllers.pas.routes.CisAppealReceivedController.onPageLoad(Service.Cis, None).url
     lazy val journeyRecoveryRoute: String = controllers.routes.JourneyRecoveryController.onPageLoad().url
   }
 }
