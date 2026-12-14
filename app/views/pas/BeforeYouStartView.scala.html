@@ -29,7 +29,7 @@
 
 @(service: Service, client: String)(implicit request: Request[_], messages: Messages)
 
-@layout(pageTitle = titleNoForm(messages("beforeYouStart.title"))) {
+@layout(pageTitle = titleNoForm(messages("beforeYouStart.title"), service), service = service) {
 
     <span class="govuk-caption-l">@client</span>
     @h1("beforeYouStart.heading")

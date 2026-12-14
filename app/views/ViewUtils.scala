@@ -16,19 +16,22 @@
 
 package views
 
+import models.Service
+import models.Service.Cis
 import play.api.data.Form
 import play.api.i18n.Messages
 
 object ViewUtils {
 
-  def title(form: Form[_], title: String, section: Option[String] = None)(implicit messages: Messages): String =
+  def title(form: Form[_], title: String, service: Service = Cis, section: Option[String] = None)(implicit messages: Messages): String =
     titleNoForm(
       title   = s"${errorPrefix(form)} ${messages(title)}",
-      section = section
+      section = section,
+      service = service
     )
 
-  def titleNoForm(title: String, section: Option[String] = None)(implicit messages: Messages): String =
-    s"${messages(title)} - ${section.fold("")(messages(_) + " - ")} ${messages("site.govuk")}"
+  def titleNoForm(title: String, service: Service = Cis, section: Option[String] = None)(implicit messages: Messages): String =
+    s"${messages(title)} - ${section.fold("")(messages(_) + " - ")}${messages(s"service.name.$service")} - ${messages("site.govuk")}"
 
   def errorPrefix(form: Form[_])(implicit messages: Messages): String = {
     if (form.hasErrors || form.hasGlobalErrors) messages("error.title.prefix") else ""
