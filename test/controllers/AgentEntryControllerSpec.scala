@@ -18,8 +18,8 @@ package controllers
 
 import base.SpecBase
 import controllers.actions.{AgentAuthorisationGuard, EntryIdentifierAction, FakeEntryIdentifierAction}
-import models.Service
-import org.mockito.ArgumentMatchers.{any, eq as eqTo}
+import models.{Service, UserAnswers}
+import org.mockito.ArgumentMatchers.{any, argThat, eq as eqTo}
 import org.mockito.Mockito.{never, reset, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
 import play.api.inject.bind
@@ -38,7 +38,7 @@ class AgentEntryControllerSpec extends SpecBase with MockitoSugar {
 
   private def application(isAgent: Boolean) = {
     reset(guard, sessionRepository)
-    when(sessionRepository.clear(any())) thenReturn Future.successful(true)
+    when(sessionRepository.set(any())) thenReturn Future.successful(true)
     applicationBuilder(userAnswers = None)
       .overrides(
         bind[EntryIdentifierAction].toInstance(new FakeEntryIdentifierAction(play.api.test.Helpers.stubControllerComponents().parsers, isAgent)),
@@ -54,7 +54,7 @@ class AgentEntryControllerSpec extends SpecBase with MockitoSugar {
 
     "when an agent is authorised for a CIS client" - {
 
-      "must keep the client in the session, clear old answers and redirect to the CIS penalties page" in {
+      "must keep the client in the session, start with empty answers and redirect to the CIS penalties page" in {
         val app = application(isAgent = true)
         when(guard.checkCisAgent(eqTo("754"), eqTo("EZ00100"))(any())) thenReturn Future.successful(Right(()))
 
@@ -65,7 +65,7 @@ class AgentEntryControllerSpec extends SpecBase with MockitoSugar {
           redirectLocation(result).value mustBe controllers.pas.routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(1)).url
           session(result).get("agentClientService") mustBe Some(Service.Cis.root)
           AgentClientSession.clientFor(session(result), Service.Cis).value.hmrcOfficeNumber mustBe "754"
-          verify(sessionRepository).clear("id")
+          verify(sessionRepository).set(argThat[UserAnswers](_.id == "id"))
         }
       }
     }
@@ -98,7 +98,7 @@ class AgentEntryControllerSpec extends SpecBase with MockitoSugar {
           status(result) mustBe SEE_OTHER
           redirectLocation(result).value mustBe unauthorisedUrl
           session(result).get("agentClientService") mustBe None
-          verify(sessionRepository, never()).clear(any())
+          verify(sessionRepository, never()).set(any())
         }
       }
     }

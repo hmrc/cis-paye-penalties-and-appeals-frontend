@@ -17,7 +17,7 @@
 package controllers
 
 import controllers.actions.{AgentAuthorisationGuard, EntryIdentifierAction}
-import models.{EmployerReference, Service}
+import models.{EmployerReference, Service, UserAnswers}
 import play.api.Logging
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Result}
 import repositories.SessionRepository
@@ -57,8 +57,9 @@ class AgentEntryController @Inject()(
           case Left(result) =>
             Future.successful(result)
           case Right(_) =>
-            // Answers are kept per user, not per client, so start clean for this client
-            sessionRepository.clear(request.userId).map { _ =>
+            // Answers are kept per user, not per client, so start with an empty set for this client.
+            // The penalties page needs the record to exist, same as the normal start page creates.
+            sessionRepository.set(UserAnswers(request.userId)).map { _ =>
               Redirect(controllers.pas.routes.AppealablePenaltiesController.onPageLoad(service, Some(1)))
                 .addingToSession(AgentClientSession.entries(service, EmployerReference(taxOfficeNumber, taxOfficeReference))*)
             }
