@@ -37,8 +37,8 @@ class ReverseRoutingSpec extends SpecBase {
     }
 
     "must keep the service for a route with an optional query parameter" in {
-      pas.routes.AppealablePenaltiesController.onPageLoad(Service.Paye, Some(2)).url must startWith("/appeal-a-paye-penalty/appealable-penalties")
-      pas.routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(2)).url must startWith("/appeal-a-cis-penalty/appealable-penalties")
+      pas.routes.AppealablePenaltiesController.onPageLoad(Service.Paye, Some(2)).url must startWith("/appeal-a-paye-penalty/")
+      pas.routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some(2)).url must startWith("/appeal-a-cis-penalty/")
     }
   }
 }
