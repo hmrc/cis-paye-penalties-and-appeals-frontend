@@ -46,7 +46,8 @@ signedOut.guidance = We did not save your answers.
 unauthorised.title = You can’t access this service with this account
 unauthorised.heading = You can’t access this service with this account
 
-appealablePenalties.title                     = Penalties you can appeal
+appealablePenalties.title.cis                     = Penalties you can appeal - Appeal a CIS Penalty
+appealablePenalties.title.paye                     = Penalties you can appeal - Appeal a PAYE Penalty
 appealablePenalties.title.zeroPenalties       = There are no penalties to appeal
 appealablePenalties.heading.zeroPenalties     = There are no penalties to appeal
 appealablePenalties.heading.onePenalty        = There is one penalty you can appeal
@@ -76,7 +77,7 @@ appealablePenalties.penalty.cis6 = Tax geared penalty 2
 appealablePenalties.penalty.filing = Late filing penalty
 appealablePenalties.penalty.payment = Late payment penalty
 
-beforeYouStart.title = Before you start
+beforeYouStart.title = Before you start - Appeal a CIS Penalty
 beforeYouStart.heading = Before you start
 beforeYouStart.p1 = To appeal a penalty, you must tell us:
 beforeYouStart.list.bullet1.text = the reason that led to the penalty, HMRC calls this a
@@ -86,14 +87,14 @@ beforeYouStart.list.bullet3 = what happened in your own words
 beforeYouStart.warning = If HMRC decide we need extra information or evidence after reviewing your appeal, we will contact you.
 beforeYouStart.button = Start the appeal
 
-excuseEndDateKnown.title = Do you know when your reasonable excuse ended?
+excuseEndDateKnown.title = Do you know when your reasonable excuse ended? - Appeal a CIS Penalty
 excuseEndDateKnown.heading = Do you know when your reasonable excuse ended?
 excuseEndDateKnown.hint = This is the earliest date you could have acted to avoid the penalty
 excuseEndDateKnown.checkYourAnswersLabel = Do you know when your reasonable excuse ended?
 excuseEndDateKnown.error.required = Select yes if you know when your reasonable excuse ended
 excuseEndDateKnown.change.hidden = Do you know when your reasonable excuse ended?
 
-reasonableExcuseEndDate.title                   = When did your reasonable excuse end?
+reasonableExcuseEndDate.title                   = When did your reasonable excuse end? - Appeal a CIS Penalty
 reasonableExcuseEndDate.heading                 = When did your reasonable excuse end?
 reasonableExcuseEndDate.group1.hint             = This is the earliest date you could have acted to avoid the penalty. For example, 27 3 2024.
 reasonableExcuseEndDate.group3.hint             = For example, 27 3 2024
@@ -105,7 +106,7 @@ reasonableExcuseEndDate.error.maxDate           = placeholder max date error
 reasonableExcuseEndDate.checkYourAnswersLabel   = When did your reasonable excuse end?
 reasonableExcuseEndDate.change.hidden           = When did your reasonable excuse end?
 
-whyYouAreAppealing.title                    = Why are you appealing this penalty?
+whyYouAreAppealing.title                    = Why are you appealing this penalty? - Appeal a CIS Penalty
 whyYouAreAppealing.title.caption            = You can enter additional details about every reason for appeal
 whyYouAreAppealing.caption                  = Client Name, late filing penalty for tax period ending (Tax period end date)
 whyYouAreAppealing.heading                  = Why are you appealing this penalty?
@@ -133,8 +134,8 @@ whyYouAreAppealing.checkYourAnswersLabel    = Reason for appeal
 whyYouAreAppealing.error.required           = Give reason for appeal
 whyYouAreAppealing.change.hidden            = Reason for appeal
 
-cisContractorEndDate.title = Your CIS registration
-cisContractorEndDate.heading = Your CIS registration
+cisContractorEndDate.title = You told us you are no longer a CIS contractor - Appeal a CIS Penalty
+cisContractorEndDate.heading = You told us you are no longer a CIS contractor
 cisContractorEndDate.p1 = Your reason for appeal means you’re no longer a contractor under the Construction Industry Scheme. This is because you’ve permanently stopped hiring and paying subcontractors for construction work.
 cisContractorEndDate.h2 = When did you stop being a CIS contractor?
 cisContractorEndDate.hint = Enter the date you last paid a subcontractor under the scheme. For example, 27 3 2024.
@@ -145,7 +146,7 @@ cisContractorEndDate.error.required = placeholder required error
 cisContractorEndDate.error.invalid = placeholder invalid error
 cisContractorEndDate.change.hidden = When did you stop being a CIS contractor?
 
-fileReturnDate.title                 = When did you file the return?
+fileReturnDate.title                 = When did you file the return? - Appeal a CIS Penalty
 fileReturnDate.heading               = When did you file the return?
 fileReturnDate.hint                  = This is the date you submitted the online return to HMRC. For example, 27 3 2024.
 fileReturnDate.error.invalid         = placeholder invalid error
@@ -156,7 +157,7 @@ fileReturnDate.error.maxDate         = placeholder max date error
 fileReturnDate.checkYourAnswersLabel = When did you file the return?
 fileReturnDate.change.hidden         = When did you file the return?
 
-additionalDetails.title = Additional details
+additionalDetails.title = Additional details - Appeal a CIS Penalty
 additionalDetails.heading = Additional details
 additionalDetails.p1 = This is where you can tell us more about your reason for appeal. Explain:
 additionalDetails.list.bullet1 = what happened
@@ -169,7 +170,7 @@ additionalDetails.error.required = Enter additional details
 additionalDetails.error.length = Additional details must be 1000 characters or less
 additionalDetails.change.hidden = Additional details
 
-sendYourAppeal.title = Send your appeal
+sendYourAppeal.title = Send your appeal - Appeal a CIS Penalty
 sendYourAppeal.heading = Send your appeal
 sendYourAppeal.penaltyDetails.heading = Penalty details
 sendYourAppeal.checkYourAnswers.heading = Check your answers
@@ -177,7 +178,7 @@ sendYourAppeal.declaration.heading = Declaration
 sendYourAppeal.declaration.p1 = By submitting this appeal, you are making a legal declaration that the information is correct and complete to the best of your knowledge. A false declaration can result in prosecution.
 sendYourAppeal.button = Accept and send
 
-appealConfirmation.title = Appeal confirmation
+appealConfirmation.title = Appeal confirmation - Appeal a CIS Penalty
 appealConfirmation.heading = Appeal confirmation
 appealConfirmation.p1 = Sent at {0} GMT on {1}.
 appealConfirmation.acknowledgementReference = Acknowledgement reference:
@@ -186,7 +187,7 @@ appealConfirmation.link2.text = View a PDF of this page
 appealConfirmation.penaltyDetails.heading = Penalty details
 appealConfirmation.appealDetails.heading = Appeal details
 
-cisAppealReceived.title = Appeal received
+cisAppealReceived.title = Appeal received - Appeal a CIS Penalty
 cisAppealReceived.heading = Appeal received
 cisAppealReceived.ref = Acknowledgement reference
 cisAppealReceived.timestamp = Sent at {0} GMT on {1}.

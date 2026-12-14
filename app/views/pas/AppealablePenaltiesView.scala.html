@@ -73,8 +73,7 @@
     </ul>
 }
 
-@layout(pageTitle = titleNoForm(messages(s"appealablePenalties.title${if(vm.total == 0){".zeroPenalties"}else{""}}")), showBackLink = false, isFullWidth = vm.total > 0) {
-
+@layout(pageTitle = titleNoForm(messages(s"${if(service == Cis){"appealablePenalties.title.cis"}else{"appealablePenalties.title.paye"}}${if(vm.total == 0){".zeroPenalties"}else{""}}")), showBackLink = false, isFullWidth = vm.total > 0) {
     @caption("Client name")
 
     @vm.total match {
