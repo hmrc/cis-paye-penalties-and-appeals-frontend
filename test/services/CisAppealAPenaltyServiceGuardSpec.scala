@@ -42,6 +42,20 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
 
     "buildSubmissionRequest" - {
 
+      "when the user is an agent" - {
+
+        "must send Agent as the appellant type" in {
+          val reasonForAppeal = excuseGroup1.head
+          val userAnswers = emptyUserAnswers.copy(penaltyId = Some(penaltyId))
+            .set(WhyYouAreAppealingPage, reasonForAppeal).success.value
+            .set(ExcuseEndDatePage, excuseEndDate).success.value
+            .set(AdditionalDetailsPage, additionalDetails).success.value
+          val result = service.buildSubmissionRequest(penaltyId, getAppealablePenaltyResponse, userAnswers, isAgent = true)
+
+          result.map(_.appellantType) mustBe Right("Agent")
+        }
+      }
+
       "when reason for appeal is excuse group 1" - {
 
         "must return a Right(SubmitAppealRequest) when valid data is passed" in {
