@@ -28,7 +28,7 @@
 
 @(service: Service, form: Form[_], mode: Mode)(implicit request: Request[_], messages: Messages)
 
-@layout(pageTitle = title(form, messages("excuseEndDateKnown.title"))) {
+@layout(pageTitle = title(form, messages("excuseEndDateKnown.title"), service), service = service) {
 
     @formHelper(action = controllers.pas.routes.ExcuseEndDateKnownController.onSubmit(service, mode), Symbol("autoComplete") -> "off") {
 

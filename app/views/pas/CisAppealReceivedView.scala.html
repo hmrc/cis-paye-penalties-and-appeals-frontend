@@ -39,7 +39,7 @@
 @messages("cisAppealReceived.ref") <br>
     <strong>@acknowledgementReference</strong>
 }
-@layout(pageTitle = titleNoForm(messages("cisAppealReceived.title")), showBackLink = false) {
+@layout(pageTitle = titleNoForm(messages("cisAppealReceived.title"), service), service = service, showBackLink = false) {
     @govukPanel(
         Panel(
             title = Text(messages("cisAppealReceived.heading")),

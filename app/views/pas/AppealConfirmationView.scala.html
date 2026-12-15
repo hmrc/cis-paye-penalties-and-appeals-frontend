@@ -42,7 +42,7 @@
   @p(acknowledgementReference, extraClasses = "govuk-!-font-weight-bold")
 }
 
-@layout(pageTitle = titleNoForm(messages("appealConfirmation.title"))) {
+@layout(pageTitle = titleNoForm(messages("appealConfirmation.title"), service), service = service) {
 
   @caption("Client name")
   @h1("appealConfirmation.heading")

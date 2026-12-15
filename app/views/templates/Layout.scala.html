@@ -20,6 +20,8 @@
 @import uk.gov.hmrc.hmrcfrontend.views.html.components._
 @import uk.gov.hmrc.govukfrontend.views.html.components._
 @import uk.gov.hmrc.hmrcfrontend.views.viewmodels.hmrcstandardpage._
+@import uk.gov.hmrc.govukfrontend.views.Aliases.{ServiceNavigation, ServiceNavigationItem}
+@import models.Service.Cis
 
 @this(
     appConfig: FrontendAppConfig,
@@ -29,7 +31,22 @@
     hmrcStandardPage: HmrcStandardPage
 )
 
-@(pageTitle: String, showBackLink: Boolean = true, timeout: Boolean = true, showSignOut: Boolean = true, showHmrcBanner: Boolean = false, isFullWidth: Boolean = false)(contentBlock: Html)(implicit rh: RequestHeader, messages: Messages)
+@(
+    pageTitle: String,
+    showBackLink: Boolean = true,
+    timeout: Boolean = true,
+    showSignOut: Boolean = true,
+    showHmrcBanner: Boolean = false,
+    isFullWidth: Boolean = false,
+    service: Service = Cis
+)(contentBlock: Html)(implicit rh: RequestHeader, messages: Messages)
+
+@serviceNavigation = @{
+    ServiceNavigation(
+        serviceName = Some(messages(s"service.name.$service")),
+        serviceUrl  = Some(routes.IndexController.onPageLoad(service).url)
+    )
+}
 
 @head = {
 
@@ -84,5 +101,6 @@
         phaseBanner = Some(alphaBanner(appConfig.feedbackUrl))
     ),
     isWelshTranslationAvailable = appConfig.languageTranslationEnabled,
-    backLink = if (showBackLink) Some(BackLink.mimicsBrowserBackButtonViaJavaScript) else None
+    backLink = if (showBackLink) Some(BackLink.mimicsBrowserBackButtonViaJavaScript) else None,
+    serviceNavigation = Some(serviceNavigation)
 ))(content)

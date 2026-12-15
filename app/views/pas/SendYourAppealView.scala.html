@@ -29,7 +29,7 @@
 
 @(service: Service, penaltyDetailsSummary: SummaryList, answersSummary: SummaryList)(implicit request: Request[_], messages: Messages)
 
-@layout(pageTitle = titleNoForm(messages("sendYourAppeal.title"))) {
+@layout(pageTitle = titleNoForm(messages("sendYourAppeal.title"), service), service = service) {
     @formHelper(action = controllers.pas.routes.SendYourAppealController.onSubmit(service)) {
 
         @caption("Client name")
