@@ -17,10 +17,9 @@
 package controllers.pas
 
 import base.SpecBase
-import models.Service
 import forms.pas.ExcuseEndDateFormProvider
-import models.WhyYouAreAppealing.{excuseGroup1, excuseGroup3, excuseGroup5}
-import models.{CheckMode, NormalMode}
+import models.WhyYouAreAppealing.{cisExcuseGroup1, cisExcuseGroup5, cisPayeExcuseGroup3, payeExcuseGroup2, payeExcuseGroup4}
+import models.{CheckMode, NormalMode, Service}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
@@ -49,14 +48,17 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
   private val formProvider = new ExcuseEndDateFormProvider(timeMachine)
   private val form: Form[LocalDate] = formProvider()
 
-  lazy private val excuseEndDateRoute = routes.ExcuseEndDateController.onPageLoad(Service.Cis, NormalMode).url
-  lazy private val excuseEndDateRouteCheckMode = routes.ExcuseEndDateController.onPageLoad(Service.Cis, CheckMode).url
+  lazy private val cisExcuseEndDateRoute = routes.ExcuseEndDateController.onPageLoad(Service.Cis, NormalMode).url
+  lazy private val cisExcuseEndDateRouteCheckMode = routes.ExcuseEndDateController.onPageLoad(Service.Cis, CheckMode).url
+  lazy private val payeExcuseEndDateRoute = routes.ExcuseEndDateController.onPageLoad(Service.Paye, NormalMode).url
+  lazy private val payeExcuseEndDateRouteCheckMode = routes.ExcuseEndDateController.onPageLoad(Service.Paye, CheckMode).url
 
   private val validAnswer = timeMachine.today
-  private val userAnswersGroup1Reason = emptyUserAnswers.set(WhyYouAreAppealingPage, excuseGroup1.head).success.value
-  private val userAnswersGroup3Reason = emptyUserAnswers.set(WhyYouAreAppealingPage, excuseGroup3.head).success.value
-  private val group1Key = "group1"
-  private val group3Key = "group3"
+  private val userAnswersCisGroup1Reason = emptyUserAnswers.set(WhyYouAreAppealingPage, cisExcuseGroup1.head).success.value
+  private val userAnswersPayeGroup2Reason = emptyUserAnswers.set(WhyYouAreAppealingPage, payeExcuseGroup2.head).success.value
+  private val userAnswersGroup3Reason = emptyUserAnswers.set(WhyYouAreAppealingPage, cisPayeExcuseGroup3.head).success.value
+  private val hint1Key = "hint1"
+  private val hint2Key = "hint2"
 
   def postRequest(route: String): FakeRequest[AnyContentAsFormUrlEncoded] =
     FakeRequest(POST, route)
@@ -68,183 +70,370 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
 
   "ExcuseEndDate Controller" - {
 
-    ".onPageLoad" - {
+    "when service is CIS" - {
 
-      "must return OK and the correct view for a GET when reason for appeal is group 1" in {
-        val application: Application = applicationBuilder(userAnswers = Some(userAnswersGroup1Reason)).build()
+      ".onPageLoad" - {
 
-        running(application) {
-          val request = FakeRequest(GET, excuseEndDateRoute)
+        "must return OK and the correct view for a GET when reason for appeal is group 1" in {
+          val application: Application = applicationBuilder(userAnswers = Some(userAnswersCisGroup1Reason)).build()
 
-          val result = route(application, request).value
+          running(application) {
+            val request = FakeRequest(GET, cisExcuseEndDateRoute)
 
-          val view = application.injector.instanceOf[ExcuseEndDateView]
+            val result = route(application, request).value
 
-          status(result) mustEqual OK
-          contentAsString(result) mustEqual view(Service.Cis, form, group1Key, NormalMode)(request, messages(application)).toString
+            val view = application.injector.instanceOf[ExcuseEndDateView]
+
+            status(result) mustEqual OK
+            contentAsString(result) mustEqual view(Service.Cis, form, hint1Key, NormalMode)(request, messages(application)).toString
+          }
+        }
+
+        "must return OK and the correct view for a GET when reason for appeal is group 3" in {
+          val application: Application = applicationBuilder(userAnswers = Some(userAnswersGroup3Reason)).build()
+
+          running(application) {
+            val request = FakeRequest(GET, cisExcuseEndDateRoute)
+
+            val result = route(application, request).value
+
+            val view = application.injector.instanceOf[ExcuseEndDateView]
+
+            status(result) mustEqual OK
+            contentAsString(result) mustEqual view(Service.Cis, form, hint2Key, NormalMode)(request, messages(application)).toString
+          }
+        }
+
+        "must populate the view correctly on a GET when the question has previously been answered" in {
+          val userAnswers = userAnswersCisGroup1Reason.set(ExcuseEndDatePage, validAnswer).success.value
+
+          val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+          running(application) {
+            val request = FakeRequest(GET, cisExcuseEndDateRoute)
+
+            val view = application.injector.instanceOf[ExcuseEndDateView]
+
+            val result = route(application, request).value
+
+            status(result) mustEqual OK
+            contentAsString(result) mustEqual view(Service.Cis, form.fill(validAnswer), hint1Key, NormalMode)(request, messages(application)).toString
+          }
+        }
+
+        "must redirect to why are you appealing page when reason for appeal is not group 1 or 3" in {
+          val userAnswers = emptyUserAnswers.set(WhyYouAreAppealingPage, cisExcuseGroup5.head).success.value
+          val application: Application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+          running(application) {
+            val request = FakeRequest(GET, cisExcuseEndDateRoute)
+
+            val result = route(application, request).value
+
+            val view = application.injector.instanceOf[ExcuseEndDateView]
+
+            status(result) mustEqual SEE_OTHER
+            redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(Service.Cis, NormalMode).url
+          }
+        }
+
+        "must redirect to Journey Recovery for a GET if no existing data is found" in {
+          val application = applicationBuilder(userAnswers = None).build()
+
+          running(application) {
+            val request = FakeRequest(GET, cisExcuseEndDateRoute)
+
+            val result = route(application, request).value
+
+            status(result) mustEqual SEE_OTHER
+            redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+          }
         }
       }
 
-      "must return OK and the correct view for a GET when reason for appeal is group 3" in {
-        val application: Application = applicationBuilder(userAnswers = Some(userAnswersGroup3Reason)).build()
+      ".onSubmit" - {
 
-        running(application) {
-          val request = FakeRequest(GET, excuseEndDateRoute)
+        "must redirect to additional details page when valid data is submitted in NormalMode" in {
+          val mockSessionRepository = mock[SessionRepository]
 
-          val result = route(application, request).value
+          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
-          val view = application.injector.instanceOf[ExcuseEndDateView]
+          val application =
+            applicationBuilder(userAnswers = Some(userAnswersCisGroup1Reason))
+              .overrides(
+                bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
+                bind[SessionRepository].toInstance(mockSessionRepository)
+              )
+              .build()
 
-          status(result) mustEqual OK
-          contentAsString(result) mustEqual view(Service.Cis, form, group3Key, NormalMode)(request, messages(application)).toString
+          running(application) {
+
+            val result = route(application, postRequest(cisExcuseEndDateRoute)).value
+
+            status(result) mustEqual SEE_OTHER
+            redirectLocation(result).value mustEqual onwardRoute.url
+          }
         }
-      }
 
-      "must populate the view correctly on a GET when the question has previously been answered" in {
-        val userAnswers = userAnswersGroup1Reason.set(ExcuseEndDatePage, validAnswer).success.value
+        "must redirect to send your appeal page when valid data is submitted in CheckMode" in {
+          val mockSessionRepository = mock[SessionRepository]
 
-        val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
-        running(application) {
-          val request = FakeRequest(GET, excuseEndDateRoute)
+          val application =
+            applicationBuilder(userAnswers = Some(userAnswersCisGroup1Reason))
+              .overrides(
+                bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
+                bind[SessionRepository].toInstance(mockSessionRepository)
+              )
+              .build()
 
-          val view = application.injector.instanceOf[ExcuseEndDateView]
+          running(application) {
 
-          val result = route(application, request).value
+            val result = route(application, postRequest(cisExcuseEndDateRouteCheckMode)).value
 
-          status(result) mustEqual OK
-          contentAsString(result) mustEqual view(Service.Cis, form.fill(validAnswer), group1Key, NormalMode)(request, messages(application)).toString
+            status(result) mustEqual SEE_OTHER
+            redirectLocation(result).value mustEqual onwardRoute.url
+          }
         }
-      }
 
-      "must redirect to why are you appealing page when reason for appeal is not group 1 or 3" in {
-        val userAnswers = emptyUserAnswers.set(WhyYouAreAppealingPage, excuseGroup5.head).success.value
-        val application: Application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+        "must redirect to why are you appealing page when reason for appeal is not group 1 or 3" in {
+          val mockSessionRepository = mock[SessionRepository]
 
-        running(application) {
-          val request = FakeRequest(GET, excuseEndDateRoute)
+          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
-          val result = route(application, request).value
+          val userAnswers = emptyUserAnswers.set(WhyYouAreAppealingPage, cisExcuseGroup5.head).success.value
 
-          val view = application.injector.instanceOf[ExcuseEndDateView]
+          val application =
+            applicationBuilder(userAnswers = Some(userAnswers))
+              .overrides(
+                bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
+                bind[SessionRepository].toInstance(mockSessionRepository)
+              )
+              .build()
 
-          status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(Service.Cis, NormalMode).url
+          running(application) {
+
+            val result = route(application, postRequest(cisExcuseEndDateRoute)).value
+
+            status(result) mustEqual SEE_OTHER
+            redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(Service.Cis, NormalMode).url
+          }
         }
-      }
 
-      "must redirect to Journey Recovery for a GET if no existing data is found" in {
-        val application = applicationBuilder(userAnswers = None).build()
+        "must return a Bad Request and errors when invalid data is submitted" in {
+          val application = applicationBuilder(userAnswers = Some(userAnswersCisGroup1Reason)).build()
 
-        running(application) {
-          val request = FakeRequest(GET, excuseEndDateRoute)
+          val request =
+            FakeRequest(POST, cisExcuseEndDateRoute)
+              .withFormUrlEncodedBody(("value", "invalid value"))
 
-          val result = route(application, request).value
+          running(application) {
+            val boundForm = form.bind(Map("value" -> "invalid value"))
 
-          status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+            val view = application.injector.instanceOf[ExcuseEndDateView]
+
+            val result = route(application, request).value
+
+            status(result) mustEqual BAD_REQUEST
+            contentAsString(result) mustEqual view(Service.Cis, boundForm, hint1Key, NormalMode)(request, messages(application)).toString
+          }
+        }
+
+        "must redirect to Journey Recovery for a POST if no existing data is found" in {
+          val application = applicationBuilder(userAnswers = None).build()
+
+          running(application) {
+
+            val result = route(application, postRequest(cisExcuseEndDateRoute)).value
+
+            status(result) mustEqual SEE_OTHER
+            redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+          }
         }
       }
     }
 
-    ".onSubmit" - {
+    "when service is PAYE" - {
 
-      "must redirect to additional details page when valid data is submitted in NormalMode" in {
-        val mockSessionRepository = mock[SessionRepository]
+      ".onPageLoad" - {
 
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        "must return OK and the correct view for a GET when reason for appeal is group 2" in {
+          val application: Application = applicationBuilder(userAnswers = Some(userAnswersPayeGroup2Reason)).build()
 
-        val application =
-          applicationBuilder(userAnswers = Some(userAnswersGroup1Reason))
-            .overrides(
-              bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
-              bind[SessionRepository].toInstance(mockSessionRepository)
-            )
-            .build()
+          running(application) {
+            val request = FakeRequest(GET, payeExcuseEndDateRoute)
 
-        running(application) {
+            val result = route(application, request).value
 
-          val result = route(application, postRequest(excuseEndDateRoute)).value
+            val view = application.injector.instanceOf[ExcuseEndDateView]
 
-          status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual onwardRoute.url
+            status(result) mustEqual OK
+            contentAsString(result) mustEqual view(Service.Paye, form, hint1Key, NormalMode)(request, messages(application)).toString
+          }
+        }
+
+        "must return OK and the correct view for a GET when reason for appeal is group 3" in {
+          val application: Application = applicationBuilder(userAnswers = Some(userAnswersGroup3Reason)).build()
+
+          running(application) {
+            val request = FakeRequest(GET, payeExcuseEndDateRoute)
+
+            val result = route(application, request).value
+
+            val view = application.injector.instanceOf[ExcuseEndDateView]
+
+            status(result) mustEqual OK
+            contentAsString(result) mustEqual view(Service.Paye, form, hint2Key, NormalMode)(request, messages(application)).toString
+          }
+        }
+
+        "must populate the view correctly on a GET when the question has previously been answered" in {
+          val userAnswers = userAnswersPayeGroup2Reason.set(ExcuseEndDatePage, validAnswer).success.value
+
+          val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+          running(application) {
+            val request = FakeRequest(GET, payeExcuseEndDateRoute)
+
+            val view = application.injector.instanceOf[ExcuseEndDateView]
+
+            val result = route(application, request).value
+
+            status(result) mustEqual OK
+            contentAsString(result) mustEqual view(Service.Paye, form.fill(validAnswer), hint1Key, NormalMode)(request, messages(application)).toString
+          }
+        }
+
+        "must redirect to why are you appealing page when reason for appeal is not group 2 or 3" in {
+          val userAnswers = emptyUserAnswers.set(WhyYouAreAppealingPage, payeExcuseGroup4.head).success.value
+          val application: Application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+          running(application) {
+            val request = FakeRequest(GET, payeExcuseEndDateRoute)
+
+            val result = route(application, request).value
+
+            val view = application.injector.instanceOf[ExcuseEndDateView]
+
+            status(result) mustEqual SEE_OTHER
+            redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(Service.Paye, NormalMode).url
+          }
+        }
+
+        "must redirect to Journey Recovery for a GET if no existing data is found" in {
+          val application = applicationBuilder(userAnswers = None).build()
+
+          running(application) {
+            val request = FakeRequest(GET, payeExcuseEndDateRoute)
+
+            val result = route(application, request).value
+
+            status(result) mustEqual SEE_OTHER
+            redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+          }
         }
       }
 
-      "must redirect to send your appeal page when valid data is submitted in CheckMode" in {
-        val mockSessionRepository = mock[SessionRepository]
+      ".onSubmit" - {
 
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        "must redirect to additional details page when valid data is submitted in NormalMode" in {
+          val mockSessionRepository = mock[SessionRepository]
 
-        val application =
-          applicationBuilder(userAnswers = Some(userAnswersGroup1Reason))
-            .overrides(
-              bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
-              bind[SessionRepository].toInstance(mockSessionRepository)
-            )
-            .build()
+          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
-        running(application) {
+          val application =
+            applicationBuilder(userAnswers = Some(userAnswersPayeGroup2Reason))
+              .overrides(
+                bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
+                bind[SessionRepository].toInstance(mockSessionRepository)
+              )
+              .build()
 
-          val result = route(application, postRequest(excuseEndDateRouteCheckMode)).value
+          running(application) {
 
-          status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual onwardRoute.url
+            val result = route(application, postRequest(payeExcuseEndDateRoute)).value
+
+            status(result) mustEqual SEE_OTHER
+            redirectLocation(result).value mustEqual onwardRoute.url
+          }
         }
-      }
 
-      "must redirect to why are you appealing page when reason for appeal is not group 1 or 3" in {
-        val mockSessionRepository = mock[SessionRepository]
+        "must redirect to send your appeal page when valid data is submitted in CheckMode" in {
+          val mockSessionRepository = mock[SessionRepository]
 
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
-        val userAnswers = emptyUserAnswers.set(WhyYouAreAppealingPage, excuseGroup5.head).success.value
+          val application =
+            applicationBuilder(userAnswers = Some(userAnswersPayeGroup2Reason))
+              .overrides(
+                bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
+                bind[SessionRepository].toInstance(mockSessionRepository)
+              )
+              .build()
 
-        val application =
-          applicationBuilder(userAnswers = Some(userAnswers))
-            .overrides(
-              bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
-              bind[SessionRepository].toInstance(mockSessionRepository)
-            )
-            .build()
+          running(application) {
 
-        running(application) {
+            val result = route(application, postRequest(payeExcuseEndDateRouteCheckMode)).value
 
-          val result = route(application, postRequest(excuseEndDateRoute)).value
-
-          status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(Service.Cis, NormalMode).url
+            status(result) mustEqual SEE_OTHER
+            redirectLocation(result).value mustEqual onwardRoute.url
+          }
         }
-      }
 
-      "must return a Bad Request and errors when invalid data is submitted" in {
-        val application = applicationBuilder(userAnswers = Some(userAnswersGroup1Reason)).build()
+        "must redirect to why are you appealing page when reason for appeal is not group 2 or 3" in {
+          val mockSessionRepository = mock[SessionRepository]
 
-        val request =
-          FakeRequest(POST, excuseEndDateRoute)
-            .withFormUrlEncodedBody(("value", "invalid value"))
+          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
-        running(application) {
-          val boundForm = form.bind(Map("value" -> "invalid value"))
+          val userAnswers = emptyUserAnswers.set(WhyYouAreAppealingPage, payeExcuseGroup4.head).success.value
 
-          val view = application.injector.instanceOf[ExcuseEndDateView]
+          val application =
+            applicationBuilder(userAnswers = Some(userAnswers))
+              .overrides(
+                bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
+                bind[SessionRepository].toInstance(mockSessionRepository)
+              )
+              .build()
 
-          val result = route(application, request).value
+          running(application) {
 
-          status(result) mustEqual BAD_REQUEST
-          contentAsString(result) mustEqual view(Service.Cis, boundForm, group1Key, NormalMode)(request, messages(application)).toString
+            val result = route(application, postRequest(payeExcuseEndDateRoute)).value
+
+            status(result) mustEqual SEE_OTHER
+            redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(Service.Paye, NormalMode).url
+          }
         }
-      }
 
-      "must redirect to Journey Recovery for a POST if no existing data is found" in {
-        val application = applicationBuilder(userAnswers = None).build()
+        "must return a Bad Request and errors when invalid data is submitted" in {
+          val application = applicationBuilder(userAnswers = Some(userAnswersPayeGroup2Reason)).build()
 
-        running(application) {
+          val request =
+            FakeRequest(POST, payeExcuseEndDateRoute)
+              .withFormUrlEncodedBody(("value", "invalid value"))
 
-          val result = route(application, postRequest(excuseEndDateRoute)).value
+          running(application) {
+            val boundForm = form.bind(Map("value" -> "invalid value"))
 
-          status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+            val view = application.injector.instanceOf[ExcuseEndDateView]
+
+            val result = route(application, request).value
+
+            status(result) mustEqual BAD_REQUEST
+            contentAsString(result) mustEqual view(Service.Paye, boundForm, hint1Key, NormalMode)(request, messages(application)).toString
+          }
+        }
+
+        "must redirect to Journey Recovery for a POST if no existing data is found" in {
+          val application = applicationBuilder(userAnswers = None).build()
+
+          running(application) {
+
+            val result = route(application, postRequest(payeExcuseEndDateRoute)).value
+
+            status(result) mustEqual SEE_OTHER
+            redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+          }
         }
       }
     }

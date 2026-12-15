@@ -45,7 +45,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
       "when the user is an agent" - {
 
         "must send Agent as the appellant type" in {
-          val reasonForAppeal = excuseGroup1.head
+          val reasonForAppeal = cisExcuseGroup1.head
           val userAnswers = emptyUserAnswers.copy(penaltyId = Some(penaltyId))
             .set(WhyYouAreAppealingPage, reasonForAppeal).success.value
             .set(ExcuseEndDatePage, excuseEndDate).success.value
@@ -59,7 +59,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
       "when reason for appeal is excuse group 1" - {
 
         "must return a Right(SubmitAppealRequest) when valid data is passed" in {
-          val reasonForAppeal = excuseGroup1.head
+          val reasonForAppeal = cisExcuseGroup1.head
           val userAnswers = emptyUserAnswers.copy(penaltyId = Some(penaltyId))
             .set(WhyYouAreAppealingPage, reasonForAppeal).success.value
             .set(ExcuseEndDatePage, excuseEndDate).success.value
@@ -79,7 +79,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
         }
 
         "must return a Left(SubmissionRequestError) when excuse end date is missing" in {
-          val reasonForAppeal = excuseGroup1.head
+          val reasonForAppeal = cisExcuseGroup1.head
           val userAnswers = emptyUserAnswers.copy(penaltyId = Some(penaltyId))
             .set(WhyYouAreAppealingPage, reasonForAppeal).success.value
             .set(AdditionalDetailsPage, additionalDetails).success.value
@@ -89,7 +89,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
         }
 
         "must return a Left(SubmissionRequestError) when additional details is missing" in {
-          val reasonForAppeal = excuseGroup1.head
+          val reasonForAppeal = cisExcuseGroup1.head
           val userAnswers = emptyUserAnswers.copy(penaltyId = Some(penaltyId))
             .set(WhyYouAreAppealingPage, reasonForAppeal).success.value
             .set(ExcuseEndDatePage, excuseEndDate).success.value
@@ -102,7 +102,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
       "when reason for appeal is excuse group 5" - {
 
         "must return a Right(SubmitAppealRequest) when valid data is passed" in {
-          val reasonForAppeal = excuseGroup5.head
+          val reasonForAppeal = cisExcuseGroup5.head
           val userAnswers = emptyUserAnswers.copy(penaltyId = Some(penaltyId))
             .set(WhyYouAreAppealingPage, reasonForAppeal).success.value
             .set(CisContractorEndDatePage, excuseEndDate).success.value
@@ -122,7 +122,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
         }
 
         "must return a Left(SubmissionRequestError) when excuse end date is missing" in {
-          val reasonForAppeal = excuseGroup5.head
+          val reasonForAppeal = cisExcuseGroup5.head
           val userAnswers = emptyUserAnswers.copy(penaltyId = Some(penaltyId))
             .set(WhyYouAreAppealingPage, reasonForAppeal).success.value
             .set(AdditionalDetailsPage, additionalDetails).success.value
@@ -132,7 +132,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
         }
 
         "must return a Left(SubmissionRequestError) when additional details is missing" in {
-          val reasonForAppeal = excuseGroup5.head
+          val reasonForAppeal = cisExcuseGroup5.head
           val userAnswers = emptyUserAnswers.copy(penaltyId = Some(penaltyId))
             .set(WhyYouAreAppealingPage, reasonForAppeal).success.value
             .set(CisContractorEndDatePage, excuseEndDate).success.value
@@ -145,7 +145,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
       "when reason for appeal is excuse group 6" - {
 
         "must return a Right(SubmitAppealRequest) when valid data is passed" in {
-          val reasonForAppeal = excuseGroup6.head
+          val reasonForAppeal = cisExcuseGroup6.head
           val userAnswers = emptyUserAnswers.copy(penaltyId = Some(penaltyId))
             .set(WhyYouAreAppealingPage, reasonForAppeal).success.value
             .set(FileReturnDatePage, excuseEndDate).success.value
@@ -165,7 +165,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
         }
 
         "must return a Left(SubmissionRequestError) when excuse end date is missing" in {
-          val reasonForAppeal = excuseGroup6.head
+          val reasonForAppeal = cisExcuseGroup6.head
           val userAnswers = emptyUserAnswers.copy(penaltyId = Some(penaltyId))
             .set(WhyYouAreAppealingPage, reasonForAppeal).success.value
             .set(AdditionalDetailsPage, additionalDetails).success.value
@@ -175,7 +175,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
         }
 
         "must return a Left(SubmissionRequestError) when additional details is missing" in {
-          val reasonForAppeal = excuseGroup6.head
+          val reasonForAppeal = cisExcuseGroup6.head
           val userAnswers = emptyUserAnswers.copy(penaltyId = Some(penaltyId))
             .set(WhyYouAreAppealingPage, reasonForAppeal).success.value
             .set(FileReturnDatePage, excuseEndDate).success.value
@@ -188,7 +188,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
       "when reason for appeal is excuse group 3" - {
 
         "must return a Right(SubmitAppealRequest) when valid data is passed and excuse end date is known" in {
-          val reasonForAppeal = excuseGroup3.head
+          val reasonForAppeal = cisPayeExcuseGroup3.head
           val userAnswers = emptyUserAnswers.copy(penaltyId = Some(penaltyId))
             .set(WhyYouAreAppealingPage, reasonForAppeal).success.value
             .set(ExcuseEndDateKnownPage, true).success.value
@@ -209,7 +209,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
         }
 
         "must return a Right(SubmitAppealRequest) when valid data is passed and excuse end date is not known" in {
-          val reasonForAppeal = excuseGroup3.head
+          val reasonForAppeal = cisPayeExcuseGroup3.head
           val userAnswers = emptyUserAnswers.copy(penaltyId = Some(penaltyId))
             .set(WhyYouAreAppealingPage, reasonForAppeal).success.value
             .set(ExcuseEndDateKnownPage, false).success.value
@@ -229,7 +229,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
         }
 
         "must return a Left(SubmissionRequestError) when excuse end date known is missing" in {
-          val reasonForAppeal = excuseGroup3.head
+          val reasonForAppeal = cisPayeExcuseGroup3.head
           val userAnswers = emptyUserAnswers.copy(penaltyId = Some(penaltyId))
             .set(WhyYouAreAppealingPage, reasonForAppeal).success.value
             .set(ExcuseEndDatePage, excuseEndDate).success.value
@@ -240,7 +240,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
         }
 
         "must return a Left(SubmissionRequestError) when additional details is missing" in {
-          val reasonForAppeal = excuseGroup3.head
+          val reasonForAppeal = cisPayeExcuseGroup3.head
           val userAnswers = emptyUserAnswers.copy(penaltyId = Some(penaltyId))
             .set(WhyYouAreAppealingPage, reasonForAppeal).success.value
             .set(ExcuseEndDateKnownPage, true).success.value
@@ -251,7 +251,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
         }
 
         "must return a Left(SubmissionRequestError) when excuse end date is missing" in {
-          val reasonForAppeal = excuseGroup3.head
+          val reasonForAppeal = cisPayeExcuseGroup3.head
           val userAnswers = emptyUserAnswers.copy(penaltyId = Some(penaltyId))
             .set(WhyYouAreAppealingPage, reasonForAppeal).success.value
             .set(ExcuseEndDateKnownPage, true).success.value
@@ -265,7 +265,7 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
       "when reason for appeal is excuse group 7" - {
 
         "must return a Right(SubmitAppealRequest) when valid data is passed" in {
-          val reasonForAppeal = excuseGroup7.head
+          val reasonForAppeal = cisExcuseGroup7.head
           val userAnswers = emptyUserAnswers.copy(penaltyId = Some(penaltyId))
             .set(WhyYouAreAppealingPage, reasonForAppeal).success.value
           val result = service.buildSubmissionRequest(penaltyId, getAppealablePenaltyResponse, userAnswers)
