@@ -60,11 +60,11 @@ class CisAppealAPenaltyServiceGuard {
 
   private def validateAppealDetails(userAnswers: UserAnswers): Either[SubmissionRequestError, AppealDetails] =
     userAnswers.get(WhyYouAreAppealingPage).map {
-      case r if excuseGroup1.contains(r) => validateMandatoryAppealDetails(r.toString, userAnswers, ExcuseEndDatePage, true, true)
-      case r if excuseGroup5.contains(r) => validateMandatoryAppealDetails(r.toString, userAnswers, CisContractorEndDatePage, true, true)
-      case r if excuseGroup6.contains(r) => validateMandatoryAppealDetails(r.toString, userAnswers, FileReturnDatePage, true, true)
-      case r if excuseGroup3.contains(r) => validateExcuseGroup3AppealDetails(r.toString, userAnswers)
-      case r if excuseGroup7.contains(r) => validateMandatoryAppealDetails(r.toString, userAnswers, ExcuseEndDatePage, false, false)
+      case r if cisExcuseGroup1.contains(r) => validateMandatoryAppealDetails(r.toString, userAnswers, ExcuseEndDatePage, true, true)
+      case r if cisExcuseGroup5.contains(r) => validateMandatoryAppealDetails(r.toString, userAnswers, CisContractorEndDatePage, true, true)
+      case r if cisExcuseGroup6.contains(r) => validateMandatoryAppealDetails(r.toString, userAnswers, FileReturnDatePage, true, true)
+      case r if cisPayeExcuseGroup3.contains(r) => validateExcuseGroup3AppealDetails(r.toString, userAnswers)
+      case r if cisExcuseGroup7.contains(r) => validateMandatoryAppealDetails(r.toString, userAnswers, ExcuseEndDatePage, false, false)
       case _ => Left(SubmissionRequestError("Invalid reason for appeal"))
     }.getOrElse(Left(SubmissionRequestError("Reason for appeal missing")))
 

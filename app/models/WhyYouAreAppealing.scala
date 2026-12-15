@@ -52,13 +52,20 @@ object WhyYouAreAppealing extends Enumerable.Implicits {
     Contractor, NoLongerCis, Unavailable, ViralPandemic, Divider
   )
   
-  val excuseGroup1: Seq[WhyYouAreAppealing] = Seq(
+  val cisExcuseGroup1: Seq[WhyYouAreAppealing] = Seq(
     Unavailable, SeriousIllness, IssuesWithComputer, Victim, SomeoneDied, FireFlood
   )
-  val excuseGroup3: Seq[WhyYouAreAppealing] = Seq(NoneOfThese)
-  val excuseGroup5: Seq[WhyYouAreAppealing] = Seq(NoLongerCis)
-  val excuseGroup6: Seq[WhyYouAreAppealing] = Seq(FiledReturnOnTime)
-  val excuseGroup7: Seq[WhyYouAreAppealing] = Seq(Contractor)
+  val cisPayeExcuseGroup3: Seq[WhyYouAreAppealing] = Seq(NoneOfThese)
+  val cisExcuseGroup5: Seq[WhyYouAreAppealing] = Seq(NoLongerCis)
+  val cisExcuseGroup6: Seq[WhyYouAreAppealing] = Seq(FiledReturnOnTime)
+  val cisExcuseGroup7: Seq[WhyYouAreAppealing] = Seq(Contractor)
+  val payeExcuseGroup1: Seq[WhyYouAreAppealing] = Seq(
+    TimeToPayApplies, MissedCorrectionEasement, FilingExpectationIncorrect, NoEmployees, FiledReturnOnTime, DataOnReturnIncorrect, PaidOnTime, FireFlood
+  )
+  val payeExcuseGroup2: Seq[WhyYouAreAppealing] = Seq(
+    SeriousIllness, IssuesWithComputer, Victim, SomeoneDied
+  )
+  val payeExcuseGroup4: Seq[WhyYouAreAppealing] = Seq(NoLongerEmployPeople)
 
   private val lookupMap: Map[String, WhyYouAreAppealing] =
     values.map(v => v.toString -> v).toMap

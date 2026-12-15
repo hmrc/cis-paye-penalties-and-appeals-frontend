@@ -17,10 +17,9 @@
 package controllers.pas
 
 import controllers.actions.*
-import models.Service
 import forms.pas.ExcuseEndDateFormProvider
-import models.WhyYouAreAppealing.{excuseGroup1, excuseGroup3}
-import models.{Mode, WhyYouAreAppealing}
+import models.WhyYouAreAppealing.{cisExcuseGroup1, cisPayeExcuseGroup3, payeExcuseGroup2}
+import models.{Mode, Service, WhyYouAreAppealing}
 import navigation.Navigator
 import pages.pas.{ExcuseEndDatePage, WhyYouAreAppealingPage}
 import play.api.data.Form
@@ -52,14 +51,14 @@ class ExcuseEndDateController @Inject()(
 
       val form: Form[LocalDate] = formProvider()
 
-      getExcuseGroupKey(request.userAnswers.get(WhyYouAreAppealingPage)).map { excuseGroupKey =>
+      getHintKey(request.userAnswers.get(WhyYouAreAppealingPage), service).map { hintKey =>
 
         val preparedForm = request.userAnswers.get(ExcuseEndDatePage) match {
           case None => form
           case Some(value) => form.fill(value)
         }
 
-        Ok(view(service, preparedForm, excuseGroupKey, mode))
+        Ok(view(service, preparedForm, hintKey, mode))
       }.getOrElse(
         Redirect(controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(service, mode))
       )
@@ -70,10 +69,10 @@ class ExcuseEndDateController @Inject()(
 
       val form = formProvider()
 
-      getExcuseGroupKey(request.userAnswers.get(WhyYouAreAppealingPage)).map { excuseGroupKey =>
+      getHintKey(request.userAnswers.get(WhyYouAreAppealingPage), service).map { hintKey =>
         form.bindFromRequest().fold(
           formWithErrors =>
-            Future.successful(BadRequest(view(service, formWithErrors, excuseGroupKey, mode))),
+            Future.successful(BadRequest(view(service, formWithErrors, hintKey, mode))),
 
           value =>
             for {
@@ -86,11 +85,15 @@ class ExcuseEndDateController @Inject()(
       )
   }
 
-  private def getExcuseGroupKey(reasonAnswer: Option[WhyYouAreAppealing]): Option[String] =
-    val validReason: Option[WhyYouAreAppealing] = reasonAnswer
-      .filter(reason => excuseGroup1.contains(reason) || excuseGroup3.contains(reason))
-    validReason.flatMap { reasonForAppeal =>
-      if excuseGroup1.contains(reasonForAppeal) then Some("group1")
-      else Some("group3")
+  private def getHintKey(reasonAnswer: Option[WhyYouAreAppealing], service: Service): Option[String] =
+    val groups = Map(
+      if(service == Service.Cis) cisExcuseGroup1 -> "hint1" else payeExcuseGroup2 -> "hint1",
+      cisPayeExcuseGroup3 -> "hint2"
+    )
+    
+    reasonAnswer.flatMap { answer =>
+      groups.collectFirst {
+        case (seq, name) if seq.contains(answer) => name
+      }
     }
 }

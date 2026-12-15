@@ -27,7 +27,7 @@
   caption: Caption
 )
 
-@(service: Service, form: Form[_], excuseGroupKey: String, mode: Mode)(implicit request: Request[_], messages: Messages)
+@(service: Service, form: Form[_], hintKey: String, mode: Mode)(implicit request: Request[_], messages: Messages)
 
 @layout(pageTitle = title(form, messages("reasonableExcuseEndDate.title"), service), service = service) {
 
@@ -44,7 +44,7 @@
         field  = form("value"),
         legend = LegendViewModel(messages("reasonableExcuseEndDate.heading")).asPageHeading(size = Large)
       )
-        .withHint(HintViewModel(messages(s"reasonableExcuseEndDate.$excuseGroupKey.hint")))
+        .withHint(HintViewModel(messages(s"reasonableExcuseEndDate.$hintKey")))
         .withoutAutocomplete
     )
 
