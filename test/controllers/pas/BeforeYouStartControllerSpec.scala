@@ -28,7 +28,7 @@ class BeforeYouStartControllerSpec extends SpecBase {
 
     val penaltyId = 123L
 
-    "must return OK and the correct view for a GET" in {
+    "must return OK and the correct view for a CIS GET" in {
 
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
 
@@ -41,6 +41,22 @@ class BeforeYouStartControllerSpec extends SpecBase {
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual view(Service.Cis, "Client name")(request, messages(application)).toString
+      }
+    }
+
+    "must return OK and the correct view for a PAYE GET" in {
+
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+
+      running(application) {
+        val request = FakeRequest(GET, routes.BeforeYouStartController.onPageLoad(Service.Paye, penaltyId).url)
+
+        val result = route(application, request).value
+
+        val view = application.injector.instanceOf[BeforeYouStartView]
+
+        status(result) mustEqual OK
+        contentAsString(result) mustEqual view(Service.Paye, "Client name")(request, messages(application)).toString
       }
     }
   }
