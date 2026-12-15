@@ -59,12 +59,26 @@ object WhyYouAreAppealing extends Enumerable.Implicits {
   val cisExcuseGroup5: Seq[WhyYouAreAppealing] = Seq(NoLongerCis)
   val cisExcuseGroup6: Seq[WhyYouAreAppealing] = Seq(FiledReturnOnTime)
   val cisExcuseGroup7: Seq[WhyYouAreAppealing] = Seq(Contractor)
+
   val payeExcuseGroup1: Seq[WhyYouAreAppealing] = Seq(
-    TimeToPayApplies, MissedCorrectionEasement, FilingExpectationIncorrect, NoEmployees, FiledReturnOnTime, DataOnReturnIncorrect, PaidOnTime, FireFlood
+    DataOnReturnIncorrect,
+    FiledReturnOnTime,
+    FilingExpectationIncorrect,
+    FireFlood,
+    MissedCorrectionEasement,
+    NoEmployees,
+    ViralPandemic,
+    PaidOnTime,
+    TimeToPayApplies
   )
+
   val payeExcuseGroup2: Seq[WhyYouAreAppealing] = Seq(
-    SeriousIllness, IssuesWithComputer, Victim, SomeoneDied
+    SomeoneDied,
+    SeriousIllness,
+    IssuesWithComputer,
+    Victim
   )
+
   val payeExcuseGroup4: Seq[WhyYouAreAppealing] = Seq(NoLongerEmployPeople)
 
   private val lookupMap: Map[String, WhyYouAreAppealing] =
@@ -96,7 +110,20 @@ object WhyYouAreAppealing extends Enumerable.Implicits {
       RadioItem(
         content = Text(messages(s"whyYouAreAppealing.${value.toString}")),
         value   = Some(value.toString),
-        id      = Some(s"value_$index")
+        id      = Some(s"value_$index"),
+        hint    = value match {
+          case MissedCorrectionEasement =>
+            Some(Hint(content = Text(messages("whyYouAreAppealing.9.hint"))))
+          case FilingExpectationIncorrect =>
+            Some(Hint(content = Text(messages("whyYouAreAppealing.4.hint"))))
+          case NoEmployees =>
+            Some(Hint(content = Text(messages("whyYouAreAppealing.15.hint"))))
+          case NoLongerEmployPeople =>
+            Some(Hint(content = Text(messages("whyYouAreAppealing.1.hint"))))
+          case TimeToPayApplies =>
+            Some(Hint(content = Text(messages("whyYouAreAppealing.16.hint"))))
+          case _ => None
+        }
       )
   }
 

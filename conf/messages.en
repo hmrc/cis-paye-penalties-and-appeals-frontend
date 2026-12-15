@@ -106,24 +106,29 @@ reasonableExcuseEndDate.error.maxDate           = The date your reasonable excus
 reasonableExcuseEndDate.checkYourAnswersLabel   = When did your reasonable excuse end?
 reasonableExcuseEndDate.change.hidden           = When did your reasonable excuse end?
 
-whyYouAreAppealing.title                    = Why are you appealing this penalty?
+whyYouAreAppealing.title                    = What is the main reason for appealing this penalty?
 whyYouAreAppealing.title.caption            = You can enter additional details about every reason for appeal
 whyYouAreAppealing.caption                  = Client Name, late filing penalty for tax period ending (Tax period end date)
-whyYouAreAppealing.heading                  = Why are you appealing this penalty?
+whyYouAreAppealing.heading                  = What is the main reason for appealing this penalty?
 
 whyYouAreAppealing.1                        = I had no employees during the penalty period
+whyYouAreAppealing.1.hint                   = For example, all employees left and are not expected to return
 whyYouAreAppealing.2                        = I filed the return with incorrect information
 whyYouAreAppealing.3                        = Someone close to me died
 whyYouAreAppealing.4                        = HMRC’s filing expectation was incorrect
+whyYouAreAppealing.4.hint                   = For example, HMRC expected a return or payment where none was due
 whyYouAreAppealing.5                        = I filed the return on time
 whyYouAreAppealing.6                        = There was a fire, flood or natural disaster 
 whyYouAreAppealing.7                        = I had a serious or life-threatening illness
 whyYouAreAppealing.8                        = I had issues with my computer or software
 whyYouAreAppealing.9                        = HMRC did not apply a temporary concession or correction to me
+whyYouAreAppealing.9.hint                   = For example, suspending penalties during the transition to a new system
 whyYouAreAppealing.13                       = I was the victim of a crime
 whyYouAreAppealing.14                       = I paid HMRC on or before the statutory due date
 whyYouAreAppealing.15                       = I did not pay any employees during the penalty period
+whyYouAreAppealing.15.hint                  = For example, directors did not take a salary, or all employees were off payroll between seasons
 whyYouAreAppealing.16                       = A Time to Pay (TTP) arrangement was already in place
+whyYouAreAppealing.16.hint                  = This means HMRC had agreed to extend the payment deadline before the relevant penalty was due
 whyYouAreAppealing.17                       = None of these
 whyYouAreAppealing.17.hint                  = Only select if your reason for appeal is not covered by any other option
 whyYouAreAppealing.18                       = I am a deemed contractor and didn’t use a subcontractor that month
@@ -131,7 +136,7 @@ whyYouAreAppealing.20                       = I am no longer a CIS contractor
 whyYouAreAppealing.21                       = HMRC’s online services were unavailable
 
 whyYouAreAppealing.checkYourAnswersLabel    = Reason for appeal
-whyYouAreAppealing.error.required           = Give reason for appeal
+whyYouAreAppealing.error.required           = Select the main reason for appealing this penalty
 whyYouAreAppealing.change.hidden            = Reason for appeal
 
 cisContractorEndDate.title = You told us you are no longer a CIS contractor

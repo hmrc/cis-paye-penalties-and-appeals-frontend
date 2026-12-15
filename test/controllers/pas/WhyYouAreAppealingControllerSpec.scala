@@ -18,20 +18,20 @@ package controllers.pas
 
 import base.SpecBase
 import config.FrontendAppConfig
-import models.Service
 import forms.pas.WhyYouAreAppealingFormProvider
-import models.{CheckMode, NormalMode, UserAnswers, WhyYouAreAppealing}
+import models.{CheckMode, GetAppealablePenaltyResponse, NormalMode, Service, UserAnswers, WhyYouAreAppealing}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.pas.{AdditionalDetailsPage, CisContractorEndDatePage, ExcuseEndDateKnownPage, ExcuseEndDatePage, FileReturnDatePage, WhyYouAreAppealingPage}
+import pages.pas.*
 import play.api.Application
 import play.api.inject.bind
 import play.api.mvc.AnyContentAsFormUrlEncoded
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
+import services.CisPayePasService
 import views.html.pas.WhyYouAreAppealingView
 
 import java.time.LocalDate
@@ -41,6 +41,7 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
 
   private lazy val whyYouAreAppealingRoute = routes.WhyYouAreAppealingController.onPageLoad(Service.Cis, NormalMode).url
   private lazy val whyYouAreAppealingRouteCheckMode = routes.WhyYouAreAppealingController.onPageLoad(Service.Cis, CheckMode).url
+  private lazy val whyYouAreAppealingPayeRoute = routes.WhyYouAreAppealingController.onPageLoad(Service.Paye, NormalMode).url
 
   private val formProvider = new WhyYouAreAppealingFormProvider()
   private val form = formProvider()
@@ -53,6 +54,31 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
     applicationBuilder(userAnswers = Some(emptyUserAnswers))
       .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
       .build()
+
+  private def payeApplication(
+                               userAnswers: UserAnswers,
+                               penaltyType: String
+                             ): Application = {
+
+    val mockCisPayePasService = mock[CisPayePasService]
+
+    val penaltyResponse = GetAppealablePenaltyResponse(
+      issueDate = LocalDate.of(2026, 1, 1),
+      taxPeriodEndDate = LocalDate.of(2026, 4, 5),
+      penaltyType = penaltyType,
+      penaltyAmount = BigDecimal("100.00")
+    )
+
+    when(
+      mockCisPayePasService.getPayeAppealablePenalty(any())(any())
+    ).thenReturn(Future.successful(penaltyResponse))
+
+    applicationBuilder(userAnswers = Some(userAnswers))
+      .overrides(
+        bind[CisPayePasService].toInstance(mockCisPayePasService)
+      )
+      .build()
+  }
 
   "WhyYouAreAppealing Controller" - {
 
@@ -299,6 +325,232 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
         status(result) mustEqual SEE_OTHER
 
         redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+      }
+    }
+
+    "must return OK and the filing appeal reasons for a PAYE filing penalty" in {
+
+      val userAnswers = UserAnswers(
+        userAnswersId,
+        penaltyId = Some(123L)
+      )
+
+      val application = payeApplication(userAnswers, "F")
+
+      running(application) {
+        val request = FakeRequest(GET, whyYouAreAppealingPayeRoute)
+        val result = route(application, request).value
+
+        val view = application.injector.instanceOf[WhyYouAreAppealingView]
+        val appConfig = application.injector.instanceOf[FrontendAppConfig]
+
+        status(result) mustEqual OK
+        contentAsString(result) mustEqual
+          view(
+            Service.Paye,
+            form,
+            appConfig.payeFilingReasons,
+            NormalMode
+          )(request, messages(application)).toString
+      }
+    }
+
+    "must return OK and the payment appeal reasons for a PAYE payment penalty" in {
+
+      val userAnswers = UserAnswers(
+        userAnswersId,
+        penaltyId = Some(123L)
+      )
+
+      val application = payeApplication(userAnswers, "P")
+
+      running(application) {
+        val request = FakeRequest(GET, whyYouAreAppealingPayeRoute)
+        val result = route(application, request).value
+
+        val view = application.injector.instanceOf[WhyYouAreAppealingView]
+        val appConfig = application.injector.instanceOf[FrontendAppConfig]
+
+        status(result) mustEqual OK
+        contentAsString(result) mustEqual
+          view(
+            Service.Paye,
+            form,
+            appConfig.payePaymentReasons,
+            NormalMode
+          )(request, messages(application)).toString
+      }
+    }
+
+    "must redirect to journey recovery when the PAYE penalty ID is missing" in {
+
+      val application = payeApplication(emptyUserAnswers, "F")
+
+      running(application) {
+        val request = FakeRequest(GET, whyYouAreAppealingPayeRoute)
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual
+          controllers.routes.JourneyRecoveryController.onPageLoad().url
+      }
+    }
+
+    "must redirect to journey recovery when the PAYE penalty type is unsupported" in {
+
+      val userAnswers = UserAnswers(
+        userAnswersId,
+        penaltyId = Some(123L)
+      )
+
+      val application = payeApplication(userAnswers, "X")
+
+      running(application) {
+        val request = FakeRequest(GET, whyYouAreAppealingPayeRoute)
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual
+          controllers.routes.JourneyRecoveryController.onPageLoad().url
+      }
+    }
+
+    "must return a Bad Request and the filing appeal reasons when invalid data is submitted for a PAYE filing penalty" in {
+
+      val userAnswers = UserAnswers(
+        userAnswersId,
+        penaltyId = Some(123L)
+      )
+
+      val application = payeApplication(userAnswers, "F")
+
+      running(application) {
+        val request =
+          FakeRequest(POST, whyYouAreAppealingPayeRoute)
+            .withFormUrlEncodedBody(("value", "invalid value"))
+
+        val boundForm = form.bind(Map("value" -> "invalid value"))
+
+        val view = application.injector.instanceOf[WhyYouAreAppealingView]
+        val appConfig = application.injector.instanceOf[FrontendAppConfig]
+
+        val result = route(application, request).value
+
+        status(result) mustEqual BAD_REQUEST
+        contentAsString(result) mustEqual
+          view(
+            Service.Paye,
+            boundForm,
+            appConfig.payeFilingReasons,
+            NormalMode
+          )(request, messages(application)).toString
+      }
+    }
+
+    "must redirect to PAYE-7 (AdditionalDetailsController) for a reason in PAYE excuse group 1" in {
+
+      val userAnswers = UserAnswers(
+        userAnswersId,
+        penaltyId = Some(123L)
+      )
+
+      val application = payeApplication(userAnswers, "F")
+
+      running(application) {
+        val result = route(application, postRequest(whyYouAreAppealingPayeRoute, "2")).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual
+          routes.AdditionalDetailsController.onPageLoad(Service.Paye, NormalMode).url
+      }
+    }
+
+    "must redirect to PAYE-4 (ExcuseEndDateController) for a reason in PAYE excuse group 2" in {
+
+      val userAnswers = UserAnswers(
+        userAnswersId,
+        penaltyId = Some(123L)
+      )
+
+      val application = payeApplication(userAnswers, "F")
+
+      running(application) {
+        val result = route(application, postRequest(whyYouAreAppealingPayeRoute, "3")).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual
+          routes.ExcuseEndDateController.onPageLoad(Service.Paye, NormalMode).url
+      }
+    }
+
+    "must redirect to PAYE-4a (ExcuseEndDateKnownController) for reason 17 in the shared excuse group 3" in {
+
+      val userAnswers = UserAnswers(
+        userAnswersId,
+        penaltyId = Some(123L)
+      )
+
+      val application = payeApplication(userAnswers, "F")
+
+      running(application) {
+        val result = route(application, postRequest(whyYouAreAppealingPayeRoute, "17")).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual
+          routes.ExcuseEndDateKnownController.onPageLoad(Service.Paye, NormalMode).url
+      }
+    }
+
+    "must redirect to Journey Recovery for a reason in PAYE excuse group 4 while PAYE-5 is unavailable" in {
+
+      val userAnswers = UserAnswers(
+        userAnswersId,
+        penaltyId = Some(123L)
+      )
+
+      val application = payeApplication(userAnswers, "F")
+
+      running(application) {
+        val result = route(application, postRequest(whyYouAreAppealingPayeRoute, "1")).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual
+          controllers.routes.JourneyRecoveryController.onPageLoad().url
+      }
+    }
+
+    "must redirect to PAYE-7 (AdditionalDetailsController) for a payment penalty reason in PAYE excuse group 1" in {
+      val userAnswers = UserAnswers(userAnswersId, penaltyId = Some(123L))
+      val application = payeApplication(userAnswers, "P")
+
+      running(application) {
+        val result = route(application, postRequest(whyYouAreAppealingPayeRoute, "14")).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual
+          routes.AdditionalDetailsController.onPageLoad(Service.Paye, NormalMode).url
+      }
+    }
+
+    "must reject a payment-only reason when submitting a filing penalty appeal" in {
+      val userAnswers = UserAnswers(userAnswersId, penaltyId = Some(123L))
+      val application = payeApplication(userAnswers, "F")
+
+      running(application) {
+        val result = route(application, postRequest(whyYouAreAppealingPayeRoute, "14")).value
+
+        status(result) mustEqual BAD_REQUEST
+      }
+    }
+
+    "must reject a filing-only reason when submitting a payment penalty appeal" in {
+      val userAnswers = UserAnswers(userAnswersId, penaltyId = Some(123L))
+      val application = payeApplication(userAnswers, "P")
+
+      running(application) {
+        val result = route(application, postRequest(whyYouAreAppealingPayeRoute, "4")).value
+
+        status(result) mustEqual BAD_REQUEST
       }
     }
   }
