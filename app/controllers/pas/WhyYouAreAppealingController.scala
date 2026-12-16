@@ -18,10 +18,12 @@ package controllers.pas
 
 import config.FrontendAppConfig
 import controllers.actions.*
+import controllers.routes
 import models.{GetAppealablePenaltyRequest, Mode, Service, WhyYouAreAppealing}
 import forms.pas.WhyYouAreAppealingFormProvider
 import models.requests.DataRequest
 import pages.pas.*
+import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Result}
 import repositories.SessionRepository
@@ -45,7 +47,7 @@ class WhyYouAreAppealingController @Inject()(
                                               val controllerComponents: MessagesControllerComponents,
                                               view: WhyYouAreAppealingView
                                             )(implicit ec: ExecutionContext, appConfig: FrontendAppConfig)
-  extends FrontendBaseController with I18nSupport {
+  extends FrontendBaseController with I18nSupport with Logging {
 
   val form = formProvider()
 
@@ -74,9 +76,12 @@ class WhyYouAreAppealingController @Inject()(
               response.penaltyType match {
                 case "F" => Right(appConfig.payeFilingReasons)
                 case "P" => Right(appConfig.payePaymentReasons)
-                case _ =>
-                  Left(Redirect(controllers.routes.JourneyRecoveryController.onPageLoad()))
+                case _ => Left(Redirect(routes.JourneyRecoveryController.onPageLoad()))
               }
+            }.recover {
+              case ex =>
+                logger.error(s"[WhyYouAreAppealingController][getReasons] Unexpected failure: ${ex.getMessage}")
+                Left(Redirect(routes.JourneyRecoveryController.onPageLoad()))
             }
         }
     }
@@ -152,7 +157,6 @@ class WhyYouAreAppealingController @Inject()(
               case None        => form
               case Some(value) => form.fill(value)
             }
-
             Ok(view(service, preparedForm, reasons, mode))
         }
     }
