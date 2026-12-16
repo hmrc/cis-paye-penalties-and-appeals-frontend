@@ -14,7 +14,7 @@ GET         /cis-paye-penalties-and-appeals/assets/*file                        
 
 GET         /cis-paye-penalties-and-appeals/language/:lang                              controllers.LanguageSwitchController.switchToLanguage(lang: String)
 
-GET         /cis-paye-penalties-and-appeals/refresh-session  controllers.KeepAliveController.keepAlive()
+GET         /$service<appeal-a-(?:cis|paye)-penalty>/refresh-session  controllers.KeepAliveController.keepAlive(service: Service, sid: Option[String])
 
 GET         /cis-paye-penalties-and-appeals/there-is-a-problem                          controllers.JourneyRecoveryController.onPageLoad(continueUrl: Option[RedirectUrl] ?= None)
 
