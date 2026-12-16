@@ -27,7 +27,6 @@ import javax.inject.Inject
 class EmployingStopDateFormProvider @Inject()(timeMachine: TimeMachine) extends Mappings {
 
   private def maxDateAllowed: LocalDate = timeMachine.today
-  private def minDateAllowed: LocalDate = LocalDate.of(1900, 1, 1)
 
   def apply()(implicit messages: Messages): Form[LocalDate] =
     Form(
@@ -36,8 +35,6 @@ class EmployingStopDateFormProvider @Inject()(timeMachine: TimeMachine) extends 
         allRequiredKey = "employingStopDate.error.allRequired",
         twoRequiredKey = "employingStopDate.error.twoRequired",
         requiredKey    = "employingStopDate.error.required"
-      )
-        .verifying(maxDate(maxDateAllowed, "employingStopDate.error.maxDate"))
-        .verifying(minDate(minDateAllowed, "employingStopDate.error.minDate"))
+      ).verifying(maxDate(maxDateAllowed, "employingStopDate.error.maxDate"))
     )
 }

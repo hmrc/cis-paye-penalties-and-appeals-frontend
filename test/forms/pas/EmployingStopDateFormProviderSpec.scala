@@ -32,28 +32,16 @@ class EmployingStopDateFormProviderSpec extends DateBehaviours {
 
   ".value" - {
 
-    val minDate   =  LocalDate.of(1900, 1, 1)
     val maxDate   = time.today
+    val validDate = LocalDate.of(2005, 1, 1)
 
-    val validData = datesBetween(
-      min = minDate,
-      max = maxDate
-    )
-
-    behave like dateField(form, "value", validData)
+    behave like dateField(form, "value", validDate)
 
     behave like dateFieldWithMax(
       form = form,
       key = "value",
       max = maxDate,
       formError = FormError("value", "employingStopDate.error.maxDate")
-    )
-
-    behave like dateFieldWithMin(
-      form = form,
-      key = "value",
-      min = minDate,
-      formError = FormError("value", "employingStopDate.error.minDate")
     )
 
     behave like mandatoryDateField(form, "value", "employingStopDate.error.allRequired")
