@@ -17,7 +17,8 @@
 package models
 
 import base.SpecBase
-import models.WhyYouAreAppealing.{Divider, FiledReturnOnTime, FireFlood, NoneOfThese, SomeoneDied}
+import models.WhyYouAreAppealing.{Divider, FiledReturnOnTime, FilingExpectationIncorrect, FireFlood, NoEmployees,
+  NoLongerEmployPeople, NoneOfThese, SomeoneDied, TimeToPayApplies}
 import org.scalacheck.Arbitrary.arbitrary
 import org.scalacheck.Gen
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
@@ -93,34 +94,55 @@ class WhyYouAreAppealingSpec extends AnyFreeSpec with Matchers with ScalaCheckPr
 
     ".options" - {
 
-      "must build RadioItems with divider and a hint for NoneOfThese" in {
+      "must build RadioItems with hints for applicable reasons and a divider" in {
         val app = applicationBuilder().build()
         implicit val msgs: Messages = messages(app)
 
-        val reasons = Seq(SomeoneDied, FiledReturnOnTime, Divider, NoneOfThese)
+        val reasons = Seq(FilingExpectationIncorrect, NoEmployees, NoLongerEmployPeople, TimeToPayApplies,
+          FiledReturnOnTime, Divider, NoneOfThese
+        )
         val result = WhyYouAreAppealing.options(reasons)(msgs)
 
         result mustEqual Seq(
           RadioItem(
-            content = Text(msgs("whyYouAreAppealing.3")),
-            value   = Some("3"),
-            id      = Some("value_0")
+            content = Text(msgs("whyYouAreAppealing.4")),
+            value = Some("4"),
+            id = Some("value_0"),
+            hint = Some(Hint(content = Text(msgs("whyYouAreAppealing.4.hint"))))
+          ),
+          RadioItem(
+            content = Text(msgs("whyYouAreAppealing.15")),
+            value = Some("15"),
+            id = Some("value_1"),
+            hint = Some(Hint(content = Text(msgs("whyYouAreAppealing.15.hint"))))
+          ),
+          RadioItem(
+            content = Text(msgs("whyYouAreAppealing.1")),
+            value = Some("1"),
+            id = Some("value_2"),
+            hint = Some(Hint(content = Text(msgs("whyYouAreAppealing.1.hint"))))
+          ),
+          RadioItem(
+            content = Text(msgs("whyYouAreAppealing.16")),
+            value = Some("16"),
+            id = Some("value_3"),
+            hint = Some(Hint(content = Text(msgs("whyYouAreAppealing.16.hint"))))
           ),
           RadioItem(
             content = Text(msgs("whyYouAreAppealing.5")),
-            value   = Some("5"),
-            id      = Some("value_1")
+            value = Some("5"),
+            id = Some("value_4")
           ),
           RadioItem(
             content = Text(msgs("site.or")),
-            id      = Some("value_2"),
+            id = Some("value_5"),
             divider = Some(msgs("site.or"))
           ),
           RadioItem(
             content = Text(msgs("whyYouAreAppealing.17")),
-            value   = Some("17"),
-            id      = Some("value_3"),
-            hint    = Some(Hint(content = Text(msgs("whyYouAreAppealing.17.hint"))))
+            value = Some("17"),
+            id = Some("value_6"),
+            hint = Some(Hint(content = Text(msgs("whyYouAreAppealing.17.hint"))))
           )
         )
       }

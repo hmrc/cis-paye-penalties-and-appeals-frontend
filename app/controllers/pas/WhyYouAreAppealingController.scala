@@ -18,13 +18,17 @@ package controllers.pas
 
 import config.FrontendAppConfig
 import controllers.actions.*
-import models.Service
+import controllers.routes
+import models.{GetAppealablePenaltyRequest, Mode, Service, WhyYouAreAppealing}
 import forms.pas.WhyYouAreAppealingFormProvider
-import models.{Mode, WhyYouAreAppealing}
+import models.requests.DataRequest
 import pages.pas.*
+import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
-import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
+import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Result}
 import repositories.SessionRepository
+import services.CisPayePasService
+import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import views.html.pas.WhyYouAreAppealingView
 
@@ -33,68 +37,178 @@ import scala.util.Success
 import scala.concurrent.{ExecutionContext, Future}
 
 class WhyYouAreAppealingController @Inject()(
-                                       override val messagesApi: MessagesApi,
-                                       sessionRepository: SessionRepository,
-                                       identify: IdentifierActionProvider,
-                                       getData: DataRetrievalAction,
-                                       requireData: DataRequiredAction,
-                                       formProvider: WhyYouAreAppealingFormProvider,
-                                       val controllerComponents: MessagesControllerComponents,
-                                       view: WhyYouAreAppealingView
-                                     )(implicit ec: ExecutionContext, appConfig: FrontendAppConfig) extends FrontendBaseController with I18nSupport {
+                                              override val messagesApi: MessagesApi,
+                                              sessionRepository: SessionRepository,
+                                              identify: IdentifierActionProvider,
+                                              getData: DataRetrievalAction,
+                                              requireData: DataRequiredAction,
+                                              formProvider: WhyYouAreAppealingFormProvider,
+                                              cisPayePasService: CisPayePasService,
+                                              val controllerComponents: MessagesControllerComponents,
+                                              view: WhyYouAreAppealingView
+                                            )(implicit ec: ExecutionContext, appConfig: FrontendAppConfig)
+  extends FrontendBaseController with I18nSupport with Logging {
 
   val form = formProvider()
 
-  // TODO: DTR-10272: get correct appeal reasons based on service (& penalty type if PAYE)
-  val reasons: Seq[WhyYouAreAppealing] = appConfig.cisReasons
+  private def getReasons(service: Service)(implicit request: DataRequest[_], hc: HeaderCarrier
+  ): Future[Either[Result, Seq[WhyYouAreAppealing]]] = {
 
-  def onPageLoad(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
-    implicit request =>
+    service match {
+      case Service.Cis =>
+        Future.successful(Right(appConfig.cisReasons))
 
-      val preparedForm = request.userAnswers.get(WhyYouAreAppealingPage) match {
-        case None => form
-        case Some(value) => form.fill(value)
-      }
+      case Service.Paye =>
+        request.userAnswers.penaltyId match {
+          case None =>
+            Future.successful(
+              Left(Redirect(controllers.routes.JourneyRecoveryController.onPageLoad()))
+            )
 
-      Ok(view(service, preparedForm, reasons, mode))
+          case Some(penaltyId) =>
+            val penaltyRequest = GetAppealablePenaltyRequest(
+              penaltyId = penaltyId,
+              hmrcOfficeNumber = request.employerReference.hmrcOfficeNumber,
+              schemeReferenceNumber = request.employerReference.schemeReferenceNumber
+            )
+
+            cisPayePasService.getPayeAppealablePenalty(penaltyRequest).map { response =>
+              response.penaltyType match {
+                case "F" => Right(appConfig.payeFilingReasons)
+                case "P" => Right(appConfig.payePaymentReasons)
+                case _ => Left(Redirect(routes.JourneyRecoveryController.onPageLoad()))
+              }
+            }.recover {
+              case ex =>
+                logger.error(s"[WhyYouAreAppealingController][getReasons] Unexpected failure: ${ex.getMessage}")
+                Left(Redirect(routes.JourneyRecoveryController.onPageLoad()))
+            }
+        }
+    }
   }
 
-  def onSubmit(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
-    implicit request =>
+  private def cisNextPage(
+                           value: WhyYouAreAppealing,
+                           service: Service,
+                           mode: Mode
+                         ): Result =
+    value match {
+      case reason if WhyYouAreAppealing.cisExcuseGroup1.contains(reason) =>
+        Redirect(controllers.pas.routes.ExcuseEndDateController.onPageLoad(service, mode))
 
-      form.bindFromRequest().fold(
-        formWithErrors =>
-          Future.successful(BadRequest(view(service, formWithErrors, reasons, mode))),
+      case reason if WhyYouAreAppealing.cisPayeExcuseGroup3.contains(reason) =>
+        Redirect(controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(service, mode))
 
-        value =>
-          for {
-            updatedAnswers <- Future.fromTry(request.userAnswers.set(WhyYouAreAppealingPage, value))
-            finalAnswers   <- Future.fromTry {
-              if !request.userAnswers.get(WhyYouAreAppealingPage).contains(value) then
-                updatedAnswers
-                  .remove(ExcuseEndDateKnownPage)
-                  .flatMap(_.remove(ExcuseEndDatePage))
-                  .flatMap(_.remove(CisContractorEndDatePage))
-                  .flatMap(_.remove(FileReturnDatePage))
-                  .flatMap(_.remove(AdditionalDetailsPage))
-              else
-                Success(updatedAnswers)
+      case reason if WhyYouAreAppealing.cisExcuseGroup5.contains(reason) =>
+        Redirect(controllers.pas.routes.CisContractorEndDateController.onPageLoad(service, mode))
+
+      case reason if WhyYouAreAppealing.cisExcuseGroup6.contains(reason) =>
+        Redirect(controllers.pas.routes.FileReturnDateController.onPageLoad(service, mode))
+
+      case reason if WhyYouAreAppealing.cisExcuseGroup7.contains(reason) =>
+        Redirect(controllers.pas.routes.SendYourAppealController.onPageLoad(service))
+
+      case _ =>
+        Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
+    }
+
+  private def payeNextPage(
+                            value: WhyYouAreAppealing,
+                            service: Service,
+                            mode: Mode
+                          ): Result =
+    value match {
+      case reason if WhyYouAreAppealing.payeExcuseGroup1.contains(reason) =>
+        Redirect(controllers.pas.routes.AdditionalDetailsController.onPageLoad(service, mode))
+
+      case reason if WhyYouAreAppealing.payeExcuseGroup2.contains(reason) =>
+        Redirect(controllers.pas.routes.ExcuseEndDateController.onPageLoad(service, mode))
+
+      case reason if WhyYouAreAppealing.cisPayeExcuseGroup3.contains(reason) =>
+        Redirect(controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(service, mode))
+
+      case reason if WhyYouAreAppealing.payeExcuseGroup4.contains(reason) =>
+        // TODO: Redirect to PAYE-5 when its page and controller are available
+        Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
+
+      case _ =>
+        Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
+    }
+
+  private def nextPage(
+                        value: WhyYouAreAppealing,
+                        service: Service,
+                        mode: Mode
+                      ): Result =
+    service match {
+      case Service.Cis  => cisNextPage(value, service, mode)
+      case Service.Paye => payeNextPage(value, service, mode)
+    }
+
+  def onPageLoad(service: Service, mode: Mode): Action[AnyContent] =
+    (identify(service) andThen getData andThen requireData).async {
+      implicit request =>
+        getReasons(service).map {
+          case Left(result) =>
+            result
+
+          case Right(reasons) =>
+            val preparedForm = request.userAnswers.get(WhyYouAreAppealingPage) match {
+              case None        => form
+              case Some(value) => form.fill(value)
             }
-            _              <- sessionRepository.set(finalAnswers)
-          } yield {
-            value.toString match {
-              case "3" | "6" | "21" | "7" | "8" | "13" =>
-                Redirect(controllers.pas.routes.ExcuseEndDateController.onPageLoad(service, mode))
-              case "17" =>
-                Redirect(controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(service, mode))
-              case "20" =>
-                Redirect(controllers.pas.routes.CisContractorEndDateController.onPageLoad(service, mode))
-              case "5" =>
-                Redirect(controllers.pas.routes.FileReturnDateController.onPageLoad(service, mode))
-              case "18" =>
-                Redirect(controllers.pas.routes.SendYourAppealController.onPageLoad(service))
-            }
-          }
-      )
-  }
+            Ok(view(service, preparedForm, reasons, mode))
+        }.recover{
+          case ex =>
+            logger.error(s"[WhyYouAreAppealingController][onPageLoad] Unexpected failure: ${ex.getMessage}")
+            Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
+        }
+    }
+  
+  def onSubmit(service: Service, mode: Mode): Action[AnyContent] =
+    (identify(service) andThen getData andThen requireData).async {
+      implicit request =>
+        getReasons(service).flatMap {
+          case Left(result) =>
+            Future.successful(result)
+
+          case Right(reasons) =>
+            form.bindFromRequest().fold(
+              formWithErrors =>
+                Future.successful(BadRequest(view(service, formWithErrors, reasons, mode))),
+
+              value =>
+                if (!reasons.contains(value)) {
+                  val formWithError =
+                    form.bindFromRequest().withError("value", "whyYouAreAppealing.error.required")
+
+                  Future.successful(BadRequest(view(service, formWithError, reasons, mode)))
+                } else {
+                  for {
+                    updatedAnswers <- Future.fromTry(
+                      request.userAnswers.set(WhyYouAreAppealingPage, value)
+                    )
+
+                    finalAnswers <- Future.fromTry {
+                      if !request.userAnswers.get(WhyYouAreAppealingPage).contains(value) then
+                        updatedAnswers
+                          .remove(ExcuseEndDateKnownPage)
+                          .flatMap(_.remove(ExcuseEndDatePage))
+                          .flatMap(_.remove(CisContractorEndDatePage))
+                          .flatMap(_.remove(FileReturnDatePage))
+                          .flatMap(_.remove(AdditionalDetailsPage))
+                      else Success(updatedAnswers)
+                    }
+
+                    _ <- sessionRepository.set(finalAnswers)
+
+                  } yield nextPage(value, service, mode)
+                }
+            )
+        }.recover{
+          case ex =>
+            logger.error(s"[WhyYouAreAppealingController][onSubmit] Unexpected failure: ${ex.getMessage}")
+            Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
+        }
+    }
 }
