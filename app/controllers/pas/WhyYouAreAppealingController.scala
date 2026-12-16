@@ -128,8 +128,7 @@ class WhyYouAreAppealingController @Inject()(
         Redirect(controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(service, mode))
 
       case reason if WhyYouAreAppealing.payeExcuseGroup4.contains(reason) =>
-        // TODO: Redirect to PAYE-5 when its page and controller are available
-        Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
+        Redirect(controllers.pas.routes.EmployingStopDateController.onPageLoad(mode))
 
       case _ =>
         Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())

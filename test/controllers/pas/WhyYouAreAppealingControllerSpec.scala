@@ -524,7 +524,7 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
-    "must redirect to Journey Recovery for a reason in PAYE excuse group 4 while PAYE-5 is unavailable" in {
+    "must redirect to PAYE-5 (EmployingStopDateController) for a reason in PAYE excuse group 4" in {
 
       val userAnswers = UserAnswers(
         userAnswersId,
@@ -538,7 +538,7 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual
-          controllers.routes.JourneyRecoveryController.onPageLoad().url
+          routes.EmployingStopDateController.onPageLoad(NormalMode).url
       }
     }
 
