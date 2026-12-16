@@ -158,6 +158,10 @@ class WhyYouAreAppealingController @Inject()(
               case Some(value) => form.fill(value)
             }
             Ok(view(service, preparedForm, reasons, mode))
+        }.recover{
+          case ex =>
+            logger.error(s"[WhyYouAreAppealingController][onPageLoad] Unexpected failure: ${ex.getMessage}")
+            Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
         }
     }
   
@@ -201,6 +205,10 @@ class WhyYouAreAppealingController @Inject()(
                   } yield nextPage(value, service, mode)
                 }
             )
+        }.recover{
+          case ex =>
+            logger.error(s"[WhyYouAreAppealingController][onSubmit] Unexpected failure: ${ex.getMessage}")
+            Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
         }
     }
 }

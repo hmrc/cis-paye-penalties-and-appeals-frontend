@@ -838,5 +838,29 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
         redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
       }
     }
+
+    "must redirect to JourneyRecovery when saving user answers fails on POST" in {
+
+      val userAnswers = emptyUserAnswers.copy(penaltyId = Some(123L))
+      val mockRepository = mock[SessionRepository]
+
+      when(mockRepository.set(any()))
+        .thenReturn(Future.failed(new RuntimeException("boom")))
+
+      val application = payeApplication(userAnswers, "P", mockRepository)
+
+      running(application) {
+        val result = route(
+          application,
+          postRequest(whyYouAreAppealingPayeRoute, WhyYouAreAppealing.SeriousIllness.toString)
+        ).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual
+          controllers.routes.JourneyRecoveryController.onPageLoad().url
+
+        verify(mockRepository, times(1)).set(any())
+      }
+    }
   }
 }
