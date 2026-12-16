@@ -206,3 +206,15 @@ cisAppealReceived.p2 = You will need your acknowledgement reference if you are c
 cisAppealReceived.appealAnother = Appeal another penalty
 cisAppealReceived.p4 = Back to <a href="{0}" class="govuk-link" rel="noopener noreferrer"></a>
 cisAppealReceived.p4.linkText = Manage Construction Industry Scheme account
+
+employingStopDate.title = When did you stop employing people?
+employingStopDate.heading = When did you stop employing people?
+employingStopDate.hint = This is the date your last employee was paid, or the date your PAYE scheme permanently ended. For example, 27 3 2024.
+employingStopDate.checkYourAnswersLabel = When did you stop employing people?
+employingStopDate.error.invalid = The date you stopped employing people must be a real date
+employingStopDate.error.allRequired = Enter the date you stopped employing people
+employingStopDate.error.twoRequired = The date you stopped employing people must include a {0} and {1}
+employingStopDate.error.required = The date you stopped employing people must include a {0}
+employingStopDate.error.maxDate = The date you stopped employing people cannot be in the future
+employingStopDate.error.minDate = The date you stopped employing people must be the same as or after 1 January 1900
+employingStopDate.change.hidden = When did you stop employing people?
