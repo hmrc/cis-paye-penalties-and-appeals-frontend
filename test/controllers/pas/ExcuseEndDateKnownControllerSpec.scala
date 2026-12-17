@@ -131,6 +131,50 @@ class ExcuseEndDateKnownControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
+    "must keep the sid in the redirect when valid data is submitted and yes is chosen" in {
+
+      val mockSessionRepository = mock[SessionRepository]
+
+      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+
+      val application =
+        applicationBuilder(userAnswers = Some(emptyUserAnswers))
+          .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
+          .build()
+
+      running(application) {
+        val request = FakeRequest(POST, routes.ExcuseEndDateKnownController.onPageLoad(Service.Cis, Some("sid-1"), NormalMode).url)
+            .withFormUrlEncodedBody(("value", "true"))
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value must include("sid=sid-1")
+      }
+    }
+
+    "must keep the sid in the redirect when valid data is submitted and no is chosen" in {
+
+      val mockSessionRepository = mock[SessionRepository]
+
+      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+
+      val application =
+        applicationBuilder(userAnswers = Some(emptyUserAnswers))
+          .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
+          .build()
+
+      running(application) {
+        val request = FakeRequest(POST, routes.ExcuseEndDateKnownController.onPageLoad(Service.Cis, Some("sid-1"), NormalMode).url)
+            .withFormUrlEncodedBody(("value", "false"))
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.AdditionalDetailsController.onPageLoad(Service.Cis, Some("sid-1"), NormalMode).url
+      }
+    }
+
     "must return a Bad Request and errors when invalid data is submitted" in {
 
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()

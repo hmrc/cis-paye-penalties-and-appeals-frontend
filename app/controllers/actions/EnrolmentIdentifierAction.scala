@@ -32,7 +32,9 @@ import uk.gov.hmrc.play.http.HeaderCarrierConverter
 import repositories.SessionRepository
 import utils.AuthUtils
 
+import java.util.UUID
 import scala.concurrent.{ExecutionContext, Future}
+import scala.util.Try
 
 /** Shared flow for the identifier actions: the user must be an Organisation holding a valid, activated enrolment.
   * Anything else goes to the unauthorised page, and no session goes to sign in.
@@ -78,7 +80,7 @@ abstract class EnrolmentIdentifierAction(
         // An agent has no employer enrolment. The client they are acting for is on their own session record, which the
         // url points at with sid, so two tabs for two clients each find their own. It must belong to this agent and service.
         request.getQueryString("sid") match {
-          case Some(sid) =>
+          case Some(sid) if Try(UUID.fromString(sid)).isSuccess =>
             sessionRepository.get(sid).flatMap {
               case Some(answers) if answers.agent.exists(a => a.agentId == internalId && a.service == service.root) =>
                 block(IdentifierRequest(request, internalId, answers.agent.get.client, isAgent = true, sessionId = Some(sid)))
@@ -86,6 +88,9 @@ abstract class EnrolmentIdentifierAction(
                 logger.warn(s"${getClass.getSimpleName} - no agent session for this agent and ${service.root}")
                 Future.successful(Redirect(routes.UnauthorisedController.onPageLoad()))
             }
+          case Some(_) =>
+            logger.warn(s"${getClass.getSimpleName} - agent sid in the url is not a valid id for ${service.root}")
+            Future.successful(Redirect(routes.UnauthorisedController.onPageLoad()))
           case None =>
             logger.warn(s"${getClass.getSimpleName} - agent has no sid in the url for ${service.root}")
             Future.successful(Redirect(routes.UnauthorisedController.onPageLoad()))

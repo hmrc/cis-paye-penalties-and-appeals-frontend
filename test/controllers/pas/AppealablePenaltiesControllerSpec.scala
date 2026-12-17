@@ -143,6 +143,24 @@ class AppealablePenaltiesControllerSpec extends SpecBase {
         }
       }
 
+      "must keep the sid when redirecting to page 1" in new Fixture {
+        val response = GetAppealablePenaltiesResponse(
+          total = 12,
+          appealablePenalties = generateRows(10)
+        )
+
+        when(mockService.getCisAppealablePenalties(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(response))
+
+        running(application) {
+          val request = FakeRequest(GET, routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some("sid-1"), Some(999)).url)
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual routes.AppealablePenaltiesController.onPageLoad(Service.Cis, Some("sid-1"), Some(1)).url
+        }
+      }
+
       "must redirect to page 1 when pagination index is out of scope" in new Fixture {
         val invalidPageIndex = 999
         val numOfRows = 12

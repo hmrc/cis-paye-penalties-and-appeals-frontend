@@ -35,6 +35,7 @@ import scala.concurrent.Future
 class AgentClientIdentifierSpec extends SpecBase {
 
   private val client = EmployerReference("754", "EZ00100")
+  private val sid    = "5f0c7b0e-3c1d-4f43-9a8e-2d1b6c7a9e10"
 
   private val agentEnrolment = Enrolment("IR-PAYE-AGENT", Seq(EnrolmentIdentifier("IRAgentReference", "ABC123")), "Activated")
 
@@ -47,7 +48,7 @@ class AgentClientIdentifierSpec extends SpecBase {
   private def agentConnector = new FakeSucceedingAuthConnector(Some("id"), Set(agentEnrolment), Some(AffinityGroup.Agent))
 
   private def record(agentId: String = "id", service: Service = Service.Cis): UserAnswers =
-    UserAnswers(id = "sid-1", agent = Some(AgentClient(agentId, service.root, client)))
+    UserAnswers(id = sid, agent = Some(AgentClient(agentId, service.root, client)))
 
   private def run(connector: AuthConnector, stored: Option[UserAnswers], url: String)(assertions: Future[play.api.mvc.Result] => Any): Unit = {
     val repository = mock(classOf[SessionRepository])
@@ -70,9 +71,9 @@ class AgentClientIdentifierSpec extends SpecBase {
   "An agent on the CIS root" - {
 
     "must get the client, the agent flag and the session id from the record the sid points at" in {
-      run(agentConnector, Some(record()), "/?sid=sid-1") { result =>
+      run(agentConnector, Some(record()), s"/?sid=$sid") { result =>
         status(result) mustBe OK
-        contentAsString(result) mustBe s"$client|true|sid-1"
+        contentAsString(result) mustBe s"$client|true|$sid"
       }
     }
 
@@ -80,26 +81,31 @@ class AgentClientIdentifierSpec extends SpecBase {
       run(agentConnector, Some(record()), "/") { result => unauthorised(result) }
     }
 
+    "must go to unauthorised when the sid is not a valid id" in {
+      run(agentConnector, Some(record()), "/?sid=not-a-uuid") { result => unauthorised(result) }
+      run(agentConnector, Some(record()), "/?sid=") { result => unauthorised(result) }
+    }
+
     "must go to unauthorised when no record exists for the sid" in {
-      run(agentConnector, None, "/?sid=sid-1") { result => unauthorised(result) }
+      run(agentConnector, None, s"/?sid=$sid") { result => unauthorised(result) }
     }
 
     "must go to unauthorised when the record belongs to a different agent" in {
-      run(agentConnector, Some(record(agentId = "someone-else")), "/?sid=sid-1") { result => unauthorised(result) }
+      run(agentConnector, Some(record(agentId = "someone-else")), s"/?sid=$sid") { result => unauthorised(result) }
     }
 
     "must go to unauthorised when the record was created for the PAYE service" in {
-      run(agentConnector, Some(record(service = Service.Paye)), "/?sid=sid-1") { result => unauthorised(result) }
+      run(agentConnector, Some(record(service = Service.Paye)), s"/?sid=$sid") { result => unauthorised(result) }
     }
 
     "must go to unauthorised when the record has no agent client" in {
-      run(agentConnector, Some(UserAnswers(id = "sid-1")), "/?sid=sid-1") { result => unauthorised(result) }
+      run(agentConnector, Some(UserAnswers(id = sid)), s"/?sid=$sid") { result => unauthorised(result) }
     }
 
     "must go to unauthorised without an activated IR-PAYE-AGENT enrolment" in {
       val connector = new FakeSucceedingAuthConnector(Some("id"), Set.empty, Some(AffinityGroup.Agent))
 
-      run(connector, Some(record()), "/?sid=sid-1") { result => unauthorised(result) }
+      run(connector, Some(record()), s"/?sid=$sid") { result => unauthorised(result) }
     }
   }
 }

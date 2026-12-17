@@ -108,6 +108,22 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
+    "must keep the sid in the redirect when valid data is submitted" in {
+
+      val mockSessionRepository = mock[SessionRepository]
+
+      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+
+      val application = applicationWithSessionRepository(mockSessionRepository)
+
+      running(application) {
+        val result = route(application, postRequest(routes.WhyYouAreAppealingController.onPageLoad(Service.Cis, Some("sid-1"), NormalMode).url, "3")).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.ExcuseEndDateController.onPageLoad(Service.Cis, Some("sid-1"), NormalMode).url
+      }
+    }
+
     "must redirect to excuse end date page when valid data is submitted for an excuse end date reason in CheckMode" in {
 
       val mockSessionRepository = mock[SessionRepository]
