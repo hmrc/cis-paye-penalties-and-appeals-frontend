@@ -59,6 +59,10 @@ class NavigatorSpec extends SpecBase {
       "must go from AdditionalDetailsPage to SendYourAppealController" in {
         navigator.nextPage(Service.Cis, AdditionalDetailsPage, NormalMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis)
       }
+
+      "must go from AdditionalDetailsPage to SendYourAppealController for PAYE" in {
+        navigator.nextPage(Service.Paye, AdditionalDetailsPage, NormalMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Paye)
+      }
     }
 
     "in Check mode" - {
@@ -87,6 +91,10 @@ class NavigatorSpec extends SpecBase {
 
       "must go from AdditionalDetailsPage to SendYourAppealController" in {
         navigator.nextPage(Service.Cis, AdditionalDetailsPage, CheckMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis)
+      }
+
+      "must go from AdditionalDetailsPage to SendYourAppealController for PAYE" in {
+        navigator.nextPage(Service.Paye, AdditionalDetailsPage, CheckMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Paye)
       }
     }
   }

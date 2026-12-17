@@ -18,6 +18,9 @@ package forms.pas
 
 import forms.behaviours.StringFieldBehaviours
 import play.api.data.FormError
+import play.api.data.validation.Constraints.minLength
+import play.api.data.validation.Invalid
+import play.api.data.validation.Valid
 
 class AdditionalDetailsFormProviderSpec extends StringFieldBehaviours {
 
@@ -49,5 +52,16 @@ class AdditionalDetailsFormProviderSpec extends StringFieldBehaviours {
       fieldName,
       requiredError = FormError(fieldName, requiredKey)
     )
+  }
+
+  ".minLength" - {
+    "must reject an empty string" in {
+      minLength(1, "additionalDetails.error.minLength")("") mustBe
+        Invalid("additionalDetails.error.minLength", 1)
+    }
+
+    "must accept a string containing one character" in {
+      minLength(1, "additionalDetails.error.minLength")("a") mustBe Valid
+    }
   }
 }
