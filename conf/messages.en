@@ -171,8 +171,9 @@ additionalDetails.list.bullet3 = what steps you took to comply with HMRC
 additionalDetails.p2 = Do not include medical details or personal information unless it is needed for your appeal.
 additionalDetails.h2 = Tell us more about your reason for appeal
 additionalDetails.checkYourAnswersLabel = Additional details
-additionalDetails.error.required = Enter additional details
-additionalDetails.error.length = Additional details must be 1000 characters or less
+additionalDetails.error.required = Enter some additional details about your reason for appeal
+additionalDetails.error.minLength = The additional details about your reason for appeal must be 1 character or more
+additionalDetails.error.length = The additional details about your reason for appeal must be 1,000 characters or fewer
 additionalDetails.change.hidden = Additional details
 
 sendYourAppeal.title = Send your appeal

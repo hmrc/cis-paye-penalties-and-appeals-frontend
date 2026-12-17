@@ -18,6 +18,7 @@ package forms.pas
 
 import forms.mappings.Mappings
 import play.api.data.Form
+import play.api.data.validation.Constraints.minLength
 
 import javax.inject.Inject
 
@@ -26,6 +27,7 @@ class AdditionalDetailsFormProvider @Inject() extends Mappings {
   def apply(): Form[String] =
     Form(
       "value" -> text("additionalDetails.error.required")
+        .verifying(minLength(1, "additionalDetails.error.minLength"))
         .verifying(maxLength(1000, "additionalDetails.error.length"))
     )
 }

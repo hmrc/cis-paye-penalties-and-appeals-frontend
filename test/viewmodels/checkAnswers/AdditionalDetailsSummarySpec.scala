@@ -111,6 +111,69 @@ class AdditionalDetailsSummarySpec extends SpecBase {
           }
         }
       }
+
+      "must return Some(Row) with the additional details and PAYE change link" in {
+        val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+
+        running(application) {
+          implicit val msgs: Messages = messages(application)
+
+          val userAnswers = emptyUserAnswers
+            .set(AdditionalDetailsPage, "Additional details").success.value
+
+          val row = AdditionalDetailsSummary.row(Service.Paye, userAnswers)
+            .getOrElse(fail("Failed to get summary list row"))
+
+          val result = row match {
+            case Row(r) => r
+            case _ => fail("Expected Row but got Missing")
+          }
+
+          result.key.content.asHtml.toString() mustEqual msgs("additionalDetails.checkYourAnswersLabel")
+          result.value.content.asHtml.toString() mustEqual msgs("Additional details")
+          result.actions.get.items.size mustEqual 1
+          result.actions.get.items.head.href mustEqual
+            controllers.pas.routes.AdditionalDetailsController.onPageLoad(Service.Paye, CheckMode).url
+          result.actions.get.items.head.content.asHtml.toString() must include(msgs("site.change"))
+          result.actions.get.items.head.visuallyHiddenText.value mustEqual msgs("additionalDetails.change.hidden")
+        }
+      }
+
+      "when reasonable excuse is a PAYE Additional Details reason" - {
+        "must return Some(Missing) with the correct redirect call" in {
+          val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+
+          running(application) {
+            implicit val msgs: Messages = messages(application)
+
+            val userAnswers = emptyUserAnswers
+              .set(WhyYouAreAppealingPage, WhyYouAreAppealing.DataOnReturnIncorrect).success.value
+
+            val result = AdditionalDetailsSummary.row(Service.Paye, userAnswers)
+              .getOrElse(fail("Failed to get summary list row"))
+
+            result match {
+              case Missing(call) =>
+                call mustEqual controllers.pas.routes.AdditionalDetailsController.onPageLoad(Service.Paye, CheckMode)
+
+              case Row(_) =>
+                fail("Expected Missing but got Row")
+            }
+          }
+        }
+      }
+
+      "when reasonable excuse is absent for PAYE" - {
+        "must return None" in {
+          val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+
+          running(application) {
+            implicit val msgs:Messages = messages(application)
+
+            AdditionalDetailsSummary.row(Service.Paye, emptyUserAnswers) mustBe None
+          }
+        }
+      }
     }
   }
 }

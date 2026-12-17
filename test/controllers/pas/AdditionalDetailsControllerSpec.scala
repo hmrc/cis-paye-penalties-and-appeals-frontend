@@ -41,8 +41,10 @@ class AdditionalDetailsControllerSpec extends SpecBase with MockitoSugar {
   private val formProvider = new AdditionalDetailsFormProvider()
   private val form = formProvider()
 
-  private lazy val additionalDetailsRoute = routes.AdditionalDetailsController.onPageLoad(Service.Cis, NormalMode).url
-  private lazy val additionalDetailsRouteCheckMode = routes.AdditionalDetailsController.onPageLoad(Service.Cis, CheckMode).url
+  private lazy val cisAdditionalDetailsRoute = routes.AdditionalDetailsController.onPageLoad(Service.Cis, NormalMode).url
+  private lazy val cisAdditionalDetailsRouteCheckMode = routes.AdditionalDetailsController.onPageLoad(Service.Cis, CheckMode).url
+  private lazy val payeAdditionalDetailsRoute = routes.AdditionalDetailsController.onPageLoad(Service.Paye, NormalMode).url
+  private lazy val payeAdditionalDetailsRouteCheckMode = routes.AdditionalDetailsController.onPageLoad(Service.Paye, CheckMode).url
 
   "AdditionalDetails Controller" - {
 
@@ -51,7 +53,7 @@ class AdditionalDetailsControllerSpec extends SpecBase with MockitoSugar {
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
 
       running(application) {
-        val request = FakeRequest(GET, additionalDetailsRoute)
+        val request = FakeRequest(GET, cisAdditionalDetailsRoute)
 
         val result = route(application, request).value
 
@@ -69,7 +71,7 @@ class AdditionalDetailsControllerSpec extends SpecBase with MockitoSugar {
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
       running(application) {
-        val request = FakeRequest(GET, additionalDetailsRoute)
+        val request = FakeRequest(GET, cisAdditionalDetailsRoute)
 
         val view = application.injector.instanceOf[AdditionalDetailsView]
 
@@ -96,7 +98,7 @@ class AdditionalDetailsControllerSpec extends SpecBase with MockitoSugar {
 
       running(application) {
         val request =
-          FakeRequest(POST, additionalDetailsRoute)
+          FakeRequest(POST, cisAdditionalDetailsRoute)
             .withFormUrlEncodedBody(("value", "answer"))
 
         val result = route(application, request).value
@@ -122,7 +124,7 @@ class AdditionalDetailsControllerSpec extends SpecBase with MockitoSugar {
 
       running(application) {
         val request =
-          FakeRequest(POST, additionalDetailsRouteCheckMode)
+          FakeRequest(POST, cisAdditionalDetailsRouteCheckMode)
             .withFormUrlEncodedBody(("value", "answer"))
 
         val result = route(application, request).value
@@ -138,7 +140,7 @@ class AdditionalDetailsControllerSpec extends SpecBase with MockitoSugar {
 
       running(application) {
         val request =
-          FakeRequest(POST, additionalDetailsRoute)
+          FakeRequest(POST, cisAdditionalDetailsRoute)
             .withFormUrlEncodedBody(("value", ""))
 
         val boundForm = form.bind(Map("value" -> ""))
@@ -157,7 +159,7 @@ class AdditionalDetailsControllerSpec extends SpecBase with MockitoSugar {
       val application = applicationBuilder(userAnswers = None).build()
 
       running(application) {
-        val request = FakeRequest(GET, additionalDetailsRoute)
+        val request = FakeRequest(GET, cisAdditionalDetailsRoute)
 
         val result = route(application, request).value
 
@@ -172,7 +174,7 @@ class AdditionalDetailsControllerSpec extends SpecBase with MockitoSugar {
 
       running(application) {
         val request =
-          FakeRequest(POST, additionalDetailsRoute)
+          FakeRequest(POST, cisAdditionalDetailsRoute)
             .withFormUrlEncodedBody(("value", "answer"))
 
         val result = route(application, request).value
@@ -181,5 +183,143 @@ class AdditionalDetailsControllerSpec extends SpecBase with MockitoSugar {
         redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
       }
     }
+
+
+    "must return OK and the correct view for a PAYE GET" in {
+
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+
+      running(application) {
+        val request = FakeRequest(GET, payeAdditionalDetailsRoute)
+
+        val result = route(application, request).value
+
+        val view = application.injector.instanceOf[AdditionalDetailsView]
+
+        status(result) mustEqual OK
+        contentAsString(result) mustEqual view(Service.Paye, form, NormalMode)(request, messages(application)).toString
+      }
+    }
+
+    "must populate the view correctly on a PAYE GET in CheckMode when the question has previously been answered" in {
+
+      val userAnswers = UserAnswers(userAnswersId).set(AdditionalDetailsPage, "answer").success.value
+
+      val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+      running(application) {
+        val request = FakeRequest(GET, payeAdditionalDetailsRouteCheckMode)
+
+        val view = application.injector.instanceOf[AdditionalDetailsView]
+
+        val result = route(application, request).value
+
+        status(result) mustEqual OK
+        contentAsString(result) mustEqual view(Service.Paye, form.fill("answer"), CheckMode)(request, messages(application)).toString
+      }
+    }
+
+    "must redirect to the next page when valid data is submitted in PAYE NormalMode" in {
+
+      val mockSessionRepository = mock[SessionRepository]
+
+      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+
+      val application =
+        applicationBuilder(userAnswers = Some(emptyUserAnswers))
+          .overrides(
+            bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
+            bind[SessionRepository].toInstance(mockSessionRepository)
+          )
+          .build()
+
+      running(application) {
+        val request =
+          FakeRequest(POST, payeAdditionalDetailsRoute)
+            .withFormUrlEncodedBody(("value", "answer"))
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual onwardRoute.url
+      }
+    }
+
+    "must redirect to the next page when valid data is submitted in PAYE CheckMode" in {
+
+      val mockSessionRepository = mock[SessionRepository]
+
+      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+
+      val application =
+        applicationBuilder(userAnswers = Some(emptyUserAnswers))
+          .overrides(
+            bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
+            bind[SessionRepository].toInstance(mockSessionRepository)
+          )
+          .build()
+
+      running(application) {
+        val request =
+          FakeRequest(POST, payeAdditionalDetailsRouteCheckMode)
+            .withFormUrlEncodedBody(("value", "answer"))
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual onwardRoute.url
+      }
+    }
+
+    "must return a Bad Request and errors when invalid data is submitted for PAYE" in {
+
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+
+      running(application) {
+        val request =
+          FakeRequest(POST, payeAdditionalDetailsRoute)
+            .withFormUrlEncodedBody(("value", ""))
+
+        val boundForm = form.bind(Map("value" -> ""))
+
+        val view = application.injector.instanceOf[AdditionalDetailsView]
+
+        val result = route(application, request).value
+
+        status(result) mustEqual BAD_REQUEST
+        contentAsString(result) mustEqual view(Service.Paye, boundForm, NormalMode)(request, messages(application)).toString
+      }
+    }
+
+    "must redirect to Journey Recovery for a PAYE GET if no existing data is found" in {
+
+      val application = applicationBuilder(userAnswers = None).build()
+
+      running(application) {
+        val request = FakeRequest(GET, payeAdditionalDetailsRoute)
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+      }
+    }
+
+    "must redirect to Journey Recovery for a PAYE POST if no existing data is found" in {
+
+      val application = applicationBuilder(userAnswers = None).build()
+
+      running(application) {
+        val request =
+          FakeRequest(POST, payeAdditionalDetailsRoute)
+            .withFormUrlEncodedBody(("value", "answer"))
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+      }
+    }
+
   }
 }
