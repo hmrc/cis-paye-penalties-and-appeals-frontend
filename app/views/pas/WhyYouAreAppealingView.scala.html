@@ -35,7 +35,7 @@
 @layout(pageTitle = title(form, messages("whyYouAreAppealing.title"), service), service = service) {
 
 
-    @formHelper(action = controllers.pas.routes.WhyYouAreAppealingController.onSubmit(service, mode), Symbol("autoComplete") -> "off") {
+    @formHelper(action = controllers.pas.routes.WhyYouAreAppealingController.onSubmit(service, request.getQueryString("sid"), mode), Symbol("autoComplete") -> "off") {
 
         @if(form.errors.nonEmpty) {
             @govukErrorSummary(ErrorSummaryViewModel(form,  errorLinkOverrides = Map("value" -> "value_0")))

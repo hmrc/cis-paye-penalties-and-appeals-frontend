@@ -46,7 +46,7 @@ class ExcuseEndDateController @Inject()(
                                          view: ExcuseEndDateView
                                      )(implicit ec: ExecutionContext) extends FrontendBaseController with I18nSupport {
   
-  def onPageLoad(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
+  def onPageLoad(service: Service, sid: Option[String], mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
     implicit request =>
 
       val form: Form[LocalDate] = formProvider()
@@ -60,11 +60,11 @@ class ExcuseEndDateController @Inject()(
 
         Ok(view(service, preparedForm, hintKey, mode))
       }.getOrElse(
-        Redirect(controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(service, mode))
+        Redirect(controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(service, sid, mode))
       )
   }
 
-  def onSubmit(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
+  def onSubmit(service: Service, sid: Option[String], mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
     implicit request =>
 
       val form = formProvider()
@@ -78,10 +78,10 @@ class ExcuseEndDateController @Inject()(
             for {
               updatedAnswers <- Future.fromTry(request.userAnswers.set(ExcuseEndDatePage, value))
               _ <- sessionRepository.set(updatedAnswers)
-            } yield Redirect(navigator.nextPage(service, ExcuseEndDatePage, mode, updatedAnswers))
+            } yield Redirect(navigator.nextPage(service, sid, ExcuseEndDatePage, mode, updatedAnswers))
         )
       }.getOrElse(
-        Future.successful(Redirect(controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(service, mode)))
+        Future.successful(Redirect(controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(service, sid, mode)))
       )
   }
 

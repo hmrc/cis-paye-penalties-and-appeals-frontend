@@ -38,7 +38,7 @@ class BeforeYouStartController @Inject()(
                                        view: BeforeYouStartView
                                      )(implicit executionContext: ExecutionContext) extends FrontendBaseController with I18nSupport {
 
-  def onPageLoad(service: Service, penaltyId: Long): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
+  def onPageLoad(service: Service, sid: Option[String], penaltyId: Long): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
     implicit request =>
       for {
         updated <- sessionRepository.set(request.userAnswers.copy(penaltyId = Some(penaltyId)))

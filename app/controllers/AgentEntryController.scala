@@ -17,14 +17,15 @@
 package controllers
 
 import controllers.actions.{AgentAuthorisationGuard, EntryIdentifierAction}
-import models.{EmployerReference, Service, UserAnswers}
+import models.{AgentClient, EmployerReference, Service, UserAnswers}
 import play.api.Logging
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Result}
 import repositories.SessionRepository
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.{AgentClientSession, AuthUtils}
+import utils.AuthUtils
 
+import java.util.UUID
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
@@ -57,11 +58,12 @@ class AgentEntryController @Inject()(
           case Left(result) =>
             Future.successful(result)
           case Right(_) =>
-            // Answers are kept per user, not per client, so start with an empty set for this client.
-            // The penalties page needs the record to exist, same as the normal start page creates.
-            sessionRepository.set(UserAnswers(request.userId)).map { _ =>
-              Redirect(controllers.pas.routes.AppealablePenaltiesController.onPageLoad(service, Some(1)))
-                .addingToSession(AgentClientSession.entries(service, EmployerReference(taxOfficeNumber, taxOfficeReference))*)
+            // Each entry starts its own session, with its own record and a random id that goes in the url, so an agent
+            // with two tabs open for two clients doesn't mix them up. It isn't the client's numbers.
+            val sid    = UUID.randomUUID().toString
+            val client = AgentClient(request.userId, service.root, EmployerReference(taxOfficeNumber, taxOfficeReference))
+            sessionRepository.set(UserAnswers(id = sid, agent = Some(client))).map { _ =>
+              Redirect(controllers.pas.routes.AppealablePenaltiesController.onPageLoad(service, Some(sid), Some(1)))
             }
         }
       }

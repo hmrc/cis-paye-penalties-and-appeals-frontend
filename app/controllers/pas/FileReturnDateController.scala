@@ -46,7 +46,7 @@ class FileReturnDateController @Inject()(
                                          view: FileReturnDateView
                                        )(implicit ec: ExecutionContext) extends FrontendBaseController with I18nSupport {
 
-  def onPageLoad(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
+  def onPageLoad(service: Service, sid: Option[String], mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
     implicit request =>
 
       val form: Form[LocalDate] = formProvider()
@@ -59,7 +59,7 @@ class FileReturnDateController @Inject()(
       Ok(view(service, preparedForm, mode))
   }
 
-  def onSubmit(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
+  def onSubmit(service: Service, sid: Option[String], mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
     implicit request =>
 
       val form = formProvider()
@@ -72,7 +72,7 @@ class FileReturnDateController @Inject()(
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(FileReturnDatePage, value))
             _              <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(navigator.nextPage(service, FileReturnDatePage, mode, updatedAnswers))
+          } yield Redirect(navigator.nextPage(service, sid, FileReturnDatePage, mode, updatedAnswers))
       )
   }
 }

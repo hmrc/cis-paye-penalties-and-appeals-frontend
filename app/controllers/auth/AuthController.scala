@@ -17,7 +17,7 @@
 package controllers.auth
 
 import config.FrontendAppConfig
-import controllers.actions.IdentifierAction
+import controllers.actions.EntryIdentifierAction
 import play.api.i18n.I18nSupport
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
@@ -27,11 +27,14 @@ import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
 
+/** Sign out only needs to know who is signed in. It uses the entry identifier because an agent has no sid on the
+  * sign out link and a PAYE employer has no CIS enrolment, so the service identifiers would send both to unauthorised.
+  */
 class AuthController @Inject()(
                                 val controllerComponents: MessagesControllerComponents,
                                 config: FrontendAppConfig,
                                 sessionRepository: SessionRepository,
-                                identify: IdentifierAction
+                                identify: EntryIdentifierAction
                               )(implicit ec: ExecutionContext) extends FrontendBaseController with I18nSupport {
 
   def signOut(): Action[AnyContent] = identify.async {

@@ -47,7 +47,7 @@ class SendYourAppealController @Inject()(
                                           view: SendYourAppealView
                                         )(implicit ec: ExecutionContext) extends FrontendBaseController with I18nSupport with Logging {
 
-  def onPageLoad(service: Service): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
+  def onPageLoad(service: Service, sid: Option[String]): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
     implicit request =>
       appealSummaryBuilder.build(service, submitted = false).map {
         case Left(redirect) => redirect
@@ -59,7 +59,7 @@ class SendYourAppealController @Inject()(
       }
   }
 
-  def onSubmit(service: Service): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
+  def onSubmit(service: Service, sid: Option[String]): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
     implicit request =>
 
       val validatedInputs = for {
@@ -87,7 +87,7 @@ class SendYourAppealController @Inject()(
           (for {
             isCisPenaltyAccessAllowedResp <- cisPayePasService.getCisPenaltyAllowed(getCisPenaltyAccessAllowedRequest)
             getCisAppealablePenaltyResp <- cisPayePasService.getCisAppealablePenalty(getAppealablePenaltyRequest)
-            result <- processSubmission(service, penaltyId, isCisPenaltyAccessAllowedResp.allowed, getCisAppealablePenaltyResp)
+            result <- processSubmission(service, sid, penaltyId, isCisPenaltyAccessAllowedResp.allowed, getCisAppealablePenaltyResp)
           } yield result
           ) recover {
             case ex =>
@@ -99,6 +99,7 @@ class SendYourAppealController @Inject()(
 
   private def processSubmission(
                                service: Service,
+                               sid: Option[String],
                                penaltyId: Long,
                                accessAllowed: Boolean,
                                penaltyDetails: GetAppealablePenaltyResponse
@@ -120,7 +121,7 @@ class SendYourAppealController @Inject()(
             )
             _ <- sessionRepository.set(updatedAnswers)
           } yield {
-            Redirect(controllers.pas.routes.CisAppealReceivedController.onPageLoad(service))
+            Redirect(controllers.pas.routes.CisAppealReceivedController.onPageLoad(service, sid))
           }
       }
     }

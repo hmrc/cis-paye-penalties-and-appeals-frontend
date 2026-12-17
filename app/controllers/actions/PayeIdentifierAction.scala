@@ -24,6 +24,8 @@ import play.api.mvc.*
 import uk.gov.hmrc.auth.core.*
 import utils.AuthUtils
 
+import repositories.SessionRepository
+
 import scala.concurrent.ExecutionContext
 
 trait PayeIdentifierAction extends ActionBuilder[IdentifierRequest, AnyContent] with ActionFunction[Request, IdentifierRequest]
@@ -32,10 +34,11 @@ trait PayeIdentifierAction extends ActionBuilder[IdentifierRequest, AnyContent] 
 class AuthenticatedPayeIdentifierAction @Inject()(
                                                    authConnector: AuthConnector,
                                                    config: FrontendAppConfig,
-                                                   parser: BodyParsers.Default
+                                                   parser: BodyParsers.Default,
+                                               sessionRepository: SessionRepository
                                                  )
                                                  (implicit executionContext: ExecutionContext)
-  extends EnrolmentIdentifierAction(authConnector, config, parser) with PayeIdentifierAction {
+  extends EnrolmentIdentifierAction(authConnector, config, parser, sessionRepository) with PayeIdentifierAction {
 
   override protected def service: Service = Service.Paye
 

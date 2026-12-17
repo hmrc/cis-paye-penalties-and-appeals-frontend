@@ -28,8 +28,8 @@ import viewmodels.implicits.*
 
 object EmployingStopDateSummary  {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryRowResult] = {
-    val changeRoute = routes.EmployingStopDateController.onPageLoad(CheckMode)
+  def row(sid: Option[String], answers: UserAnswers)(implicit messages: Messages): Option[SummaryRowResult] = {
+    val changeRoute = routes.EmployingStopDateController.onPageLoad(sid, CheckMode)
     
     answers.get(EmployingStopDatePage).map { date =>
       Row(

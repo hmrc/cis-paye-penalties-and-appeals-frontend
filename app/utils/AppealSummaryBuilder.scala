@@ -110,12 +110,12 @@ class AppealSummaryBuilder @Inject()(cisPayePasService: CisPayePasService)(impli
 
   private def getRowResults(service: Service)(implicit request: DataRequest[_], messages: Messages): Seq[SummaryRowResult] =
     Seq(
-      Some(WhyYouAreAppealingSummary.row(service, request.userAnswers)),
-      ExcuseEndDateKnownSummary.row(service, request.userAnswers),
-      ExcuseEndDateSummary.row(service, request.userAnswers),
-      CisContractorEndDateSummary.row(service, request.userAnswers),
-      FileReturnDateSummary.row(service, request.userAnswers),
-      AdditionalDetailsSummary.row(service, request.userAnswers)
+      Some(WhyYouAreAppealingSummary.row(service, request.sessionId, request.userAnswers)),
+      ExcuseEndDateKnownSummary.row(service, request.sessionId, request.userAnswers),
+      ExcuseEndDateSummary.row(service, request.sessionId, request.userAnswers),
+      CisContractorEndDateSummary.row(service, request.sessionId, request.userAnswers),
+      FileReturnDateSummary.row(service, request.sessionId, request.userAnswers),
+      AdditionalDetailsSummary.row(service, request.sessionId, request.userAnswers)
     ).flatten
 
 }

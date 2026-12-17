@@ -48,10 +48,10 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
   private val formProvider = new ExcuseEndDateFormProvider(timeMachine)
   private val form: Form[LocalDate] = formProvider()
 
-  lazy private val cisExcuseEndDateRoute = routes.ExcuseEndDateController.onPageLoad(Service.Cis, NormalMode).url
-  lazy private val cisExcuseEndDateRouteCheckMode = routes.ExcuseEndDateController.onPageLoad(Service.Cis, CheckMode).url
-  lazy private val payeExcuseEndDateRoute = routes.ExcuseEndDateController.onPageLoad(Service.Paye, NormalMode).url
-  lazy private val payeExcuseEndDateRouteCheckMode = routes.ExcuseEndDateController.onPageLoad(Service.Paye, CheckMode).url
+  lazy private val cisExcuseEndDateRoute = routes.ExcuseEndDateController.onPageLoad(Service.Cis, None, NormalMode).url
+  lazy private val cisExcuseEndDateRouteCheckMode = routes.ExcuseEndDateController.onPageLoad(Service.Cis, None, CheckMode).url
+  lazy private val payeExcuseEndDateRoute = routes.ExcuseEndDateController.onPageLoad(Service.Paye, None, NormalMode).url
+  lazy private val payeExcuseEndDateRouteCheckMode = routes.ExcuseEndDateController.onPageLoad(Service.Paye, None, CheckMode).url
 
   private val validAnswer = timeMachine.today
   private val userAnswersCisGroup1Reason = emptyUserAnswers.set(WhyYouAreAppealingPage, cisExcuseGroup1.head).success.value
@@ -133,7 +133,21 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
             val view = application.injector.instanceOf[ExcuseEndDateView]
 
             status(result) mustEqual SEE_OTHER
-            redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(Service.Cis, NormalMode).url
+            redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(Service.Cis, None, NormalMode).url
+          }
+        }
+
+        "must keep the sid when redirecting to the why are you appealing page" in {
+          val userAnswers = emptyUserAnswers.set(WhyYouAreAppealingPage, cisExcuseGroup5.head).success.value
+          val application: Application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+          running(application) {
+            val request = FakeRequest(GET, routes.ExcuseEndDateController.onPageLoad(Service.Cis, Some("sid-1"), NormalMode).url)
+
+            val result = route(application, request).value
+
+            status(result) mustEqual SEE_OTHER
+            redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(Service.Cis, Some("sid-1"), NormalMode).url
           }
         }
 
@@ -172,6 +186,28 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
 
             status(result) mustEqual SEE_OTHER
             redirectLocation(result).value mustEqual onwardRoute.url
+          }
+        }
+
+        "must keep the sid in the redirect when valid data is submitted" in {
+
+          val mockSessionRepository = mock[SessionRepository]
+
+          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+
+          val application =
+            applicationBuilder(userAnswers = Some(userAnswersCisGroup1Reason))
+              .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
+              .build()
+
+          running(application) {
+            val request = FakeRequest(POST, routes.ExcuseEndDateController.onPageLoad(Service.Cis, Some("sid-1"), NormalMode).url)
+                .withFormUrlEncodedBody("value.day" -> validAnswer.getDayOfMonth.toString, "value.month" -> validAnswer.getMonthValue.toString, "value.year" -> validAnswer.getYear.toString)
+
+            val result = route(application, request).value
+
+            status(result) mustEqual SEE_OTHER
+            redirectLocation(result).value must include("sid=sid-1")
           }
         }
 
@@ -217,7 +253,7 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
             val result = route(application, postRequest(cisExcuseEndDateRoute)).value
 
             status(result) mustEqual SEE_OTHER
-            redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(Service.Cis, NormalMode).url
+            redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(Service.Cis, None, NormalMode).url
           }
         }
 
@@ -317,7 +353,7 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
             val view = application.injector.instanceOf[ExcuseEndDateView]
 
             status(result) mustEqual SEE_OTHER
-            redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(Service.Paye, NormalMode).url
+            redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(Service.Paye, None, NormalMode).url
           }
         }
 
@@ -401,7 +437,7 @@ class ExcuseEndDateControllerSpec extends SpecBase with MockitoSugar {
             val result = route(application, postRequest(payeExcuseEndDateRoute)).value
 
             status(result) mustEqual SEE_OTHER
-            redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(Service.Paye, NormalMode).url
+            redirectLocation(result).value mustEqual controllers.pas.routes.WhyYouAreAppealingController.onPageLoad(Service.Paye, None, NormalMode).url
           }
         }
 

@@ -29,9 +29,12 @@ import uk.gov.hmrc.auth.core.retrieve.v2.Retrievals
 import uk.gov.hmrc.auth.core.retrieve.~
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.http.HeaderCarrierConverter
-import utils.{AgentClientSession, AuthUtils}
+import repositories.SessionRepository
+import utils.AuthUtils
 
+import java.util.UUID
 import scala.concurrent.{ExecutionContext, Future}
+import scala.util.Try
 
 /** Shared flow for the identifier actions: the user must be an Organisation holding a valid, activated enrolment.
   * Anything else goes to the unauthorised page, and no session goes to sign in.
@@ -39,7 +42,8 @@ import scala.concurrent.{ExecutionContext, Future}
 abstract class EnrolmentIdentifierAction(
                                           connector: AuthConnector,
                                           config: FrontendAppConfig,
-                                          val parser: BodyParsers.Default
+                                          val parser: BodyParsers.Default,
+                                          sessionRepository: SessionRepository
                                         )
                                         (implicit val executionContext: ExecutionContext)
   extends ActionBuilder[IdentifierRequest, AnyContent] with ActionFunction[Request, IdentifierRequest] with AuthorisedFunctions with Logging {
@@ -73,12 +77,22 @@ abstract class EnrolmentIdentifierAction(
             Future.successful(Redirect(routes.UnauthorisedController.onPageLoad()))
         }
       case Some(internalId) ~ Enrolments(enrolments) ~ Some(Agent) if AuthUtils.agentReference(enrolments).isDefined =>
-        // An agent has no employer enrolment: the client they are acting for was put in the session by the entry route
-        AgentClientSession.clientFor(request.session, service) match {
-          case Some(client) =>
-            block(IdentifierRequest(request, internalId, client, isAgent = true))
+        // An agent has no employer enrolment. The client they are acting for is on their own session record, which the
+        // url points at with sid, so two tabs for two clients each find their own. It must belong to this agent and service.
+        request.getQueryString("sid") match {
+          case Some(sid) if Try(UUID.fromString(sid)).isSuccess =>
+            sessionRepository.get(sid).flatMap {
+              case Some(answers) if answers.agent.exists(a => a.agentId == internalId && a.service == service.root) =>
+                block(IdentifierRequest(request, internalId, answers.agent.get.client, isAgent = true, sessionId = Some(sid)))
+              case _ =>
+                logger.warn(s"${getClass.getSimpleName} - no agent session for this agent and ${service.root}")
+                Future.successful(Redirect(routes.UnauthorisedController.onPageLoad()))
+            }
+          case Some(_) =>
+            logger.warn(s"${getClass.getSimpleName} - agent sid in the url is not a valid id for ${service.root}")
+            Future.successful(Redirect(routes.UnauthorisedController.onPageLoad()))
           case None =>
-            logger.warn(s"${getClass.getSimpleName} - agent has no client in the session for ${service.root}")
+            logger.warn(s"${getClass.getSimpleName} - agent has no sid in the url for ${service.root}")
             Future.successful(Redirect(routes.UnauthorisedController.onPageLoad()))
         }
       case _ =>

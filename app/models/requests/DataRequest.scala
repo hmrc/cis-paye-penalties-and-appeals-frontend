@@ -24,13 +24,21 @@ case class OptionalDataRequest[A] (
                                     userId: String,
                                     userAnswers: Option[UserAnswers],
                                     employerReference: EmployerReference,
-                                    isAgent: Boolean = false
-                                  ) extends WrappedRequest[A](request)
+                                    isAgent: Boolean = false,
+                                    sessionId: Option[String] = None
+                                  ) extends WrappedRequest[A](request) {
+
+  def answersKey: String = sessionId.getOrElse(userId)
+}
 
 case class DataRequest[A] (
                             request: Request[A],
                             userId: String,
                             userAnswers: UserAnswers,
                             employerReference: EmployerReference,
-                            isAgent: Boolean = false
-                          ) extends WrappedRequest[A](request)
+                            isAgent: Boolean = false,
+                            sessionId: Option[String] = None
+                          ) extends WrappedRequest[A](request) {
+
+  def answersKey: String = sessionId.getOrElse(userId)
+}

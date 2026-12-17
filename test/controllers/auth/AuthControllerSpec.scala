@@ -17,6 +17,7 @@
 package controllers.auth
 
 import base.SpecBase
+import controllers.actions.{EntryIdentifierAction, FakeEntryIdentifierAction}
 import config.FrontendAppConfig
 import org.mockito.ArgumentMatchers.{any, eq => eqTo}
 import org.mockito.Mockito.{times, verify, when}
@@ -41,7 +42,10 @@ class AuthControllerSpec extends SpecBase with MockitoSugar {
 
       val application =
         applicationBuilder(None)
-          .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
+          .overrides(
+            bind[SessionRepository].toInstance(mockSessionRepository),
+            bind[EntryIdentifierAction].toInstance(new FakeEntryIdentifierAction(stubControllerComponents().parsers, isAgent = false))
+          )
           .build()
 
       running(application) {
@@ -59,6 +63,33 @@ class AuthControllerSpec extends SpecBase with MockitoSugar {
         verify(mockSessionRepository, times(1)).clear(eqTo(userAnswersId))
       }
     }
+
+    "must sign out an agent who has no sid in the url" in {
+
+      val mockSessionRepository = mock[SessionRepository]
+      when(mockSessionRepository.clear(any())) thenReturn Future.successful(true)
+
+      val application =
+        applicationBuilder(None)
+          .overrides(
+            bind[SessionRepository].toInstance(mockSessionRepository),
+            bind[EntryIdentifierAction].toInstance(new FakeEntryIdentifierAction(stubControllerComponents().parsers, isAgent = true))
+          )
+          .build()
+
+      running(application) {
+
+        val appConfig = application.injector.instanceOf[FrontendAppConfig]
+        val request   = FakeRequest(GET, routes.AuthController.signOut().url)
+
+        val result = route(application, request).value
+
+        val encodedContinueUrl = URLEncoder.encode(appConfig.exitSurveyUrl, "UTF-8")
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual s"${appConfig.signOutUrl}?continue=$encodedContinueUrl"
+      }
+    }
   }
 
   "signOutNoSurvey" - {
@@ -70,7 +101,10 @@ class AuthControllerSpec extends SpecBase with MockitoSugar {
 
       val application =
         applicationBuilder(None)
-          .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
+          .overrides(
+            bind[SessionRepository].toInstance(mockSessionRepository),
+            bind[EntryIdentifierAction].toInstance(new FakeEntryIdentifierAction(stubControllerComponents().parsers, isAgent = false))
+          )
           .build()
 
       running(application) {

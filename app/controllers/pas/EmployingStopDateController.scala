@@ -43,7 +43,7 @@ class EmployingStopDateController @Inject()(
                                         view: EmployingStopDateView
                                       )(implicit ec: ExecutionContext) extends FrontendBaseController with I18nSupport {
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (identify(Paye) andThen getData andThen requireData) {
+  def onPageLoad(sid: Option[String], mode: Mode): Action[AnyContent] = (identify(Paye) andThen getData andThen requireData) {
     implicit request =>
 
       val form = formProvider()
@@ -56,7 +56,7 @@ class EmployingStopDateController @Inject()(
       Ok(view(preparedForm, mode))
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (identify(Paye) andThen getData andThen requireData).async {
+  def onSubmit(sid: Option[String], mode: Mode): Action[AnyContent] = (identify(Paye) andThen getData andThen requireData).async {
     implicit request =>
 
       val form = formProvider()
@@ -69,7 +69,7 @@ class EmployingStopDateController @Inject()(
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(EmployingStopDatePage, value))
             _              <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(navigator.nextPage(Paye, EmployingStopDatePage, mode, updatedAnswers))
+          } yield Redirect(navigator.nextPage(Paye, sid, EmployingStopDatePage, mode, updatedAnswers))
       )
   }
 }

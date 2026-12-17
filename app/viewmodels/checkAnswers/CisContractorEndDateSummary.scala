@@ -29,8 +29,8 @@ import viewmodels.implicits.*
 
 object CisContractorEndDateSummary  {
 
-  def row(service: Service, answers: UserAnswers)(implicit messages: Messages): Option[SummaryRowResult] = {
-    val changeRoute = routes.CisContractorEndDateController.onPageLoad(service, CheckMode)
+  def row(service: Service, sid: Option[String], answers: UserAnswers)(implicit messages: Messages): Option[SummaryRowResult] = {
+    val changeRoute = routes.CisContractorEndDateController.onPageLoad(service, sid, CheckMode)
     
     answers.get(CisContractorEndDatePage).map { date =>
       Row(

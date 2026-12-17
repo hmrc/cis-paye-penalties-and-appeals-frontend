@@ -17,6 +17,7 @@
 package controllers
 
 import base.SpecBase
+import models.Service
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, times, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
@@ -45,7 +46,7 @@ class KeepAliveControllerSpec extends SpecBase with MockitoSugar {
 
         running(application) {
 
-          val request = FakeRequest(GET, routes.KeepAliveController.keepAlive().url)
+          val request = FakeRequest(GET, routes.KeepAliveController.keepAlive(Service.Cis, None).url)
 
           val result = route(application, request).value
 
@@ -69,7 +70,7 @@ class KeepAliveControllerSpec extends SpecBase with MockitoSugar {
 
         running(application) {
 
-          val request = FakeRequest(GET, routes.KeepAliveController.keepAlive().url)
+          val request = FakeRequest(GET, routes.KeepAliveController.keepAlive(Service.Cis, None).url)
 
           val result = route(application, request).value
 

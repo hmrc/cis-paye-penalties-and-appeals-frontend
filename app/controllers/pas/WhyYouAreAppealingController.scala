@@ -90,23 +90,24 @@ class WhyYouAreAppealingController @Inject()(
   private def cisNextPage(
                            value: WhyYouAreAppealing,
                            service: Service,
+                           sid: Option[String],
                            mode: Mode
                          ): Result =
     value match {
       case reason if WhyYouAreAppealing.cisExcuseGroup1.contains(reason) =>
-        Redirect(controllers.pas.routes.ExcuseEndDateController.onPageLoad(service, mode))
+        Redirect(controllers.pas.routes.ExcuseEndDateController.onPageLoad(service, sid, mode))
 
       case reason if WhyYouAreAppealing.cisPayeExcuseGroup3.contains(reason) =>
-        Redirect(controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(service, mode))
+        Redirect(controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(service, sid, mode))
 
       case reason if WhyYouAreAppealing.cisExcuseGroup5.contains(reason) =>
-        Redirect(controllers.pas.routes.CisContractorEndDateController.onPageLoad(service, mode))
+        Redirect(controllers.pas.routes.CisContractorEndDateController.onPageLoad(service, sid, mode))
 
       case reason if WhyYouAreAppealing.cisExcuseGroup6.contains(reason) =>
-        Redirect(controllers.pas.routes.FileReturnDateController.onPageLoad(service, mode))
+        Redirect(controllers.pas.routes.FileReturnDateController.onPageLoad(service, sid, mode))
 
       case reason if WhyYouAreAppealing.cisExcuseGroup7.contains(reason) =>
-        Redirect(controllers.pas.routes.SendYourAppealController.onPageLoad(service))
+        Redirect(controllers.pas.routes.SendYourAppealController.onPageLoad(service, sid))
 
       case _ =>
         Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
@@ -115,20 +116,21 @@ class WhyYouAreAppealingController @Inject()(
   private def payeNextPage(
                             value: WhyYouAreAppealing,
                             service: Service,
+                            sid: Option[String],
                             mode: Mode
                           ): Result =
     value match {
       case reason if WhyYouAreAppealing.payeExcuseGroup1.contains(reason) =>
-        Redirect(controllers.pas.routes.AdditionalDetailsController.onPageLoad(service, mode))
+        Redirect(controllers.pas.routes.AdditionalDetailsController.onPageLoad(service, sid, mode))
 
       case reason if WhyYouAreAppealing.payeExcuseGroup2.contains(reason) =>
-        Redirect(controllers.pas.routes.ExcuseEndDateController.onPageLoad(service, mode))
+        Redirect(controllers.pas.routes.ExcuseEndDateController.onPageLoad(service, sid, mode))
 
       case reason if WhyYouAreAppealing.cisPayeExcuseGroup3.contains(reason) =>
-        Redirect(controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(service, mode))
+        Redirect(controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(service, sid, mode))
 
       case reason if WhyYouAreAppealing.payeExcuseGroup4.contains(reason) =>
-        Redirect(controllers.pas.routes.EmployingStopDateController.onPageLoad(mode))
+        Redirect(controllers.pas.routes.EmployingStopDateController.onPageLoad(sid, mode))
 
       case _ =>
         Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
@@ -137,14 +139,15 @@ class WhyYouAreAppealingController @Inject()(
   private def nextPage(
                         value: WhyYouAreAppealing,
                         service: Service,
+                        sid: Option[String],
                         mode: Mode
                       ): Result =
     service match {
-      case Service.Cis  => cisNextPage(value, service, mode)
-      case Service.Paye => payeNextPage(value, service, mode)
+      case Service.Cis  => cisNextPage(value, service, sid, mode)
+      case Service.Paye => payeNextPage(value, service, sid, mode)
     }
 
-  def onPageLoad(service: Service, mode: Mode): Action[AnyContent] =
+  def onPageLoad(service: Service, sid: Option[String], mode: Mode): Action[AnyContent] =
     (identify(service) andThen getData andThen requireData).async {
       implicit request =>
         getReasons(service).map {
@@ -164,7 +167,7 @@ class WhyYouAreAppealingController @Inject()(
         }
     }
   
-  def onSubmit(service: Service, mode: Mode): Action[AnyContent] =
+  def onSubmit(service: Service, sid: Option[String], mode: Mode): Action[AnyContent] =
     (identify(service) andThen getData andThen requireData).async {
       implicit request =>
         getReasons(service).flatMap {
@@ -201,7 +204,7 @@ class WhyYouAreAppealingController @Inject()(
 
                     _ <- sessionRepository.set(finalAnswers)
 
-                  } yield nextPage(value, service, mode)
+                  } yield nextPage(value, service, sid, mode)
                 }
             )
         }.recover{

@@ -47,7 +47,7 @@ class ExcuseEndDateKnownController @Inject()(
 
   val form = formProvider()
 
-  def onPageLoad(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
+  def onPageLoad(service: Service, sid: Option[String], mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
     implicit request =>
 
       val preparedForm = request.userAnswers.get(ExcuseEndDateKnownPage) match {
@@ -58,7 +58,7 @@ class ExcuseEndDateKnownController @Inject()(
       Ok(view(service, preparedForm, mode))
   }
 
-  def onSubmit(service: Service, mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
+  def onSubmit(service: Service, sid: Option[String], mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
     implicit request =>
 
       form.bindFromRequest().fold(
@@ -75,11 +75,11 @@ class ExcuseEndDateKnownController @Inject()(
             _            <- sessionRepository.set(finalAnswers)
           } yield {
             if (!value && mode == NormalMode) {
-              Redirect(controllers.pas.routes.AdditionalDetailsController.onPageLoad(service, mode))
+              Redirect(controllers.pas.routes.AdditionalDetailsController.onPageLoad(service, sid, mode))
             } else if (value && mode == CheckMode && finalAnswers.get(ExcuseEndDatePage).isEmpty) {
-              Redirect(controllers.pas.routes.ExcuseEndDateController.onPageLoad(service, mode))
+              Redirect(controllers.pas.routes.ExcuseEndDateController.onPageLoad(service, sid, mode))
             } else {
-              Redirect(navigator.nextPage(service, ExcuseEndDateKnownPage, mode, updatedAnswers))
+              Redirect(navigator.nextPage(service, sid, ExcuseEndDateKnownPage, mode, updatedAnswers))
             }
           }
       )

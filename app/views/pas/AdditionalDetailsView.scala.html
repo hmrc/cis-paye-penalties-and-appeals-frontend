@@ -32,7 +32,7 @@
 
 @layout(pageTitle = title(form, messages("additionalDetails.title"), service), service = service) {
 
-    @formHelper(action = controllers.pas.routes.AdditionalDetailsController.onSubmit(service, mode)) {
+    @formHelper(action = controllers.pas.routes.AdditionalDetailsController.onSubmit(service, request.getQueryString("sid"), mode)) {
 
         @if(form.errors.nonEmpty) {
             @govukErrorSummary(ErrorSummaryViewModel(form))

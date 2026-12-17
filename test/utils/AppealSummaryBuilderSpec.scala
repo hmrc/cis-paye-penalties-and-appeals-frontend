@@ -74,12 +74,12 @@ class AppealSummaryBuilderSpec extends SpecBase with MockitoSugar {
             penaltyDetailsSummaryList = expectedPenaltyDetailsSummaryList,
             answersSummaryList = SummaryListViewModel(
               Seq(
-                Some(WhyYouAreAppealingSummary.row(Service.Cis, completeUserAnswers)),
-                ExcuseEndDateKnownSummary.row(Service.Cis, completeUserAnswers),
-                ExcuseEndDateSummary.row(Service.Cis, completeUserAnswers),
-                CisContractorEndDateSummary.row(Service.Cis, completeUserAnswers),
-                FileReturnDateSummary.row(Service.Cis, completeUserAnswers),
-                AdditionalDetailsSummary.row(Service.Cis, completeUserAnswers)
+                Some(WhyYouAreAppealingSummary.row(Service.Cis, None, completeUserAnswers)),
+                ExcuseEndDateKnownSummary.row(Service.Cis, None, completeUserAnswers),
+                ExcuseEndDateSummary.row(Service.Cis, None, completeUserAnswers),
+                CisContractorEndDateSummary.row(Service.Cis, None, completeUserAnswers),
+                FileReturnDateSummary.row(Service.Cis, None, completeUserAnswers),
+                AdditionalDetailsSummary.row(Service.Cis, None, completeUserAnswers)
               ).flatten.collect { case Row(r) => r.copy(actions = None) }
             )
           )
@@ -110,12 +110,12 @@ class AppealSummaryBuilderSpec extends SpecBase with MockitoSugar {
         val result: Either[Result, AppealSummaries] = builder.build(Service.Cis, submitted = false).futureValue
 
         val expectedRows: Seq[SummaryListRow] = Seq(
-          Some(WhyYouAreAppealingSummary.row(Service.Cis, completeUserAnswers)),
-          ExcuseEndDateKnownSummary.row(Service.Cis, completeUserAnswers),
-          ExcuseEndDateSummary.row(Service.Cis, completeUserAnswers),
-          CisContractorEndDateSummary.row(Service.Cis, completeUserAnswers),
-          FileReturnDateSummary.row(Service.Cis, completeUserAnswers),
-          AdditionalDetailsSummary.row(Service.Cis, completeUserAnswers)
+          Some(WhyYouAreAppealingSummary.row(Service.Cis, None, completeUserAnswers)),
+          ExcuseEndDateKnownSummary.row(Service.Cis, None, completeUserAnswers),
+          ExcuseEndDateSummary.row(Service.Cis, None, completeUserAnswers),
+          CisContractorEndDateSummary.row(Service.Cis, None, completeUserAnswers),
+          FileReturnDateSummary.row(Service.Cis, None, completeUserAnswers),
+          AdditionalDetailsSummary.row(Service.Cis, None, completeUserAnswers)
         ).flatten.collect { case Row(r) => r }
 
         result mustBe Right(

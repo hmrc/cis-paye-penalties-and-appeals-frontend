@@ -40,7 +40,7 @@ class EmployingStopDateSummarySpec extends SpecBase {
           val userAnswers = emptyUserAnswers
             .set(EmployingStopDatePage, LocalDate.of(2022, 10, 26)).success.value
 
-          val row = EmployingStopDateSummary.row(userAnswers).getOrElse(fail("Failed to get summary list row"))
+          val row = EmployingStopDateSummary.row(None, userAnswers).getOrElse(fail("Failed to get summary list row"))
 
           val result = row match {
             case Row(r) => r
@@ -50,7 +50,7 @@ class EmployingStopDateSummarySpec extends SpecBase {
           result.key.content.asHtml.toString() mustEqual msgs("employingStopDate.checkYourAnswersLabel")
           result.value.content.asHtml.toString() mustEqual msgs("26 October 2022")
           result.actions.get.items.size mustEqual 1
-          result.actions.get.items.head.href mustEqual controllers.pas.routes.EmployingStopDateController.onPageLoad(CheckMode).url
+          result.actions.get.items.head.href mustEqual controllers.pas.routes.EmployingStopDateController.onPageLoad(None, CheckMode).url
           result.actions.get.items.head.content.asHtml.toString() must include(msgs("site.change"))
           result.actions.get.items.head.visuallyHiddenText.value mustEqual msgs("employingStopDate.change.hidden")
         }
@@ -70,11 +70,11 @@ class EmployingStopDateSummarySpec extends SpecBase {
             val userAnswers = emptyUserAnswers
               .set(WhyYouAreAppealingPage, WhyYouAreAppealing.NoLongerEmployPeople).success.value
 
-            val result = EmployingStopDateSummary.row(userAnswers).getOrElse(fail("Failed to get summary list row"))
+            val result = EmployingStopDateSummary.row(None, userAnswers).getOrElse(fail("Failed to get summary list row"))
 
             result match {
               case Missing(call) =>
-                call mustEqual controllers.pas.routes.EmployingStopDateController.onPageLoad(CheckMode)
+                call mustEqual controllers.pas.routes.EmployingStopDateController.onPageLoad(None, CheckMode)
 
               case Row(_) =>
                 fail("Expected Missing but got Row")
@@ -94,7 +94,7 @@ class EmployingStopDateSummarySpec extends SpecBase {
             val userAnswers = emptyUserAnswers
               .set(WhyYouAreAppealingPage, WhyYouAreAppealing.IssuesWithComputer).success.value
 
-            EmployingStopDateSummary.row(userAnswers) mustBe None
+            EmployingStopDateSummary.row(None, userAnswers) mustBe None
           }
         }
       }
@@ -107,7 +107,7 @@ class EmployingStopDateSummarySpec extends SpecBase {
           running(application) {
             implicit val msgs: Messages = messages(application)
 
-            EmployingStopDateSummary.row(emptyUserAnswers) mustBe None
+            EmployingStopDateSummary.row(None, emptyUserAnswers) mustBe None
           }
         }
       }

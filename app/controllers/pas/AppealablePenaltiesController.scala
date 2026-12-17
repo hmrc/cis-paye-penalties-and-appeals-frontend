@@ -46,7 +46,7 @@ class AppealablePenaltiesController @Inject()(
 
   private val rowsPerPage = 10
 
-  def onPageLoad(service: Service, page: Option[Int]): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async { implicit request =>
+  def onPageLoad(service: Service, sid: Option[String], page: Option[Int]): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async { implicit request =>
     val currentPage = page.getOrElse(1)
     val (startRow, endRow) = getRowNumbers(currentPage)
     val EmployerReference(hmrcOfficeNumber, schemeReferenceNumber) = request.employerReference
@@ -54,9 +54,9 @@ class AppealablePenaltiesController @Inject()(
     val getAppealablePenaltiesRequest = GetAppealablePenaltiesRequest(hmrcOfficeNumber, schemeReferenceNumber, startRow, endRow)
 
     getAppealablePenalties(getAppealablePenaltiesRequest, service).map { response =>
-        AppealablePenaltiesViewModel.toViewModel(service, response, currentPage, getOnwardUrl(service), true) match {
+        AppealablePenaltiesViewModel.toViewModel(service, sid, response, currentPage, getOnwardUrl(service), true) match {
           case Some(viewModel) => Ok(view(service, viewModel))
-          case None            => Redirect(controllers.pas.routes.AppealablePenaltiesController.onPageLoad(service, Some(1)))
+          case None            => Redirect(controllers.pas.routes.AppealablePenaltiesController.onPageLoad(service, sid, Some(1)))
         }
       } recover {
           case ex =>

@@ -24,6 +24,8 @@ import play.api.mvc.{Action, AnyContent, BodyParsers, Result, Results}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.auth.core.*
+import repositories.SessionRepository
+import org.mockito.Mockito.mock
 
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
@@ -48,7 +50,7 @@ class PayeIdentifierActionSpec extends SpecBase {
     running(application) {
       val bodyParsers = application.injector.instanceOf[BodyParsers.Default]
       val appConfig   = application.injector.instanceOf[FrontendAppConfig]
-      val harness     = new Harness(new AuthenticatedPayeIdentifierAction(connector, appConfig, bodyParsers))
+      val harness     = new Harness(new AuthenticatedPayeIdentifierAction(connector, appConfig, bodyParsers, mock(classOf[SessionRepository])))
 
       test(appConfig, harness, harness.onPageLoad()(FakeRequest()))
     }

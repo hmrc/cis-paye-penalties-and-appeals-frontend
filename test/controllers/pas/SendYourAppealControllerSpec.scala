@@ -64,7 +64,7 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
     submissionTimestamp = "2011-05-13T15:53:36.496"
   )
 
-  private lazy val sendYourAppealRoute = controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis).url
+  private lazy val sendYourAppealRoute = controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis, None).url
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -89,7 +89,7 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
         .thenReturn(Future.successful(getAppealablePenaltyResponse))
 
       running(application) {
-        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis).url)
+        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis, None).url)
 
         val result = route(application, request).value
 
@@ -121,12 +121,12 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
         .thenReturn(Future.successful(getAppealablePenaltyResponse))
 
       running(application) {
-        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis).url)
+        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis, None).url)
 
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(Service.Cis, CheckMode).url
+        redirectLocation(result).value mustEqual controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(Service.Cis, None, CheckMode).url
       }
     }
 
@@ -140,7 +140,7 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
         .build()
 
       running(application) {
-        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis).url)
+        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis, None).url)
 
         val result = route(application, request).value
 
@@ -162,7 +162,7 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
         .thenReturn(Future.failed(new RuntimeException("boom")))
 
       running(application) {
-        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis).url)
+        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis, None).url)
 
         val result = route(application, request).value
 
@@ -177,7 +177,7 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
       val application = applicationBuilder(userAnswers = None).build()
 
       running(application) {
-        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis).url)
+        val request = FakeRequest(GET, controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis, None).url)
 
         val result = route(application, request).value
 
@@ -216,7 +216,38 @@ class SendYourAppealControllerSpec extends SpecBase with SummaryListFluency with
           val result = route(application, request).value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual controllers.pas.routes.CisAppealReceivedController.onPageLoad(Service.Cis).url // TODO: DTR-9789 - update to Appeal received page
+          redirectLocation(result).value mustEqual controllers.pas.routes.CisAppealReceivedController.onPageLoad(Service.Cis, None).url // TODO: DTR-9789 - update to Appeal received page
+        }
+      }
+
+      "must keep the sid when redirecting to the appeal received page" in {
+        val mockSessionRepository = mock[SessionRepository]
+
+        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        when(mockService.getCisAppealablePenalty(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(getAppealablePenaltyResponse))
+        when(mockCisAppealAPenaltyServiceGuard.buildSubmissionRequest(any(), any(), any(), any()))
+          .thenReturn(Right(submitAppealRequest))
+        when(mockService.getCisPenaltyAllowed(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(GetPenaltyAllowedResponse(true)))
+        when(mockService.submitCisAppeal(any())(any[HeaderCarrier]))
+          .thenReturn(Future.successful(submitCisAppealResponse))
+
+        val application =
+          applicationBuilder(userAnswers = Some(emptyUserAnswers.copy(penaltyId = Some(1L))))
+            .overrides(
+              bind[SessionRepository].toInstance(mockSessionRepository),
+              bind[CisPayePasService].toInstance(mockService),
+              bind[CisAppealAPenaltyServiceGuard].toInstance(mockCisAppealAPenaltyServiceGuard)
+            )
+            .build()
+
+        running(application) {
+          val request = FakeRequest(POST, controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis, Some("sid-1")).url)
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.pas.routes.CisAppealReceivedController.onPageLoad(Service.Cis, Some("sid-1")).url
         }
       }
 

@@ -30,8 +30,8 @@ import viewmodels.implicits.*
 
 object WhyYouAreAppealingSummary {
 
-  def row(service: Service, answers: UserAnswers)(implicit messages: Messages): SummaryRowResult = {
-    val changeRoute = routes.WhyYouAreAppealingController.onPageLoad(service, CheckMode)
+  def row(service: Service, sid: Option[String], answers: UserAnswers)(implicit messages: Messages): SummaryRowResult = {
+    val changeRoute = routes.WhyYouAreAppealingController.onPageLoad(service, sid, CheckMode)
 
     answers.get(WhyYouAreAppealingPage).map { answer =>
       val value = ValueViewModel(

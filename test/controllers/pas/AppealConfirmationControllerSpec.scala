@@ -160,7 +160,7 @@ class AppealConfirmationControllerSpec extends SpecBase {
         .overrides(bind[AppealSummaryBuilder].toInstance(mockSummaryBuilder))
         .build()
 
-    lazy val onPageLoadRoute: String = routes.AppealConfirmationController.onPageLoad(Service.Cis).url
+    lazy val onPageLoadRoute: String = routes.AppealConfirmationController.onPageLoad(Service.Cis, None).url
     lazy val journeyRecoveryRoute: String = controllers.routes.JourneyRecoveryController.onPageLoad().url
   }
 }

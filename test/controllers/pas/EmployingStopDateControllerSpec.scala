@@ -49,8 +49,8 @@ class EmployingStopDateControllerSpec extends SpecBase with MockitoSugar {
 
   private val validAnswer: LocalDate = timeMachine.today
 
-  private val employingStopDateRoute: String = controllers.pas.routes.EmployingStopDateController.onPageLoad(NormalMode).url
-  private val employingStopDateRouteCheckMode: String = controllers.pas.routes.EmployingStopDateController.onPageLoad(CheckMode).url
+  private val employingStopDateRoute: String = controllers.pas.routes.EmployingStopDateController.onPageLoad(None, NormalMode).url
+  private val employingStopDateRouteCheckMode: String = controllers.pas.routes.EmployingStopDateController.onPageLoad(None, CheckMode).url
 
   override val emptyUserAnswers = UserAnswers(userAnswersId)
 

@@ -45,8 +45,8 @@ class FileReturnDateControllerSpec extends SpecBase with MockitoSugar {
   private val formProvider = new FileReturnDateFormProvider(timeMachine)
   private def form = formProvider()
 
-  private lazy val fileReturnDateRoute = routes.FileReturnDateController.onPageLoad(Service.Cis, NormalMode).url
-  private lazy val fileReturnDateRouteCheckMode = routes.FileReturnDateController.onPageLoad(Service.Cis, CheckMode).url
+  private lazy val fileReturnDateRoute = routes.FileReturnDateController.onPageLoad(Service.Cis, None, NormalMode).url
+  private lazy val fileReturnDateRouteCheckMode = routes.FileReturnDateController.onPageLoad(Service.Cis, None, CheckMode).url
 
   def onwardRoute = Call("GET", "/foo")
 
@@ -138,6 +138,28 @@ class FileReturnDateControllerSpec extends SpecBase with MockitoSugar {
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual onwardRoute.url // TODO: DTR-9786 - update to correct URL
+      }
+    }
+
+    "must keep the sid in the redirect when valid data is submitted" in {
+
+      val mockSessionRepository = mock[SessionRepository]
+
+      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+
+      val application =
+        applicationBuilder(userAnswers = Some(emptyUserAnswers))
+          .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
+          .build()
+
+      running(application) {
+        val request = FakeRequest(POST, routes.FileReturnDateController.onPageLoad(Service.Cis, Some("sid-1"), NormalMode).url)
+            .withFormUrlEncodedBody("value.day" -> validAnswer.getDayOfMonth.toString, "value.month" -> validAnswer.getMonthValue.toString, "value.year" -> validAnswer.getYear.toString)
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value must include("sid=sid-1")
       }
     }
 
