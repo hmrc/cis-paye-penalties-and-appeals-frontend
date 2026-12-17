@@ -107,7 +107,7 @@ class EmployingStopDateSummarySpec extends SpecBase {
           running(application) {
             implicit val msgs: Messages = messages(application)
 
-            EmployingStopDateSummary.row(emptyUserAnswers) mustBe None
+            EmployingStopDateSummary.row(None, emptyUserAnswers) mustBe None
           }
         }
       }

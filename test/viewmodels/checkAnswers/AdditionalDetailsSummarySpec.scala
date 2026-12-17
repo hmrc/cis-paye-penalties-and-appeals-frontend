@@ -170,7 +170,7 @@ class AdditionalDetailsSummarySpec extends SpecBase {
           running(application) {
             implicit val msgs:Messages = messages(application)
 
-            AdditionalDetailsSummary.row(Service.Paye, emptyUserAnswers) mustBe None
+            AdditionalDetailsSummary.row(Service.Paye, None, emptyUserAnswers) mustBe None
           }
         }
       }

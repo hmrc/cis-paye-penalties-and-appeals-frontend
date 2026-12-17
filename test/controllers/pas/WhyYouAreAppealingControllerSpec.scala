@@ -826,7 +826,7 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
         val request = FakeRequest(
           GET,
           controllers.pas.routes.WhyYouAreAppealingController
-            .onPageLoad(Service.Paye, NormalMode).url
+            .onPageLoad(Service.Paye, None, NormalMode).url
         )
 
         val result = route(application, request).value
