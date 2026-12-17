@@ -220,7 +220,9 @@ case class SubmitAppealRequest(
                                 additionalInformation: Option[String],
                                 reasonCode: String,
                                 excuseEndDate: Option[LocalDate],
-                                appellantType: String
+                                appellantType: String,
+                                hmrcOfficeNumber: Option[String] = None,
+                                schemeReferenceNumber: Option[String] = None
                               )
 
 object SubmitAppealRequest {

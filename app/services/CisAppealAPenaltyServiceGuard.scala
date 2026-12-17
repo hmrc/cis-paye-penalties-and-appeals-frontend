@@ -17,7 +17,7 @@
 package services
 
 import models.WhyYouAreAppealing.*
-import models.{GetAppealablePenaltyResponse, PenaltyType, SubmitAppealRequest, UserAnswers, WhyYouAreAppealing}
+import models.{EmployerReference, GetAppealablePenaltyResponse, PenaltyType, SubmitAppealRequest, UserAnswers, WhyYouAreAppealing}
 import pages.QuestionPage
 import pages.pas.{AdditionalDetailsPage, CisContractorEndDatePage, ExcuseEndDateKnownPage, ExcuseEndDatePage, FileReturnDatePage, WhyYouAreAppealingPage}
 
@@ -31,7 +31,8 @@ class CisAppealAPenaltyServiceGuard {
                               penaltyId: Long,
                               penaltyDetails: GetAppealablePenaltyResponse,
                               userAnswers: UserAnswers,
-                              isAgent: Boolean = false
+                              isAgent: Boolean = false,
+                              client: Option[EmployerReference] = None
                             ): Either[SubmissionRequestError, SubmitAppealRequest] = {
     for {
       penaltyIdRes <- validatePenaltyId(penaltyId)
@@ -43,7 +44,9 @@ class CisAppealAPenaltyServiceGuard {
       additionalInformation = appealDetails.additionalInformation,
       reasonCode = appealDetails.reasonCode,
       excuseEndDate = appealDetails.excuseEndDate,
-      appellantType = if isAgent then "Agent" else "Contractor"
+      appellantType = if isAgent then "Agent" else "Contractor",
+      hmrcOfficeNumber = if isAgent then client.map(_.hmrcOfficeNumber) else None,
+      schemeReferenceNumber = if isAgent then client.map(_.schemeReferenceNumber) else None
     )
   }
 
