@@ -18,9 +18,9 @@ package navigation
 
 import base.SpecBase
 import controllers.routes
-import pages.*
+import pages.pas.*
 import models.*
-import pages.pas.{AdditionalDetailsPage, CisContractorEndDatePage, ExcuseEndDateKnownPage, ExcuseEndDatePage, FileReturnDatePage}
+import pages.Page
 
 class NavigatorSpec extends SpecBase {
 
@@ -52,6 +52,10 @@ class NavigatorSpec extends SpecBase {
         navigator.nextPage(Service.Cis, FileReturnDatePage, NormalMode, UserAnswers("id")) mustBe controllers.pas.routes.AdditionalDetailsController.onPageLoad(Service.Cis, NormalMode)
       }
 
+      "must go from EmployingStopDatePage to AdditionalDetailsController" in {
+        navigator.nextPage(Service.Paye, EmployingStopDatePage, NormalMode, UserAnswers("id")) mustBe controllers.pas.routes.AdditionalDetailsController.onPageLoad(Service.Paye, NormalMode)
+      }
+
       "must go from AdditionalDetailsPage to SendYourAppealController" in {
         navigator.nextPage(Service.Cis, AdditionalDetailsPage, NormalMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis)
       }
@@ -75,6 +79,10 @@ class NavigatorSpec extends SpecBase {
 
       "must go from FileReturnDatePage to SendYourAppealController" in {
         navigator.nextPage(Service.Cis, FileReturnDatePage, CheckMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis)
+      }
+
+      "must go from EmployingStopDatePage to SendYourAppealController" in {
+        navigator.nextPage(Service.Paye, EmployingStopDatePage, CheckMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Paye)
       }
 
       "must go from AdditionalDetailsPage to SendYourAppealController" in {
