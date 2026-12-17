@@ -20,7 +20,7 @@ import javax.inject.{Inject, Singleton}
 import play.api.mvc.Call
 import pages.*
 import models.*
-import pages.pas.{AdditionalDetailsPage, CisContractorEndDatePage, ExcuseEndDateKnownPage, ExcuseEndDatePage, FileReturnDatePage}
+import pages.pas.*
 
 @Singleton
 class Navigator @Inject()() {
@@ -34,6 +34,8 @@ class Navigator @Inject()() {
       _ => controllers.pas.routes.AdditionalDetailsController.onPageLoad(service, sid, NormalMode)
     case FileReturnDatePage =>
       _ => controllers.pas.routes.AdditionalDetailsController.onPageLoad(service, sid, NormalMode)
+    case EmployingStopDatePage =>
+      _ => controllers.pas.routes.AdditionalDetailsController.onPageLoad(service, sid, NormalMode)
     case AdditionalDetailsPage =>
       _ => controllers.pas.routes.SendYourAppealController.onPageLoad(service, sid)
     case _ => _ => controllers.routes.IndexController.onPageLoad(service)
@@ -45,6 +47,8 @@ class Navigator @Inject()() {
     case CisContractorEndDatePage =>
       _ => controllers.pas.routes.SendYourAppealController.onPageLoad(service, sid)
     case FileReturnDatePage =>
+      _ => controllers.pas.routes.SendYourAppealController.onPageLoad(service, sid)
+    case EmployingStopDatePage =>
       _ => controllers.pas.routes.SendYourAppealController.onPageLoad(service, sid)
     case AdditionalDetailsPage =>
       _ => controllers.pas.routes.SendYourAppealController.onPageLoad(service, sid)

@@ -47,7 +47,8 @@ object AdditionalDetailsSummary  {
       )
     }.orElse {
       answers.get(WhyYouAreAppealingPage) match {
-        case Some(reason) if reason != Contractor => Some(Missing(changeRoute))
+        case Some(Contractor) if service == Service.Cis => None
+        case Some(_) => Some(Missing(changeRoute))
         case _ => None
       }
     }

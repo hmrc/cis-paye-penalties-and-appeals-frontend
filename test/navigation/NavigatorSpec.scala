@@ -18,9 +18,9 @@ package navigation
 
 import base.SpecBase
 import controllers.routes
-import pages.*
+import pages.pas.*
 import models.*
-import pages.pas.{AdditionalDetailsPage, CisContractorEndDatePage, ExcuseEndDateKnownPage, ExcuseEndDatePage, FileReturnDatePage}
+import pages.Page
 
 class NavigatorSpec extends SpecBase {
 
@@ -52,8 +52,16 @@ class NavigatorSpec extends SpecBase {
         navigator.nextPage(Service.Cis, None, FileReturnDatePage, NormalMode, UserAnswers("id")) mustBe controllers.pas.routes.AdditionalDetailsController.onPageLoad(Service.Cis, None, NormalMode)
       }
 
+      "must go from EmployingStopDatePage to AdditionalDetailsController" in {
+        navigator.nextPage(Service.Paye, None, EmployingStopDatePage, NormalMode, UserAnswers("id")) mustBe controllers.pas.routes.AdditionalDetailsController.onPageLoad(Service.Paye, None, NormalMode)
+      }
+
       "must go from AdditionalDetailsPage to SendYourAppealController" in {
         navigator.nextPage(Service.Cis, None, AdditionalDetailsPage, NormalMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis, None)
+      }
+
+      "must go from AdditionalDetailsPage to SendYourAppealController for PAYE" in {
+        navigator.nextPage(Service.Paye, None, AdditionalDetailsPage, NormalMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Paye, None)
       }
     }
 
@@ -77,8 +85,16 @@ class NavigatorSpec extends SpecBase {
         navigator.nextPage(Service.Cis, None, FileReturnDatePage, CheckMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis, None)
       }
 
+      "must go from EmployingStopDatePage to SendYourAppealController" in {
+        navigator.nextPage(Service.Paye, None, EmployingStopDatePage, CheckMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Paye, None)
+      }
+
       "must go from AdditionalDetailsPage to SendYourAppealController" in {
         navigator.nextPage(Service.Cis, None, AdditionalDetailsPage, CheckMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Cis, None)
+      }
+
+      "must go from AdditionalDetailsPage to SendYourAppealController for PAYE" in {
+        navigator.nextPage(Service.Paye, None, AdditionalDetailsPage, CheckMode, UserAnswers("id")) mustBe controllers.pas.routes.SendYourAppealController.onPageLoad(Service.Paye, None)
       }
     }
   }

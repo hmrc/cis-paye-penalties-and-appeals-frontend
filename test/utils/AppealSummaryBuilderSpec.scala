@@ -152,6 +152,23 @@ class AppealSummaryBuilderSpec extends SpecBase with MockitoSugar {
         ex.getMessage mustEqual "Service error"
       }
     }
+    
+    "when service is PAYE" - {
+      "must call getPayeAppealablePenalty and return Right(AppealSummaries)" in new Fixture {
+        implicit val request: DataRequest[AnyContentAsEmpty.type] = dataRequest(completeUserAnswers)
+
+        when(mockCisPayePasService.getPayeAppealablePenalty(eqTo(expectedServiceRequest))(any[HeaderCarrier]))
+          .thenReturn(Future.successful(serviceResponse))
+
+        val result: Either[Result, AppealSummaries] = builder.build(Service.Paye, submitted = true).futureValue
+
+        result.isRight mustBe true
+
+        verify(mockCisPayePasService, times(1)).getPayeAppealablePenalty(eqTo(expectedServiceRequest))(any[HeaderCarrier])
+        verify(mockCisPayePasService, never()).getCisAppealablePenalty(any())(any[HeaderCarrier])
+      }
+    }
+
   }
 
   trait Fixture {

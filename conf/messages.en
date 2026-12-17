@@ -106,24 +106,29 @@ reasonableExcuseEndDate.error.maxDate           = The date your reasonable excus
 reasonableExcuseEndDate.checkYourAnswersLabel   = When did your reasonable excuse end?
 reasonableExcuseEndDate.change.hidden           = When did your reasonable excuse end?
 
-whyYouAreAppealing.title                    = Why are you appealing this penalty?
+whyYouAreAppealing.title                    = What is the main reason for appealing this penalty?
 whyYouAreAppealing.title.caption            = You can enter additional details about every reason for appeal
 whyYouAreAppealing.caption                  = Client Name, late filing penalty for tax period ending (Tax period end date)
-whyYouAreAppealing.heading                  = Why are you appealing this penalty?
+whyYouAreAppealing.heading                  = What is the main reason for appealing this penalty?
 
 whyYouAreAppealing.1                        = I had no employees during the penalty period
+whyYouAreAppealing.1.hint                   = For example, all employees left and are not expected to return
 whyYouAreAppealing.2                        = I filed the return with incorrect information
 whyYouAreAppealing.3                        = Someone close to me died
 whyYouAreAppealing.4                        = HMRC’s filing expectation was incorrect
+whyYouAreAppealing.4.hint                   = For example, HMRC expected a return or payment where none was due
 whyYouAreAppealing.5                        = I filed the return on time
 whyYouAreAppealing.6                        = There was a fire, flood or natural disaster 
 whyYouAreAppealing.7                        = I had a serious or life-threatening illness
 whyYouAreAppealing.8                        = I had issues with my computer or software
 whyYouAreAppealing.9                        = HMRC did not apply a temporary concession or correction to me
+whyYouAreAppealing.9.hint                   = For example, suspending penalties during the transition to a new system
 whyYouAreAppealing.13                       = I was the victim of a crime
 whyYouAreAppealing.14                       = I paid HMRC on or before the statutory due date
 whyYouAreAppealing.15                       = I did not pay any employees during the penalty period
+whyYouAreAppealing.15.hint                  = For example, directors did not take a salary, or all employees were off payroll between seasons
 whyYouAreAppealing.16                       = A Time to Pay (TTP) arrangement was already in place
+whyYouAreAppealing.16.hint                  = This means HMRC had agreed to extend the payment deadline before the relevant penalty was due
 whyYouAreAppealing.17                       = None of these
 whyYouAreAppealing.17.hint                  = Only select if your reason for appeal is not covered by any other option
 whyYouAreAppealing.18                       = I am a deemed contractor and didn’t use a subcontractor that month
@@ -131,7 +136,7 @@ whyYouAreAppealing.20                       = I am no longer a CIS contractor
 whyYouAreAppealing.21                       = HMRC’s online services were unavailable
 
 whyYouAreAppealing.checkYourAnswersLabel    = Reason for appeal
-whyYouAreAppealing.error.required           = Give reason for appeal
+whyYouAreAppealing.error.required           = Select the main reason for appealing this penalty
 whyYouAreAppealing.change.hidden            = Reason for appeal
 
 cisContractorEndDate.title = You told us you are no longer a CIS contractor
@@ -166,8 +171,9 @@ additionalDetails.list.bullet3 = what steps you took to comply with HMRC
 additionalDetails.p2 = Do not include medical details or personal information unless it is needed for your appeal.
 additionalDetails.h2 = Tell us more about your reason for appeal
 additionalDetails.checkYourAnswersLabel = Additional details
-additionalDetails.error.required = Enter additional details
-additionalDetails.error.length = Additional details must be 1000 characters or less
+additionalDetails.error.required = Enter some additional details about your reason for appeal
+additionalDetails.error.minLength = The additional details about your reason for appeal must be 1 character or more
+additionalDetails.error.length = The additional details about your reason for appeal must be 1,000 characters or fewer
 additionalDetails.change.hidden = Additional details
 
 sendYourAppeal.title = Send your appeal
@@ -201,3 +207,14 @@ cisAppealReceived.p2 = You will need your acknowledgement reference if you are c
 cisAppealReceived.appealAnother = Appeal another penalty
 cisAppealReceived.p4 = Back to <a href="{0}" class="govuk-link" rel="noopener noreferrer"></a>
 cisAppealReceived.p4.linkText = Manage Construction Industry Scheme account
+
+employingStopDate.title = When did you stop employing people?
+employingStopDate.heading = When did you stop employing people?
+employingStopDate.hint = This is the date your last employee was paid, or the date your PAYE scheme permanently ended. For example, 27 3 2024.
+employingStopDate.checkYourAnswersLabel = When did you stop employing people?
+employingStopDate.error.invalid = The date you stopped employing people must be a real date
+employingStopDate.error.allRequired = Enter the date you stopped employing people
+employingStopDate.error.twoRequired = The date you stopped employing people must include a {0} and {1}
+employingStopDate.error.required = The date you stopped employing people must include a {0}
+employingStopDate.error.maxDate = The date you stopped employing people cannot be in the future
+employingStopDate.change.hidden = When did you stop employing people?

@@ -52,6 +52,11 @@ POST        /$service<appeal-a-(?:cis|paye)-penalty>/when-did-you-file-the-retur
 GET         /$service<appeal-a-(?:cis|paye)-penalty>/when-did-you-file-the-return/change  controllers.pas.FileReturnDateController.onPageLoad(service: Service, sid: Option[String], mode: Mode = CheckMode)
 POST        /$service<appeal-a-(?:cis|paye)-penalty>/when-did-you-file-the-return/change  controllers.pas.FileReturnDateController.onSubmit(service: Service, sid: Option[String], mode: Mode = CheckMode)
 
+GET         /appeal-a-paye-penalty/when-did-you-stop-employing-people  controllers.pas.EmployingStopDateController.onPageLoad(sid: Option[String], mode: Mode = NormalMode)
+POST        /appeal-a-paye-penalty/when-did-you-stop-employing-people  controllers.pas.EmployingStopDateController.onSubmit(sid: Option[String], mode: Mode = NormalMode)
+GET         /appeal-a-paye-penalty/when-did-you-stop-employing-people/change  controllers.pas.EmployingStopDateController.onPageLoad(sid: Option[String], mode: Mode = CheckMode)
+POST        /appeal-a-paye-penalty/when-did-you-stop-employing-people/change  controllers.pas.EmployingStopDateController.onSubmit(sid: Option[String], mode: Mode = CheckMode)
+
 GET         /$service<appeal-a-(?:cis|paye)-penalty>/additional-details  controllers.pas.AdditionalDetailsController.onPageLoad(service: Service, sid: Option[String], mode: Mode = NormalMode)
 POST        /$service<appeal-a-(?:cis|paye)-penalty>/additional-details  controllers.pas.AdditionalDetailsController.onSubmit(service: Service, sid: Option[String], mode: Mode = NormalMode)
 GET         /$service<appeal-a-(?:cis|paye)-penalty>/additional-details/change  controllers.pas.AdditionalDetailsController.onPageLoad(service: Service, sid: Option[String], mode: Mode = CheckMode)

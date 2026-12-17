@@ -24,6 +24,7 @@
         govukWarningText : GovukWarningText,
         paragraph: Paragraph,
         h1: h1,
+        caption: Caption,
         appConfig: FrontendAppConfig
 )
 
@@ -31,7 +32,7 @@
 
 @layout(pageTitle = titleNoForm(messages("beforeYouStart.title"), service), service = service) {
 
-    <span class="govuk-caption-l">@client</span>
+    @caption(client)
     @h1("beforeYouStart.heading")
 
     @paragraph("beforeYouStart.p1")
@@ -43,11 +44,6 @@
         <li>@messages("beforeYouStart.list.bullet2")</li>
         <li>@messages("beforeYouStart.list.bullet3")</li>
     </ul>
-
-    @govukWarningText(WarningText(
-        iconFallbackText = Some(messages("site.warning")),
-        content = Text(messages("beforeYouStart.warning"))
-    ))
 
     @govukButton(
         ButtonViewModel(messages("beforeYouStart.button"))

@@ -51,7 +51,7 @@ class AppealSummaryBuilder @Inject()(cisPayePasService: CisPayePasService)(impli
       validateRows(submitted, rowResults) match {
         case Left(result) => Future.successful(Left(result))
         case Right(summaryList) =>
-          getPenaltyDetailsSummaryList(penaltyId).map { penaltyDetails =>
+          getPenaltyDetailsSummaryList(service, penaltyId).map { penaltyDetails =>
             Right(AppealSummaries(penaltyDetails, summaryList))
           }
       }
@@ -82,13 +82,22 @@ class AppealSummaryBuilder @Inject()(cisPayePasService: CisPayePasService)(impli
       }
     }
 
-  private def getPenaltyDetailsSummaryList(penaltyId: Long)(implicit request: DataRequest[_], messages: Messages, hc: HeaderCarrier): Future[SummaryList] =
+  private def getPenaltyDetailsSummaryList(service: Service, penaltyId: Long)(implicit request: DataRequest[_], messages: Messages, hc: HeaderCarrier): Future[SummaryList] =
     val getAppealablePenaltyRequest = GetAppealablePenaltyRequest(
       penaltyId = penaltyId,
       hmrcOfficeNumber = request.employerReference.hmrcOfficeNumber,
       schemeReferenceNumber = request.employerReference.schemeReferenceNumber
     )
-    cisPayePasService.getCisAppealablePenalty(getAppealablePenaltyRequest).map { response =>
+
+    val penaltyDetailsFuture = service match {
+      case Service.Cis =>
+        cisPayePasService.getCisAppealablePenalty(getAppealablePenaltyRequest)
+
+      case Service.Paye =>
+        cisPayePasService.getPayeAppealablePenalty(getAppealablePenaltyRequest)
+    }
+
+    penaltyDetailsFuture.map { response =>
       val penaltyDetailsItem = GetAppealablePenaltyItem(
         penaltyId = penaltyId,
         issueDate = response.issueDate,

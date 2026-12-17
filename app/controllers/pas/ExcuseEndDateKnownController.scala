@@ -19,7 +19,7 @@ package controllers.pas
 import controllers.actions.*
 import models.Service
 import forms.pas.ExcuseEndDateKnownFormProvider
-import models.{Mode, NormalMode}
+import models.{CheckMode, Mode, NormalMode}
 import navigation.Navigator
 import pages.pas.{ExcuseEndDateKnownPage, ExcuseEndDatePage}
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -76,6 +76,8 @@ class ExcuseEndDateKnownController @Inject()(
           } yield {
             if (!value && mode == NormalMode) {
               Redirect(controllers.pas.routes.AdditionalDetailsController.onPageLoad(service, sid, mode))
+            } else if (value && mode == CheckMode && finalAnswers.get(ExcuseEndDatePage).isEmpty) {
+              Redirect(controllers.pas.routes.ExcuseEndDateController.onPageLoad(service, sid, mode))
             } else {
               Redirect(navigator.nextPage(service, sid, ExcuseEndDateKnownPage, mode, updatedAnswers))
             }

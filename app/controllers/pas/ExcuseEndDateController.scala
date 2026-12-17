@@ -90,7 +90,7 @@ class ExcuseEndDateController @Inject()(
       if(service == Service.Cis) cisExcuseGroup1 -> "hint1" else payeExcuseGroup2 -> "hint1",
       cisPayeExcuseGroup3 -> "hint2"
     )
-    
+
     reasonAnswer.flatMap { answer =>
       groups.collectFirst {
         case (seq, name) if seq.contains(answer) => name
