@@ -34,6 +34,7 @@ class Module extends AbstractModule {
     bind(classOf[AgentIdentifierAction]).to(classOf[AuthenticatedAgentIdentifierAction]).asEagerSingleton()
     bind(classOf[EntryIdentifierAction]).to(classOf[AuthenticatedEntryIdentifierAction]).asEagerSingleton()
     bind(classOf[AnyServiceIdentifierAction]).to(classOf[AuthenticatedAnyServiceIdentifierAction]).asEagerSingleton()
+    bind(classOf[OptionalIdentifierAction]).to(classOf[AuthenticatedSplitterIdentifierAction]).asEagerSingleton()
 
     bind(classOf[Clock]).toInstance(Clock.systemDefaultZone.withZone(ZoneOffset.UTC))
   }

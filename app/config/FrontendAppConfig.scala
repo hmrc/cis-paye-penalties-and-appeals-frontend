@@ -90,4 +90,10 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
   val countdown: Int = configuration.get[Int]("timeout-dialog.countdown")
 
   val cacheTtl: Long = configuration.get[Int]("mongodb.timeToLiveInSeconds")
+
+  // The splitter in front of the new service, remove after private beta
+  val useRateLimitedAllowList: Boolean = configuration.get[Boolean]("features.use-rate-limited-allow-list")
+  val splitterServiceName: String      = configuration.get[String]("splitter.service-name")
+  val splitterAllowListName: String    = configuration.get[String]("splitter.allow-list-name")
+  val legacyPasUrl: String             = configuration.get[String]("urls.legacyPas")
 }

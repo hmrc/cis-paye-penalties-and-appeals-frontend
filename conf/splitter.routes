@@ -1,0 +1,5 @@
+# Sits on the old public url of the legacy service, see prod.routes. Remove with the rest of the splitter after private beta.
+
+# The bare prefix has no path, so /*path below does not match it (that needs at least one character). Keep this above /*path.
+GET        /          controllers.splitter.SplitterController.landingPage(path = "")
+GET        /*path     controllers.splitter.SplitterController.landingPage(path)
