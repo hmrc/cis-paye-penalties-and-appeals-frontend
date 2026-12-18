@@ -36,7 +36,8 @@
 
 @renderTable() = {
     @govukTable(Table(
-        rows = vm.rows.map { currentRow =>
+        classes = "govuk-table--small-text-until-tablet",
+        rows =vm.rows.map { currentRow =>
             Seq(
                 TableRow(content = HtmlContent( link( linkTextKey = currentRow.penaltyDetails.penaltyId, linkUrl = currentRow.redirectUrl) )),
                 TableRow(content = Text( currentRow.penaltyDetails.penaltyType )),
@@ -108,7 +109,9 @@
     }
 
     @if(vm.total > 0) {
-        @renderTable()
+        <div class="app-table-scroll" role="region" aria-label="@messages("appealablePenalties.table.label")" tabindex="0">
+            @renderTable()
+        </div>
     }
 
     @vm.paginationComponent.map(govukPagination(_))

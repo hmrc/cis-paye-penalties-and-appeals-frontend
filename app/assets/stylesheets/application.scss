@@ -9,3 +9,14 @@
 .js-enabled .js-visible {
   display: inline-block !important;
 }
+
+.app-table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+
+  &:focus {
+    outline: 3px solid #ffdd00;
+    outline-offset: 0;
+  }
+}
