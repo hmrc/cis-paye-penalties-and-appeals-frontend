@@ -1017,6 +1017,71 @@ class CisPayeModelsSpec extends AnyWordSpec with Matchers {
       request.appellantType mustBe "contractor"
     }
 
+    "serialize the office number and reference when they are set, for an agent" in {
+      val request = SubmitAppealRequest(
+        penaltyType = "CIS3",
+        penaltyId = 1,
+        additionalInformation = Some("Some details"),
+        reasonCode = "20",
+        excuseEndDate = Some(LocalDate.of(2023, 1, 1)),
+        appellantType = "Agent",
+        hmrcOfficeNumber = Some("754"),
+        schemeReferenceNumber = Some("EZ00100")
+      )
+
+      val json = Json.toJson(request)
+
+      (json \ "appellantType").as[String] mustBe "Agent"
+      (json \ "hmrcOfficeNumber").as[String] mustBe "754"
+      (json \ "schemeReferenceNumber").as[String] mustBe "EZ00100"
+    }
+
+    "leave the office number and reference out of the JSON when they are not set, for a contractor" in {
+      val request = SubmitAppealRequest(
+        penaltyType = "CIS3",
+        penaltyId = 1,
+        additionalInformation = None,
+        reasonCode = "20",
+        excuseEndDate = None,
+        appellantType = "Contractor"
+      )
+
+      val json = Json.toJson(request)
+
+      (json \ "hmrcOfficeNumber").toOption mustBe None
+      (json \ "schemeReferenceNumber").toOption mustBe None
+    }
+
+    "deserialize the office number and reference when they are present" in {
+      val json = Json.obj(
+        "penaltyType" -> "CIS3",
+        "penaltyId" -> 1,
+        "reasonCode" -> "20",
+        "appellantType" -> "Agent",
+        "hmrcOfficeNumber" -> "754",
+        "schemeReferenceNumber" -> "EZ00100"
+      )
+
+      val request = json.validate[SubmitAppealRequest].get
+
+      request.hmrcOfficeNumber mustBe Some("754")
+      request.schemeReferenceNumber mustBe Some("EZ00100")
+    }
+
+    "deserialize with no office number or reference when they are missing" in {
+      val json = Json.obj(
+        "penaltyType" -> "CIS3",
+        "penaltyId" -> 1,
+        "reasonCode" -> "20",
+        "appellantType" -> "Contractor"
+      )
+
+      val request = json.validate[SubmitAppealRequest].get
+
+      request.hmrcOfficeNumber mustBe None
+      request.schemeReferenceNumber mustBe None
+    }
+
     "fail to deserialize when penaltyType is missing" in {
       val json = Json.obj(
         "penaltyId" -> 1,

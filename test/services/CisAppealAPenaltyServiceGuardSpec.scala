@@ -54,6 +54,34 @@ class CisAppealAPenaltyServiceGuardSpec extends SpecBase {
 
           result.map(_.appellantType) mustBe Right("Agent")
         }
+
+        "must send the client's office number and reference" in {
+          val reasonForAppeal = cisExcuseGroup1.head
+          val userAnswers = emptyUserAnswers.copy(penaltyId = Some(penaltyId))
+            .set(WhyYouAreAppealingPage, reasonForAppeal).success.value
+            .set(ExcuseEndDatePage, excuseEndDate).success.value
+            .set(AdditionalDetailsPage, additionalDetails).success.value
+          val client = EmployerReference("754", "EZ00100")
+          val result = service.buildSubmissionRequest(penaltyId, getAppealablePenaltyResponse, userAnswers, isAgent = true, client = Some(client))
+
+          result.map(_.hmrcOfficeNumber) mustBe Right(Some("754"))
+          result.map(_.schemeReferenceNumber) mustBe Right(Some("EZ00100"))
+        }
+      }
+
+      "when the user is not an agent" - {
+
+        "must not send an office number or reference, even if a client is passed" in {
+          val reasonForAppeal = cisExcuseGroup1.head
+          val userAnswers = emptyUserAnswers.copy(penaltyId = Some(penaltyId))
+            .set(WhyYouAreAppealingPage, reasonForAppeal).success.value
+            .set(ExcuseEndDatePage, excuseEndDate).success.value
+            .set(AdditionalDetailsPage, additionalDetails).success.value
+          val result = service.buildSubmissionRequest(penaltyId, getAppealablePenaltyResponse, userAnswers, client = Some(EmployerReference("754", "EZ00100")))
+
+          result.map(_.hmrcOfficeNumber) mustBe Right(None)
+          result.map(_.schemeReferenceNumber) mustBe Right(None)
+        }
       }
 
       "when reason for appeal is excuse group 1" - {

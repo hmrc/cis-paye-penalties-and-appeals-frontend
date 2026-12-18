@@ -108,7 +108,7 @@ class SendYourAppealController @Inject()(
       logger.error(s"[SendYourAppealController][processSubmission] penalty access denied")
       Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
     } else {
-      cisAppealAPenaltyServiceGuard.buildSubmissionRequest(penaltyId, penaltyDetails, request.userAnswers, request.isAgent) match {
+      cisAppealAPenaltyServiceGuard.buildSubmissionRequest(penaltyId, penaltyDetails, request.userAnswers, request.isAgent, Option.when(request.isAgent)(request.employerReference)) match {
         case Left(error) =>
           logger.error(s"[SendYourAppealController][processSubmission] validation failed when building request: ${error.message}")
           Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
