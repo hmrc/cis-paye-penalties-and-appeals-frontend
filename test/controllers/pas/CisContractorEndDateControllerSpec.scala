@@ -17,7 +17,6 @@
 package controllers.pas
 
 import base.SpecBase
-import models.Service
 import forms.pas.CisContractorEndDateFormProvider
 import models.{CheckMode, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
@@ -44,8 +43,8 @@ class CisContractorEndDateControllerSpec extends SpecBase with MockitoSugar {
   private val formProvider = new CisContractorEndDateFormProvider(timeMachine)
   private def form = formProvider()
 
-  private lazy val cisContractorEndDateRoute = routes.CisContractorEndDateController.onPageLoad(Service.Cis, None, NormalMode).url
-  private lazy val cisContractorEndDateRouteCheckMode = routes.CisContractorEndDateController.onPageLoad(Service.Cis, None, CheckMode).url
+  private lazy val cisContractorEndDateRoute = routes.CisContractorEndDateController.onPageLoad(None, NormalMode).url
+  private lazy val cisContractorEndDateRouteCheckMode = routes.CisContractorEndDateController.onPageLoad(None, CheckMode).url
 
   def onwardRoute = Call("GET", "/foo")
 
@@ -76,7 +75,7 @@ class CisContractorEndDateControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[CisContractorEndDateView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(Service.Cis, form, NormalMode)(getRequest, messages(application)).toString
+        contentAsString(result) mustEqual view(form, NormalMode)(getRequest, messages(application)).toString
       }
     }
 
@@ -92,7 +91,7 @@ class CisContractorEndDateControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, getRequest).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(Service.Cis, form.fill(validAnswer), NormalMode)(getRequest, messages(application)).toString
+        contentAsString(result) mustEqual view(form.fill(validAnswer), NormalMode)(getRequest, messages(application)).toString
       }
     }
 
@@ -136,7 +135,7 @@ class CisContractorEndDateControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, postRequest(cisContractorEndDateRouteCheckMode)).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual onwardRoute.url // TODO: DTR-9786 - update to correct URL
+        redirectLocation(result).value mustEqual onwardRoute.url
       }
     }
 
@@ -152,7 +151,7 @@ class CisContractorEndDateControllerSpec extends SpecBase with MockitoSugar {
           .build()
 
       running(application) {
-        val request = FakeRequest(POST, routes.CisContractorEndDateController.onPageLoad(Service.Cis, Some("sid-1"), NormalMode).url)
+        val request = FakeRequest(POST, routes.CisContractorEndDateController.onPageLoad(Some("sid-1"), NormalMode).url)
             .withFormUrlEncodedBody("value.day" -> validAnswer.getDayOfMonth.toString, "value.month" -> validAnswer.getMonthValue.toString, "value.year" -> validAnswer.getYear.toString)
 
         val result = route(application, request).value
@@ -178,7 +177,7 @@ class CisContractorEndDateControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(Service.Cis, boundForm, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(boundForm, NormalMode)(request, messages(application)).toString
       }
     }
 

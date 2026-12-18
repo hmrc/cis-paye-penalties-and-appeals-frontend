@@ -77,8 +77,8 @@ class AppealSummaryBuilderSpec extends SpecBase with MockitoSugar {
                 Some(WhyYouAreAppealingSummary.row(Service.Cis, None, completeUserAnswers)),
                 ExcuseEndDateKnownSummary.row(Service.Cis, None, completeUserAnswers),
                 ExcuseEndDateSummary.row(Service.Cis, None, completeUserAnswers),
-                CisContractorEndDateSummary.row(Service.Cis, None, completeUserAnswers),
-                FileReturnDateSummary.row(Service.Cis, None, completeUserAnswers),
+                CisContractorEndDateSummary.row(None, completeUserAnswers),
+                FileReturnDateSummary.row(None, completeUserAnswers),
                 AdditionalDetailsSummary.row(Service.Cis, None, completeUserAnswers)
               ).flatten.collect { case Row(r) => r.copy(actions = None) }
             )
@@ -113,8 +113,8 @@ class AppealSummaryBuilderSpec extends SpecBase with MockitoSugar {
           Some(WhyYouAreAppealingSummary.row(Service.Cis, None, completeUserAnswers)),
           ExcuseEndDateKnownSummary.row(Service.Cis, None, completeUserAnswers),
           ExcuseEndDateSummary.row(Service.Cis, None, completeUserAnswers),
-          CisContractorEndDateSummary.row(Service.Cis, None, completeUserAnswers),
-          FileReturnDateSummary.row(Service.Cis, None, completeUserAnswers),
+          CisContractorEndDateSummary.row(None, completeUserAnswers),
+          FileReturnDateSummary.row(None, completeUserAnswers),
           AdditionalDetailsSummary.row(Service.Cis, None, completeUserAnswers)
         ).flatten.collect { case Row(r) => r }
 

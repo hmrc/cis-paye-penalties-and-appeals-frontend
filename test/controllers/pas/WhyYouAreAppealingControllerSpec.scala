@@ -217,7 +217,7 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, postRequest(whyYouAreAppealingRoute, "20")).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.CisContractorEndDateController.onPageLoad(Service.Cis, None, NormalMode).url
+        redirectLocation(result).value mustEqual routes.CisContractorEndDateController.onPageLoad(None, NormalMode).url
       }
     }
 
@@ -233,7 +233,7 @@ class WhyYouAreAppealingControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, postRequest(whyYouAreAppealingRoute, "5")).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.FileReturnDateController.onPageLoad(Service.Cis, None, NormalMode).url
+        redirectLocation(result).value mustEqual routes.FileReturnDateController.onPageLoad(None, NormalMode).url
       }
     }
 

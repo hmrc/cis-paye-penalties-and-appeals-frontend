@@ -17,7 +17,6 @@
 package viewmodels.checkAnswers
 
 import base.SpecBase
-import models.Service
 import models.{CheckMode, WhyYouAreAppealing}
 import pages.pas.{CisContractorEndDatePage, WhyYouAreAppealingPage}
 import play.api.i18n.Messages
@@ -41,7 +40,7 @@ class CisContractorEndDateSummarySpec extends SpecBase {
           val userAnswers = emptyUserAnswers
             .set(CisContractorEndDatePage, LocalDate.of(2022, 10, 26)).success.value
 
-          val row = CisContractorEndDateSummary.row(Service.Cis, None, userAnswers).getOrElse(fail("Failed to get summary list row"))
+          val row = CisContractorEndDateSummary.row(None, userAnswers).getOrElse(fail("Failed to get summary list row"))
 
           val result = row match {
             case Row(r) => r
@@ -51,7 +50,7 @@ class CisContractorEndDateSummarySpec extends SpecBase {
           result.key.content.asHtml.toString() mustEqual msgs("cisContractorEndDate.checkYourAnswersLabel")
           result.value.content.asHtml.toString() mustEqual msgs("26 October 2022")
           result.actions.get.items.size mustEqual 1
-          result.actions.get.items.head.href mustEqual controllers.pas.routes.CisContractorEndDateController.onPageLoad(Service.Cis, None, CheckMode).url
+          result.actions.get.items.head.href mustEqual controllers.pas.routes.CisContractorEndDateController.onPageLoad(None, CheckMode).url
           result.actions.get.items.head.content.asHtml.toString() must include(msgs("site.change"))
           result.actions.get.items.head.visuallyHiddenText.value mustEqual msgs("cisContractorEndDate.change.hidden")
         }
@@ -71,11 +70,11 @@ class CisContractorEndDateSummarySpec extends SpecBase {
             val userAnswers = emptyUserAnswers
               .set(WhyYouAreAppealingPage, WhyYouAreAppealing.NoLongerCis).success.value
 
-            val result = CisContractorEndDateSummary.row(Service.Cis, None, userAnswers).getOrElse(fail("Failed to get summary list row"))
+            val result = CisContractorEndDateSummary.row(None, userAnswers).getOrElse(fail("Failed to get summary list row"))
 
             result match {
               case Missing(call) =>
-                call mustEqual controllers.pas.routes.CisContractorEndDateController.onPageLoad(Service.Cis, None, CheckMode)
+                call mustEqual controllers.pas.routes.CisContractorEndDateController.onPageLoad(None, CheckMode)
 
               case Row(_) =>
                 fail("Expected Missing but got Row")
@@ -95,7 +94,7 @@ class CisContractorEndDateSummarySpec extends SpecBase {
             val userAnswers = emptyUserAnswers
               .set(WhyYouAreAppealingPage, WhyYouAreAppealing.IssuesWithComputer).success.value
 
-            CisContractorEndDateSummary.row(Service.Cis, None, userAnswers) mustBe None
+            CisContractorEndDateSummary.row(None, userAnswers) mustBe None
           }
         }
       }
@@ -108,7 +107,7 @@ class CisContractorEndDateSummarySpec extends SpecBase {
           running(application) {
             implicit val msgs: Messages = messages(application)
 
-            CisContractorEndDateSummary.row(Service.Cis, None, emptyUserAnswers) mustBe None
+            CisContractorEndDateSummary.row(None, emptyUserAnswers) mustBe None
           }
         }
       }
