@@ -63,6 +63,7 @@ appealablePenalties.paginationInfo            = Showing <b>{0}</b> to <b>{1}</b>
 appealablePenalties.link.prefix               = Back to
 appealablePenalties.link.text.Cis             = Manage Construction Industry Scheme account
 appealablePenalties.link.text.Paye            = Manage Pay As You Earn (PAYE) account
+appealablePenalties.table.label               = Appealable penalties
 
 penaltyDetails.penaltyId             = Penalty ID
 penaltyDetails.penaltyType           = Penalty type
