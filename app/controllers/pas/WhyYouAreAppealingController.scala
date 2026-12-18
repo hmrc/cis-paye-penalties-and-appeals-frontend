@@ -101,10 +101,10 @@ class WhyYouAreAppealingController @Inject()(
         Redirect(controllers.pas.routes.ExcuseEndDateKnownController.onPageLoad(service, sid, mode))
 
       case reason if WhyYouAreAppealing.cisExcuseGroup5.contains(reason) =>
-        Redirect(controllers.pas.routes.CisContractorEndDateController.onPageLoad(service, sid, mode))
+        Redirect(controllers.pas.routes.CisContractorEndDateController.onPageLoad(sid, mode))
 
       case reason if WhyYouAreAppealing.cisExcuseGroup6.contains(reason) =>
-        Redirect(controllers.pas.routes.FileReturnDateController.onPageLoad(service, sid, mode))
+        Redirect(controllers.pas.routes.FileReturnDateController.onPageLoad(sid, mode))
 
       case reason if WhyYouAreAppealing.cisExcuseGroup7.contains(reason) =>
         Redirect(controllers.pas.routes.SendYourAppealController.onPageLoad(service, sid))

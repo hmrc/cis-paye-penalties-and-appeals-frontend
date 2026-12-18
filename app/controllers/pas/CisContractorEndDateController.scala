@@ -20,6 +20,7 @@ import controllers.actions.*
 import models.Service
 import forms.pas.CisContractorEndDateFormProvider
 import models.Mode
+import models.Service.Cis
 import navigation.Navigator
 import pages.pas.CisContractorEndDatePage
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -43,7 +44,7 @@ class CisContractorEndDateController @Inject()(
                                         view: CisContractorEndDateView
                                       )(implicit ec: ExecutionContext) extends FrontendBaseController with I18nSupport {
 
-  def onPageLoad(service: Service, sid: Option[String], mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
+  def onPageLoad(sid: Option[String], mode: Mode): Action[AnyContent] = (identify(Cis) andThen getData andThen requireData) {
     implicit request =>
 
       val form = formProvider()
@@ -53,23 +54,23 @@ class CisContractorEndDateController @Inject()(
         case Some(value) => form.fill(value)
       }
 
-      Ok(view(service, preparedForm, mode))
+      Ok(view(preparedForm, mode))
   }
 
-  def onSubmit(service: Service, sid: Option[String], mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
+  def onSubmit(sid: Option[String], mode: Mode): Action[AnyContent] = (identify(Cis) andThen getData andThen requireData).async {
     implicit request =>
 
       val form = formProvider()
 
       form.bindFromRequest().fold(
         formWithErrors =>
-          Future.successful(BadRequest(view(service, formWithErrors, mode))),
+          Future.successful(BadRequest(view(formWithErrors, mode))),
 
         value =>
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(CisContractorEndDatePage, value))
             _              <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(navigator.nextPage(service, sid, CisContractorEndDatePage, mode, updatedAnswers))
+          } yield Redirect(navigator.nextPage(Cis, sid, CisContractorEndDatePage, mode, updatedAnswers))
       )
   }
 }

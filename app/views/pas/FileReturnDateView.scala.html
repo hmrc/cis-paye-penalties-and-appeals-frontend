@@ -17,6 +17,7 @@
 @import uk.gov.hmrc.govukfrontend.views.html.components.*
 @import views.html.components.*
 @import viewmodels.LegendSize.Large
+@import models.Service.Cis
 
 @this(
   layout: templates.Layout,
@@ -27,11 +28,11 @@
   caption: Caption
 )
 
-@(service: Service, form: Form[_], mode: Mode)(implicit request: Request[_], messages: Messages)
+@(form: Form[_], mode: Mode)(implicit request: Request[_], messages: Messages)
 
-@layout(pageTitle = title(form, messages("fileReturnDate.title"), service), service = service) {
+@layout(pageTitle = title(form, messages("fileReturnDate.title"), Cis), service = Cis) {
 
-  @formHelper(action = controllers.pas.routes.FileReturnDateController.onSubmit(service, request.getQueryString("sid"), mode), Symbol("autoComplete") -> "off") {
+  @formHelper(action = controllers.pas.routes.FileReturnDateController.onSubmit(request.getQueryString("sid"), mode), Symbol("autoComplete") -> "off") {
 
     @if(form.errors.nonEmpty) {
       @govukErrorSummary(ErrorSummaryViewModel(form, errorLinkOverrides = Map("value" -> "value.day")))

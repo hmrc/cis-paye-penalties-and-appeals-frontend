@@ -113,8 +113,8 @@ class AppealSummaryBuilder @Inject()(cisPayePasService: CisPayePasService)(impli
       Some(WhyYouAreAppealingSummary.row(service, request.sessionId, request.userAnswers)),
       ExcuseEndDateKnownSummary.row(service, request.sessionId, request.userAnswers),
       ExcuseEndDateSummary.row(service, request.sessionId, request.userAnswers),
-      CisContractorEndDateSummary.row(service, request.sessionId, request.userAnswers),
-      FileReturnDateSummary.row(service, request.sessionId, request.userAnswers),
+      CisContractorEndDateSummary.row(request.sessionId, request.userAnswers),
+      FileReturnDateSummary.row(request.sessionId, request.userAnswers),
       AdditionalDetailsSummary.row(service, request.sessionId, request.userAnswers)
     ).flatten
 

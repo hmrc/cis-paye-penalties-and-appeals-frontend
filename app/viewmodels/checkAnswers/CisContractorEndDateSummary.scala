@@ -17,7 +17,6 @@
 package viewmodels.checkAnswers
 
 import controllers.pas.routes
-import models.Service
 import models.{CheckMode, UserAnswers, WhyYouAreAppealing}
 import pages.pas.{CisContractorEndDatePage, WhyYouAreAppealingPage}
 import play.api.i18n.Messages
@@ -29,8 +28,8 @@ import viewmodels.implicits.*
 
 object CisContractorEndDateSummary  {
 
-  def row(service: Service, sid: Option[String], answers: UserAnswers)(implicit messages: Messages): Option[SummaryRowResult] = {
-    val changeRoute = routes.CisContractorEndDateController.onPageLoad(service, sid, CheckMode)
+  def row(sid: Option[String], answers: UserAnswers)(implicit messages: Messages): Option[SummaryRowResult] = {
+    val changeRoute = routes.CisContractorEndDateController.onPageLoad(sid, CheckMode)
     
     answers.get(CisContractorEndDatePage).map { date =>
       Row(

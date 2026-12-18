@@ -15,6 +15,7 @@
  *@
 
 @import views.html.components.*
+@import models.Service.Cis
 
 @this(
     layout: templates.Layout,
@@ -27,11 +28,11 @@
     p: Paragraph
 )
 
-@(service: Service, form: Form[_], mode: Mode)(implicit request: Request[_], messages: Messages)
+@(form: Form[_], mode: Mode)(implicit request: Request[_], messages: Messages)
 
-@layout(pageTitle = title(form, messages("cisContractorEndDate.title"), service), service = service) {
+@layout(pageTitle = title(form, messages("cisContractorEndDate.title"), Cis), service = Cis) {
 
-    @formHelper(action = controllers.pas.routes.CisContractorEndDateController.onSubmit(service, request.getQueryString("sid"), mode), Symbol("autoComplete") -> "off") {
+    @formHelper(action = controllers.pas.routes.CisContractorEndDateController.onSubmit(request.getQueryString("sid"), mode), Symbol("autoComplete") -> "off") {
 
         @if(form.errors.nonEmpty) {
             @govukErrorSummary(ErrorSummaryViewModel(form, errorLinkOverrides = Map("value" -> "value.day")))

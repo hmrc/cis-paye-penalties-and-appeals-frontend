@@ -17,7 +17,7 @@
 package controllers.pas
 
 import controllers.actions.*
-import models.Service
+import models.Service.Cis
 import forms.pas.FileReturnDateFormProvider
 import models.Mode
 import navigation.Navigator
@@ -46,7 +46,7 @@ class FileReturnDateController @Inject()(
                                          view: FileReturnDateView
                                        )(implicit ec: ExecutionContext) extends FrontendBaseController with I18nSupport {
 
-  def onPageLoad(service: Service, sid: Option[String], mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData) {
+  def onPageLoad(sid: Option[String], mode: Mode): Action[AnyContent] = (identify(Cis) andThen getData andThen requireData) {
     implicit request =>
 
       val form: Form[LocalDate] = formProvider()
@@ -56,23 +56,23 @@ class FileReturnDateController @Inject()(
         case Some(value) => form.fill(value)
       }
 
-      Ok(view(service, preparedForm, mode))
+      Ok(view(preparedForm, mode))
   }
 
-  def onSubmit(service: Service, sid: Option[String], mode: Mode): Action[AnyContent] = (identify(service) andThen getData andThen requireData).async {
+  def onSubmit(sid: Option[String], mode: Mode): Action[AnyContent] = (identify(Cis) andThen getData andThen requireData).async {
     implicit request =>
 
       val form = formProvider()
 
       form.bindFromRequest().fold(
         formWithErrors =>
-          Future.successful(BadRequest(view(service, formWithErrors, mode))),
+          Future.successful(BadRequest(view(formWithErrors, mode))),
 
         value =>
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(FileReturnDatePage, value))
             _              <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(navigator.nextPage(service, sid, FileReturnDatePage, mode, updatedAnswers))
+          } yield Redirect(navigator.nextPage(Cis, sid, FileReturnDatePage, mode, updatedAnswers))
       )
   }
 }

@@ -17,7 +17,6 @@
 package controllers.pas
 
 import base.SpecBase
-import models.Service
 import forms.pas.FileReturnDateFormProvider
 import models.{CheckMode, NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
@@ -45,8 +44,8 @@ class FileReturnDateControllerSpec extends SpecBase with MockitoSugar {
   private val formProvider = new FileReturnDateFormProvider(timeMachine)
   private def form = formProvider()
 
-  private lazy val fileReturnDateRoute = routes.FileReturnDateController.onPageLoad(Service.Cis, None, NormalMode).url
-  private lazy val fileReturnDateRouteCheckMode = routes.FileReturnDateController.onPageLoad(Service.Cis, None, CheckMode).url
+  private lazy val fileReturnDateRoute = routes.FileReturnDateController.onPageLoad(None, NormalMode).url
+  private lazy val fileReturnDateRouteCheckMode = routes.FileReturnDateController.onPageLoad(None, CheckMode).url
 
   def onwardRoute = Call("GET", "/foo")
 
@@ -77,7 +76,7 @@ class FileReturnDateControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[FileReturnDateView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(Service.Cis, form, NormalMode)(getRequest, messages(application)).toString
+        contentAsString(result) mustEqual view(form, NormalMode)(getRequest, messages(application)).toString
       }
     }
 
@@ -93,7 +92,7 @@ class FileReturnDateControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, getRequest).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(Service.Cis, form.fill(validAnswer), NormalMode)(getRequest, messages(application)).toString
+        contentAsString(result) mustEqual view(form.fill(validAnswer), NormalMode)(getRequest, messages(application)).toString
       }
     }
 
@@ -115,7 +114,7 @@ class FileReturnDateControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, postRequest(fileReturnDateRoute)).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual onwardRoute.url // TODO: DTR-9783 - update to correct URL
+        redirectLocation(result).value mustEqual onwardRoute.url
       }
     }
 
@@ -137,7 +136,7 @@ class FileReturnDateControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, postRequest(fileReturnDateRouteCheckMode)).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual onwardRoute.url // TODO: DTR-9786 - update to correct URL
+        redirectLocation(result).value mustEqual onwardRoute.url
       }
     }
 
@@ -153,7 +152,7 @@ class FileReturnDateControllerSpec extends SpecBase with MockitoSugar {
           .build()
 
       running(application) {
-        val request = FakeRequest(POST, routes.FileReturnDateController.onPageLoad(Service.Cis, Some("sid-1"), NormalMode).url)
+        val request = FakeRequest(POST, routes.FileReturnDateController.onPageLoad(Some("sid-1"), NormalMode).url)
             .withFormUrlEncodedBody("value.day" -> validAnswer.getDayOfMonth.toString, "value.month" -> validAnswer.getMonthValue.toString, "value.year" -> validAnswer.getYear.toString)
 
         val result = route(application, request).value
@@ -179,7 +178,7 @@ class FileReturnDateControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(Service.Cis, boundForm, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(boundForm, NormalMode)(request, messages(application)).toString
       }
     }
 
